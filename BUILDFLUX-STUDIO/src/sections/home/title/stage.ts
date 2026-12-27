@@ -10,7 +10,8 @@ export interface TitleParts {
   section: HTMLElement;
   stage: HTMLElement;
   svg: SVGSVGElement;
-  canvas: HTMLCanvasElement;
+  /** the live sculpture is put in here */
+  host: HTMLElement;
   wall: HTMLElement;
   grab: HTMLElement;
   pins: { el: HTMLElement; at: SurfacePoint }[];
@@ -74,7 +75,7 @@ export class TitleStage {
     private events: TitleEvents,
   ) {
     const coarse = matchMedia('(pointer: coarse)').matches;
-    this.ribbon = new RibbonRenderer(parts.canvas, coarse || innerWidth < 700 ? 'light' : 'high');
+    this.ribbon = new RibbonRenderer(parts.host, coarse || innerWidth < 700 ? 'light' : 'high');
     this.paths = [...parts.svg.querySelectorAll('path')];
     this.measure();
 

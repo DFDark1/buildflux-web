@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cta, navigation, site } from '@/content/site';
 import { Arrow } from './ArrowLink';
+import { Go } from './Go';
 import { Wordmark } from './Wordmark';
 import styles from './Nav.module.css';
 
@@ -15,9 +15,9 @@ function Items({ painted = false, onGo }: { painted?: boolean; onGo?: () => void
         {painted ? (
           <Wordmark height={21} />
         ) : (
-          <Link href="/" aria-label={`${site.name}, home`} onClick={onGo}>
+          <Go href="/" aria-label={`${site.name}, home`} onClick={onGo}>
             <Wordmark height={21} />
-          </Link>
+          </Go>
         )}
       </span>
       <span className={styles.links}>
@@ -25,9 +25,9 @@ function Items({ painted = false, onGo }: { painted?: boolean; onGo?: () => void
           painted ? (
             <span key={n.href}>{n.label}</span>
           ) : (
-            <Link key={n.href} href={n.href} onClick={onGo}>
+            <Go key={n.href} href={n.href} onClick={onGo}>
               {n.label}
-            </Link>
+            </Go>
           ),
         )}
         {painted ? (
@@ -35,9 +35,9 @@ function Items({ painted = false, onGo }: { painted?: boolean; onGo?: () => void
             {cta.label} <Arrow />
           </span>
         ) : (
-          <Link href={cta.href} onClick={onGo}>
+          <Go href={cta.href} onClick={onGo}>
             {cta.label} <Arrow />
-          </Link>
+          </Go>
         )}
       </span>
     </>
@@ -93,6 +93,34 @@ export function Nav() {
     ink.current.style.clipPath = part('light');
     bone.current.style.clipPath = part('dark');
     el.dataset.scheme = edge > h / 2 ? first : second;
+    el.style.setProperty('--upper', `${edge}px`);
+    el.dataset.upper = first;
+    el.dataset.lower = second;
+  }, []);
+
+  // Where a pinned scene keeps room for it, the bar stays. Elsewhere it makes way while the page
+  // moves down, and comes back on a ground of its own when the page moves up.
+  const last = useRef(0);
+  const yieldRoom = useCallback(() => {
+    const el = bar.current;
+    if (!el) return;
+    const y = scrollY;
+    const h = el.offsetHeight;
+    const clear = y < 40 || [...document.querySelectorAll<HTMLElement>('[data-clear]')].some((s) => {
+      const r = s.getBoundingClientRect();
+      return r.top <= h && r.bottom >= innerHeight - 2;
+    });
+    if (clear) {
+      delete el.dataset.away;
+      delete el.dataset.solid;
+    } else if (y > last.current + 4) {
+      el.dataset.away = '';
+      delete el.dataset.solid;
+    } else if (y < last.current - 4) {
+      delete el.dataset.away;
+      el.dataset.solid = '';
+    }
+    last.current = y;
   }, []);
 
   useEffect(() => {
@@ -100,9 +128,11 @@ export function Nav() {
     const ask = () => {
       frame ||= requestAnimationFrame(() => {
         frame = 0;
+        yieldRoom();
         cut();
       });
     };
+    yieldRoom();
     cut();
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
@@ -114,7 +144,7 @@ export function Nav() {
       removeEventListener('resize', ask);
       removeEventListener('grounds', ask);
     };
-  }, [cut, path]);
+  }, [cut, yieldRoom, path]);
 
   const show = () => {
     dialog.current?.showModal();
@@ -127,7 +157,7 @@ export function Nav() {
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
-      <nav ref={bar} className={styles.bar} aria-label="Main">
+      <nav ref={bar} className={styles.bar} aria-label="Main" style={{ viewTransitionName: 'bar' }}>
         <div ref={ink} className={`${styles.paint} ${styles.ink}`} aria-hidden="true">
           <Items painted />
           <span className={styles.menu}>Menu</span>
@@ -146,9 +176,9 @@ export function Nav() {
 
       <dialog ref={dialog} className={styles.sheet} aria-label="Menu" onClose={() => setOpen(false)}>
         <div className={styles.sheetTop}>
-          <Link href="/" aria-label={`${site.name}, home`} onClick={hide}>
+          <Go href="/" aria-label={`${site.name}, home`} onClick={hide}>
             <Wordmark height={21} />
-          </Link>
+          </Go>
           <button type="button" onClick={hide}>
             Close
           </button>
@@ -156,17 +186,17 @@ export function Nav() {
         <ul className={`wide ${styles.sheetLinks}`}>
           {navigation.map((n) => (
             <li key={n.href}>
-              <Link href={n.href} onClick={hide}>
+              <Go href={n.href} onClick={hide}>
                 {n.label}
-              </Link>
+              </Go>
             </li>
           ))}
         </ul>
         <div className={styles.sheetFoot}>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <Link href={cta.href} onClick={hide}>
+          <Go href={cta.href} onClick={hide}>
             {cta.label} <Arrow />
-          </Link>
+          </Go>
         </div>
       </dialog>
     </header>

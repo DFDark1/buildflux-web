@@ -1,0 +1,170 @@
+.section {
+  background: var(--paper);
+  padding-top: clamp(120px, 17vw, 260px);
+}
+.title {
+  font-size: var(--t-title);
+  padding: 0 var(--pad) clamp(56px, 8vw, 120px);
+}
+.title > span {
+  display: block;
+}
+
+/* without motion: four full pictures, one after the other */
+.strip {
+  display: grid;
+  gap: 2px;
+}
+.world {
+  position: relative;
+  background: var(--ground);
+  color: var(--on);
+  overflow: hidden;
+  height: min(100svh, 72vw);
+}
+.inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.picture,
+.picture img {
+  width: 100%;
+  height: 100%;
+}
+.picture img {
+  object-fit: cover;
+}
+.ident {
+  width: min(86%, 86svh);
+  aspect-ratio: 1;
+}
+.tab {
+  display: none;
+}
+.caption {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(18px, 3svh, 34px);
+  width: min(24.5em, calc(100% - 2 * var(--pad)));
+  padding: 14px 18px 17px;
+  background: var(--ground);
+  font-size: var(--t-body);
+  line-height: 1.32;
+  font-weight: 480;
+}
+.caption h3 {
+  font-weight: 620;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+}
+.caption h3 span {
+  font-weight: 480;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  margin-left: 0.6em;
+}
+
+:global([data-motion='on']) .track {
+  height: calc(100svh * 4.3);
+}
+:global([data-motion='on']) .strip {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  display: block;
+}
+:global([data-motion='on']) .world {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  will-change: clip-path;
+}
+:global([data-motion='on']) .inside {
+  will-change: transform;
+}
+/* before the script has placed them, the first world covers the rest */
+:global([data-motion='on']) .world:first-child {
+  z-index: 1;
+}
+:global([data-motion='on']) .world[style*='clip-path'] {
+  z-index: 0;
+}
+:global([data-motion='on']) .tab {
+  display: block;
+  position: absolute;
+  left: var(--from, 0);
+  top: 0;
+  bottom: 0;
+  width: clamp(48px, 5.2vw, 84px);
+  font-weight: 560;
+  font-size: var(--t-small);
+  letter-spacing: 0;
+  color: var(--on);
+  --focus: var(--on);
+  outline-offset: -8px;
+}
+:global([data-motion='on']) .tab span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  padding: clamp(18px, 3svh, 34px) 0.55em 12px;
+  background: var(--ground);
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  white-space: nowrap;
+}
+:global([data-motion='on']) .world[data-on] .tab {
+  visibility: hidden;
+}
+:global([data-motion='on']) .caption {
+  left: var(--from, 0px);
+  bottom: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 260ms var(--ease-give);
+}
+:global([data-motion='on']) .world:first-child .caption {
+  padding-left: var(--pad);
+}
+:global([data-motion='on']) .world[data-on] .caption {
+  clip-path: inset(-4px);
+  transition: clip-path 800ms var(--ease-open) 200ms;
+}
+
+@media (max-aspect-ratio: 95/100), (max-width: 699px) {
+  .caption {
+    width: calc(100% - 2 * var(--pad));
+  }
+  .title > span:not(:last-child) {
+    display: inline;
+  }
+  :global([data-motion='on']) .tab {
+    left: 0;
+    right: 0;
+    top: var(--from, 0);
+    bottom: auto;
+    width: 100%;
+    height: 46px;
+  }
+  :global([data-motion='on']) .tab span {
+    writing-mode: horizontal-tb;
+    transform: none;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    padding: 0 16px 0 var(--pad);
+    line-height: 46px;
+  }
+  :global([data-motion='on']) .caption,
+  :global([data-motion='on']) .world:first-child .caption {
+    left: 0;
+    top: var(--from, 0px);
+    bottom: auto;
+    width: 100%;
+    padding: 10px var(--pad) 14px;
+  }
+  .ident {
+    width: min(78%, 60svh);
+  }
+}

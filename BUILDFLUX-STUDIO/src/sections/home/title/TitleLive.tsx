@@ -21,7 +21,7 @@ interface Props {
 export function TitleLive({ children, name, still, prelude, vars }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const wall = useRef<HTMLDivElement>(null);
   const grab = useRef<HTMLDivElement>(null);
   const live = useRef<TitleStage | null>(null);
@@ -41,7 +41,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
             section: section.current!,
             stage: el,
             svg: el.querySelector('svg')!,
-            canvas: canvas.current!,
+            host: host.current!,
             wall: wall.current!,
             grab: grab.current!,
             pins: [...el.querySelectorAll<HTMLElement>('[data-pin]')].map((pin, i) => ({ el: pin, at: pinned[i]!.at })),
@@ -70,7 +70,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
   };
 
   return (
-    <section ref={section} className={styles.section} data-scheme="light" data-title aria-label="Introduction">
+    <section ref={section} className={styles.section} data-scheme="light" data-title data-clear aria-label="Introduction">
       <span id="work" className={styles.anchor} />
       <div ref={stage} className={styles.stage} data-title-stage style={vars as CSSProperties} suppressHydrationWarning>
         {name}
@@ -110,7 +110,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
           </div>
         </div>
 
-        <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+        <div ref={host} className={styles.canvas} aria-hidden="true" />
         <div ref={grab} className={styles.grab} aria-hidden="true" />
 
         <div className={styles.pins} data-on={scene || undefined} onFocusCapture={() => follow(true)}>

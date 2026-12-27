@@ -1,6 +1,6 @@
 import type { SurfacePoint } from '@/graphics/ribbon/path';
 
-/** A picture from public/projects, named by its folder and file stem. Sizes come from the manifest. */
+/** A picture from a media manifest: "project/name". */
 export interface Art {
   src: string;
   alt: string;
@@ -13,15 +13,17 @@ export interface PinnedComment {
   body: string;
 }
 
+/**
+ * The parts a case study can be made of. A project page is a list of these, in any order.
+ * Something that only one project needs is a `custom` block, registered in sections/case/custom.tsx.
+ */
 export type Block =
   | { type: 'statement'; text: string; body?: string[] }
-  | { type: 'text'; title: string; body: string[] }
-  | { type: 'full'; art: Art; caption?: string }
-  | { type: 'pair'; left: Art; right: Art; caption?: string }
+  | { type: 'text'; title: string; body: string[]; list?: { term: string; detail: string }[] }
+  | { type: 'full'; art: Art; tall?: string; caption?: string }
+  | { type: 'pair'; left: Art; right: Art; lead?: 'left' | 'right'; caption?: string }
   | { type: 'compare'; before: Art; after: Art; labels: [string, string]; caption?: string }
-  | { type: 'morph' }
-  | { type: 'film'; src: string; poster: Art; caption?: string; ratio: number }
-  | { type: 'facts'; title: string; items: { term: string; detail: string }[] }
+  | { type: 'film'; src: string; poster: Art; ratio: number; caption?: string }
   | { type: 'custom'; id: string };
 
 export interface Project {
@@ -33,14 +35,14 @@ export interface Project {
   category: string;
   line: string;
   summary: string;
-  /** Every project so far is the studio's own. Say so wherever it appears. */
+  /** Every project so far is the studio's own. It says so wherever it appears. */
   origin: 'Self-initiated concept';
   year: number;
   scope: string[];
-  /** colours of the project's own world */
-  world: { ground: string; text: string; accent: string; scheme: 'light' | 'dark' };
+  /** the project's own world: ground and text of its opening, and its typeface */
+  world: { ground: string; text: string; accent: string; scheme: 'light' | 'dark'; face?: 'gothic' };
   hero?: { wide: Art; tall: Art };
-  share?: { src: string; width: number; height: number; alt: string };
+  share?: string;
   live?: { href: string; label: string };
   meta: { title: string; description: string };
   story?: Block[];

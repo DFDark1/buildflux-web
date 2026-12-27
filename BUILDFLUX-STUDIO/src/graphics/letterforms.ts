@@ -186,6 +186,38 @@ export function composeTitle(G: Glyphs, o: TitleInput): TitleLayout {
   return { paths, slot, cells };
 }
 
+export interface LineInput {
+  w: number;
+  h: number;
+  s: number;
+  g: number;
+  /** 0: the curve of the B is a line, 1: open */
+  open: number;
+  /** relative widths of curve U L D F L U X */
+  give?: ArrayLike<number>;
+}
+
+/** The whole name on one line, exactly as wide as asked. The first cell after the stem is the curve. */
+export function composeLine(G: Glyphs, o: LineInput): { d: string; x: number; w: number; curve?: boolean }[] {
+  const base = [0.8, 1, 0.84, 1.04, 0.88, 0.84, 1, 1.1];
+  const slit = o.g * 0.62;
+  const share = base.map((b, i) => b * (o.give?.[i] ?? 1));
+  const letters: ['I' | 'U' | 'L' | 'D' | 'F' | 'X' | 'curve', number][] = [
+    ['I', -1], ['curve', 0], ['U', 1], ['I', -1], ['L', 2], ['D', 3], ['F', 4], ['L', 5], ['U', 6], ['X', 7],
+  ];
+  const free = o.w - 2 * o.s - slit - o.g * (letters.length - 2);
+  // what the curve does not need yet, the other letters have
+  const curve = o.s + (Math.max(o.s, (free * share[0]!) / share.reduce((a, b) => a + b, 0)) - o.s) * o.open;
+  const rest = share.slice(1).reduce((a, b) => a + b, 0);
+  let x = 0;
+  return letters.map(([c, k], i) => {
+    const w = k < 0 ? o.s : k === 0 ? curve : ((free - curve) * share[k]!) / rest;
+    const cell = { d: c === 'curve' && w < o.s * 1.7 ? G.I(w, o.h, w) : G[c](w, o.h, o.s), x, w, curve: k === 0 };
+    x += w + (i === 0 ? slit : o.g);
+    return cell;
+  });
+}
+
 export interface LogoLetter {
   d: string;
   x: number;

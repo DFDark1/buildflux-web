@@ -46,6 +46,14 @@ export const PAPER: Rig = {
   shadow: { color: [0.2, 0.17, 0.14], alpha: 0.15, blur: 1.15 },
 };
 
+/** The same lights with the walls painted black, for the dark part of the process. */
+export const NIGHT: Rig = {
+  ...PAPER,
+  cards: PAPER.cards.map((c, i) => (i < 2 ? { ...c, light: [0.012, 0.012, 0.013] as V3 } : c)),
+  world: [0.006, 0.006, 0.007],
+  shadow: { color: [0, 0, 0], alpha: 0, blur: 1 },
+};
+
 /** Version 02 of the FORM / 03 campaign: cobalt wall, hard key from the left, brass lanes. */
 export const COBALT: Rig = {
   cards: [

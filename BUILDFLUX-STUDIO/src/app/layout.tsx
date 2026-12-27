@@ -5,6 +5,7 @@ import { Nav } from '@/components/Nav';
 import { site } from '@/content/site';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
+import '@/styles/transitions.css';
 
 const sans = localFont({
   src: '../fonts/bf-sans.woff2',
@@ -42,7 +43,7 @@ const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-mot
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${gothic.variable}`} suppressHydrationWarning>
+    <html id="top" lang="en" className={`${sans.variable} ${gothic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: settings }} />
       </head>

@@ -1,0 +1,182 @@
+.section {
+  background: var(--paper);
+  padding: var(--section) var(--pad);
+}
+.title {
+  font-size: var(--t-lede);
+  font-weight: 560;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: clamp(28px, 4vw, 64px);
+}
+.row h3 {
+  font-size: clamp(2.6rem, 8.15vw, 10rem);
+  line-height: 1;
+}
+.row button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 1.06em;
+  white-space: nowrap;
+  outline-offset: 2px;
+}
+.word {
+  font-stretch: 112%;
+  transition: font-stretch 700ms var(--ease-open);
+}
+.row[data-open] .word {
+  font-stretch: 76%;
+}
+.window {
+  position: relative;
+  flex: 0 0 0.24em;
+  height: 0.98em;
+  margin: 0;
+  overflow: hidden;
+  align-self: flex-end;
+  transition:
+    flex-grow 700ms var(--ease-open),
+    height 700ms var(--ease-open),
+    margin 700ms var(--ease-open);
+}
+.window > * {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0s 700ms;
+}
+.window img,
+.window video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus-at);
+}
+.row[data-open] .window {
+  flex-grow: 1;
+  height: clamp(200px, 27vw, 500px);
+  margin: 0.1em 0.16em 0.13em;
+}
+.row[data-open] .window > * {
+  opacity: 1;
+  transition: opacity 0s;
+}
+@media (hover: hover) {
+  /* a closed line shows there is something behind it */
+  .row:not([data-open]) button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0.03em;
+    width: 100%;
+    height: max(3px, 0.045em);
+    background: var(--vermilion);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 500ms var(--ease-open);
+  }
+  .row:not([data-open]) button:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 700ms var(--ease-open);
+}
+.row[data-open] .more {
+  grid-template-rows: 1fr;
+}
+.more > div {
+  overflow: hidden;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+  gap: 8px var(--gutter);
+  align-items: start;
+}
+.more p {
+  max-width: 23em;
+  font-size: var(--t-body);
+  padding: 10px 0 44px;
+}
+.more ul {
+  columns: 2;
+  column-gap: var(--gutter);
+  padding: 10px 0 44px;
+  font-size: var(--t-small);
+  line-height: 1.62;
+}
+
+@media (max-width: 1023px) {
+  .more > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .more a {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: -34px 0 30px;
+  }
+}
+@media (max-width: 699px) {
+  .row h3 {
+    font-size: 9.7vw;
+    line-height: 1.06;
+  }
+  .word {
+    font-stretch: 88%;
+  }
+  .row button {
+    min-height: 52px;
+    align-items: center;
+  }
+  /* on a narrow page the line breaks, and the picture opens between its halves */
+  .row[data-open] button {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 10px;
+  }
+  .row[data-open] h3 {
+    font-size: 15.4vw;
+    line-height: 0.92;
+  }
+  .row[data-open] .word {
+    font-stretch: 84%;
+  }
+  .row[data-open] .word:last-child {
+    text-align: right;
+  }
+  .row[data-open] .window {
+    flex: none;
+    width: 100%;
+    height: 62vw;
+    margin: 12px 0 8px;
+  }
+  .more > div {
+    grid-template-columns: 1fr;
+  }
+  .more p {
+    padding: 16px 0 6px;
+  }
+  .more ul {
+    columns: 1;
+    padding: 0 0 8px;
+    font-size: var(--t-body);
+    line-height: 1.5;
+  }
+  .more a {
+    margin: 0 0 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .window,
+  .window > *,
+  .more {
+    transition: none;
+  }
+}

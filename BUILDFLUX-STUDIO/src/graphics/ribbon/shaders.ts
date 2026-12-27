@@ -88,7 +88,7 @@ precision highp float;
 in vec3 vPos; in vec3 vNormal; in vec3 vTan; in vec3 vSide; in float vU;
 flat in float vLane;
 uniform vec4 uCam;
-uniform float uScale, uRadius, uSpread, uWarm, uClay, uExposure;
+uniform float uScale, uRadius, uSpread, uWarm, uFinish, uExposure;
 uniform vec3 uWorld, uKeyDir, uClayTint;
 uniform vec3 uCardC[${CARDS}], uCardX[${CARDS}], uCardY[${CARDS}], uCardL[${CARDS}];
 uniform vec2 uCardH[${CARDS}];
@@ -174,14 +174,14 @@ void main() {
   }
   vec3 metal = free * through * studio(vPos, d, min(spread, 4.0));
 
-  // unfinished surface: what the object looks like before it has a material
+  // unfinished surface: what the object looks like before the material has reached it
   float side = dot(N, S);
   float open = 1.0 - 0.72 * smoothstep(0.25, 1.0, abs(side)) * step(0.02, uSpread)
     * ((side > 0.0 ? vLane < ${f(LANES - 1)} - 0.5 : vLane > 0.5) ? 1.0 : 0.0);
   float key = max(dot(N, uKeyDir), 0.0), sky = 0.5 + 0.5 * N.y;
   vec3 clay = uClayTint * (0.20 + 0.34 * sky + 0.62 * key) * open;
 
-  outColor = vec4(encode(neutral(mix(metal, clay, uClay) * uExposure)), 1.0);
+  outColor = vec4(encode(neutral(mix(metal, clay, smoothstep(uFinish - 0.006, uFinish + 0.006, vU)) * uExposure)), 1.0);
 }`;
 
 /** The sculpture flattened onto the wall along the key light. R = coverage. */

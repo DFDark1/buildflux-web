@@ -21,6 +21,29 @@
   font-weight: 560;
   font-stretch: 104%;
   letter-spacing: -0.01em;
+  transition: transform 480ms var(--ease-open);
+}
+.bar[data-away]:not(:focus-within) {
+  transform: translateY(-101%);
+}
+/* its own ground, cut where the page's ground changes */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --a: var(--paper);
+  --b: var(--paper);
+  background: linear-gradient(var(--a) var(--upper, 0), var(--b) var(--upper, 0));
+  visibility: hidden;
+}
+.bar[data-upper='dark']::before {
+  --a: var(--night);
+}
+.bar[data-lower='dark']::before {
+  --b: var(--night);
+}
+.bar[data-solid]::before {
+  visibility: visible;
 }
 .bar[data-scheme='dark'] {
   --focus: #fff;
@@ -197,6 +220,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
   .sheet[open],
   .sheet[open] .sheetLinks li {
     animation: none;

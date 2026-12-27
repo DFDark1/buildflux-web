@@ -23,7 +23,7 @@ const { outputFiles } = await esbuild.build({
       import { PAPER } from './src/graphics/ribbon/rigs';
       import { LETTER } from './src/sections/home/title/metrics';
       window.draw = (w, h, x, y, size) => {
-        const r = new RibbonRenderer(document.querySelector('canvas'));
+        const r = new RibbonRenderer(document.body);
         r.resize(w, h, 2);
         r.render({ angle: LETTER, twist: 0, tilt: 0, x, y, size, shadow: 1 }, PAPER);
       };`,
@@ -39,7 +39,7 @@ const w = Math.round((FRAME.right - FRAME.left) * UNIT);
 const h = Math.round((FRAME.top - FRAME.bottom) * UNIT);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-await page.setContent(`<style>body{margin:0;background:transparent}canvas{display:block;width:${w}px;height:${h}px}</style><canvas></canvas>`);
+await page.setContent(`<style>body{margin:0;background:transparent}canvas{display:block;width:${w}px;height:${h}px}</style>`);
 await page.addScriptTag({ content: outputFiles[0].text });
 await page.evaluate(([w, h, x, y, s]) => window.draw(w, h, x, y, s), [w, h, -FRAME.left * UNIT, FRAME.top * UNIT, UNIT]);
 const png = await page.screenshot({ omitBackground: true });

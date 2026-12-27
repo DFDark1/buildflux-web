@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ComponentProps } from 'react';
+import { Go } from './Go';
 import styles from './ArrowLink.module.css';
 
 export function Arrow({ down = false }: { down?: boolean }) {
@@ -10,7 +10,7 @@ export function Arrow({ down = false }: { down?: boolean }) {
   );
 }
 
-type Props = ComponentProps<typeof Link> & { strong?: boolean; external?: boolean };
+type Props = ComponentProps<typeof Go> & { strong?: boolean; external?: boolean };
 
 /** The site's one kind of action: words on a line, and an arrow. `strong` is for the main action. */
 export function ArrowLink({ children, strong = false, external = false, className = '', ...rest }: Props) {
@@ -29,8 +29,8 @@ export function ArrowLink({ children, strong = false, external = false, classNam
       </a>
     );
   return (
-    <Link className={cls} {...rest}>
+    <Go className={cls} {...rest}>
       {body}
-    </Link>
+    </Go>
   );
 }

@@ -1,0 +1,31 @@
+.page {
+  min-height: 100svh;
+  background: var(--paper);
+  padding: calc(var(--nav) + 8px) var(--pad) clamp(26px, 4.4svh, 46px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(28px, 5svh, 56px);
+}
+.figure {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  fill: var(--ink);
+}
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px var(--gutter);
+}
+.text h1 {
+  font-size: var(--t-title);
+  margin-left: -0.045em;
+}
+.text div {
+  max-width: 24em;
+}
+.text div > a {
+  margin-right: 28px;
+}

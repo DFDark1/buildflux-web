@@ -1,0 +1,230 @@
+.section {
+  --ground: var(--paper);
+  --on: var(--ink);
+  background: var(--paper);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  padding: 0 var(--pad);
+}
+.head h2 {
+  font-size: var(--t-lede);
+  font-weight: 560;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.index {
+  display: none;
+}
+.canvas {
+  display: none;
+}
+.steps {
+  padding: 40px var(--pad);
+  display: grid;
+  gap: 48px;
+}
+.steps h3 {
+  font-size: var(--t-title);
+}
+.steps p {
+  max-width: 24em;
+  margin-top: 0.7em;
+  font-size: var(--t-lede);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+.formats {
+  display: flex;
+  gap: 3px;
+  padding: 32px var(--pad);
+}
+.formats li:nth-child(1) {
+  flex: 1.5;
+}
+.formats li:nth-child(2) {
+  flex: 0.8;
+}
+.formats li:nth-child(3) {
+  flex: 1;
+}
+.formats img {
+  width: 100%;
+  height: auto;
+}
+.note {
+  padding: clamp(56px, 9vw, 150px) var(--pad) 0;
+  margin-left: auto;
+  width: min(100%, 26em + 2 * var(--pad));
+  font-size: var(--t-lede);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+:global([data-motion='on']) .track {
+  height: 480svh;
+}
+:global([data-motion='on']) .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: var(--ground);
+  color: var(--on);
+  transition:
+    background-color 700ms var(--ease-give),
+    color 500ms var(--ease-give);
+}
+:global([data-motion='on']) .section[data-step='1'] {
+  --ground: #cfcac1;
+}
+:global([data-motion='on']) .section[data-step='2'] {
+  --ground: var(--night);
+  --on: var(--bone);
+  --focus: #fff;
+}
+:global([data-motion='on']) .head {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: calc(var(--nav) + 2.4svh);
+}
+:global([data-motion='on']) .index {
+  display: flex;
+  gap: clamp(14px, 1.9vw, 32px);
+  font-size: var(--t-small);
+}
+.index button {
+  min-height: 44px;
+  font-weight: 460;
+  position: relative;
+}
+.index button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 3px;
+  background: var(--vermilion);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 500ms var(--ease-open);
+}
+.index button[aria-current] {
+  font-weight: 620;
+}
+.index button[aria-current]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+:global([data-motion='on']) .canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.canvas canvas {
+  width: 100%;
+  height: 100%;
+}
+.section[data-step='3'] .canvas {
+  visibility: hidden;
+  transition: visibility 0s 700ms;
+}
+:global([data-motion='on']) .steps {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  bottom: clamp(28px, 5.4svh, 60px);
+  width: min(46vw, 860px);
+  padding: 0;
+  display: block;
+}
+:global([data-motion='on']) .steps li {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  clip-path: inset(-0.4em 100% -0.6em -1em);
+  visibility: hidden;
+  transition:
+    clip-path 300ms var(--ease-give),
+    visibility 0s 300ms;
+}
+:global([data-motion='on']) .steps li[data-on] {
+  clip-path: inset(-0.4em -1em -0.6em -1em);
+  visibility: visible;
+  transition:
+    clip-path 900ms var(--ease-open) 160ms,
+    visibility 0s 160ms;
+}
+:global([data-motion='on']) .steps h3 {
+  font-size: clamp(4rem, 10.4vw, 12rem);
+  margin-left: -0.05em;
+}
+:global([data-motion='on']) .formats {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: calc(var(--nav) + 10.5svh);
+  width: min(100% - 2 * var(--pad), 40svh * 3.32);
+  padding: 0;
+}
+:global([data-motion='on']) .formats li {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 300ms var(--ease-give);
+}
+:global([data-motion='on']) .formats[data-on] li {
+  clip-path: inset(0);
+  transition: clip-path 1000ms var(--ease-open);
+}
+.formats[data-on] li:nth-child(2) {
+  transition-delay: 90ms !important;
+}
+.formats[data-on] li:nth-child(3) {
+  transition-delay: 180ms !important;
+}
+
+@media (max-width: 699px), (max-aspect-ratio: 95/100) {
+  .head h2 {
+    width: 100%;
+  }
+  :global([data-motion='on']) .index {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  :global([data-motion='on']) .steps {
+    width: calc(100% - 2 * var(--pad));
+  }
+  :global([data-motion='on']) .steps h3 {
+    font-size: min(18vw, 9.4svh);
+  }
+  .steps p {
+    font-size: var(--t-body);
+    line-height: 1.36;
+    letter-spacing: 0;
+  }
+  :global([data-motion='on']) .formats {
+    left: var(--pad);
+    right: var(--pad);
+    top: calc(var(--nav) + 116px);
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .formats li:nth-child(1) {
+    flex: 0 0 100%;
+  }
+  .formats img {
+    max-height: 26svh;
+    object-fit: cover;
+  }
+}

@@ -1,0 +1,322 @@
+.page {
+  background: var(--paper);
+  padding: calc(var(--nav) + clamp(28px, 7svh, 90px)) var(--pad) var(--section);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px var(--gutter);
+}
+.head h1 {
+  font-size: clamp(3.1rem, 10.2vw, 12.5rem);
+  line-height: 0.86;
+  margin-left: -0.045em;
+}
+.head h1 span {
+  display: block;
+}
+.head p {
+  max-width: 21em;
+  font-size: var(--t-body);
+  padding-bottom: 0.5em;
+}
+.desk {
+  margin-top: clamp(48px, 7vw, 120px);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 5.5vw, 96px);
+  align-items: start;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px var(--gutter);
+}
+.row {
+  display: flex;
+  flex-direction: column;
+}
+.row[data-wide],
+.form > fieldset,
+.send,
+.outcome {
+  grid-column: 1 / -1;
+}
+.form label,
+.form legend {
+  font-weight: 600;
+  font-stretch: 104%;
+  letter-spacing: -0.012em;
+}
+.form legend {
+  font-size: var(--t-lede);
+  letter-spacing: -0.03em;
+  font-stretch: 110%;
+  line-height: 1.1;
+}
+.hint {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+.row input,
+.row textarea {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper-2);
+  font-size: max(1rem, var(--t-body));
+  font-weight: 460;
+  line-height: 1.4;
+  box-shadow: inset 4px 0 0 -4px var(--ink);
+  transition:
+    box-shadow 260ms var(--ease-open),
+    background-color var(--t-quick);
+  appearance: none;
+}
+.row textarea {
+  resize: vertical;
+  field-sizing: content;
+  min-height: calc(5lh + 28px);
+}
+.row textarea[rows='3'] {
+  min-height: calc(2lh + 28px);
+}
+.row:has(input:focus, textarea:focus) input,
+.row:has(input:focus, textarea:focus) textarea {
+  background: #fff;
+  box-shadow: inset 6px 0 0 0 var(--ink);
+  outline: none;
+}
+.row input:focus-visible,
+.row textarea:focus-visible {
+  outline: 3px solid var(--ink) !important;
+  outline-offset: 0;
+}
+.row input:disabled {
+  opacity: 0.5;
+}
+.row[data-error] input,
+.row[data-error] textarea {
+  box-shadow: inset 6px 0 0 0 var(--vermilion-ink);
+}
+.error {
+  margin-top: 8px;
+  font-size: var(--t-small);
+  font-weight: 580;
+  color: var(--vermilion-ink);
+}
+
+/* services: blocks that fill when chosen */
+.services > div {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.services label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 12px 18px;
+  background: var(--paper-2);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+}
+.services label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 460ms var(--ease-open);
+}
+.services label:has(:checked) {
+  color: var(--bone);
+}
+.services label:has(:checked)::before {
+  clip-path: inset(0);
+}
+.services label:has(:focus-visible) {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.services input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.services[data-error] label {
+  box-shadow: inset 6px 0 0 0 var(--vermilion-ink);
+}
+@media (hover: hover) {
+  .services label:hover::before {
+    clip-path: inset(0 calc(100% - 6px) 0 0);
+  }
+  .services label:hover:has(:checked)::before {
+    clip-path: inset(0);
+  }
+}
+
+.more {
+  margin-top: 26px;
+}
+.more > div {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px var(--gutter);
+  align-items: end;
+}
+.budget {
+  align-self: start;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 480 !important;
+  font-stretch: 100% !important;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.more .row:nth-of-type(4) {
+  align-self: start;
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.send {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+.submit {
+  min-height: 72px;
+  padding: 0.62em 1em 0.72em;
+  background: var(--vermilion);
+  color: var(--ink);
+  font-size: clamp(1.4rem, 2.25vw, 2.5rem);
+  line-height: 1;
+  --focus: var(--ink);
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 520ms var(--ease-open),
+    color 200ms;
+}
+.submit:disabled {
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  cursor: default;
+}
+@media (hover: hover) {
+  .submit:not(:disabled):hover {
+    background-size: 100% 100%;
+    color: var(--bone);
+  }
+}
+.copy {
+  min-height: 44px;
+  font-weight: 580;
+  box-shadow: inset 0 -11px 0 -9px currentColor;
+}
+.send p {
+  flex-basis: 100%;
+  max-width: 34em;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.send strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.send a,
+.outcome a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.outcome:empty {
+  display: none;
+}
+.outcome {
+  padding: 24px 26px 28px;
+  background: var(--ink);
+  color: var(--bone);
+  display: grid;
+  gap: 10px;
+  --focus: var(--vermilion);
+}
+.outcome h2 {
+  font-size: var(--t-lede);
+  font-weight: 600;
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.outcome p {
+  max-width: 34em;
+}
+:global([data-motion='on']) .outcome {
+  animation: open 700ms var(--ease-open);
+}
+@keyframes open {
+  from {
+    clip-path: inset(0 calc(100% - 4px) 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 1023px) {
+  .desk {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 699px) {
+  .head h1 {
+    font-size: 14vw;
+  }
+  .form,
+  .more > div {
+    grid-template-columns: 1fr;
+  }
+  .submit {
+    width: 100%;
+  }
+}
+@media (max-width: 459px) {
+  .services > div {
+    grid-template-columns: 1fr;
+  }
+  .services label {
+    min-height: 54px;
+  }
+}

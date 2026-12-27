@@ -1,0 +1,60 @@
+import { clamp, mix, smooth, smoother, span } from '@/animations/math';
+import { RibbonRenderer, type Pose } from '@/graphics/ribbon/renderer';
+import { NIGHT, PAPER, mixRig } from '@/graphics/ribbon/rigs';
+
+const RAD = Math.PI / 180;
+
+/**
+ * The sculpture being made, from the same data it is made from: its centre line, then seven tubes
+ * spread from that line, then the material travelling along them. A pure function of progress.
+ */
+export class ProcessStage {
+  private ribbon: RibbonRenderer;
+  private W = 1;
+  private H = 1;
+  private last = -1;
+
+  constructor(private host: HTMLElement) {
+    this.ribbon = new RibbonRenderer(host, innerWidth < 700 ? 'light' : 'high');
+  }
+
+  resize() {
+    this.W = this.host.clientWidth;
+    this.H = this.host.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (this.W * this.H)));
+    this.ribbon.resize(this.W, this.H, dpr);
+    this.last = -1;
+  }
+
+  /** p: 0 to 4, one unit per step */
+  draw(p: number) {
+    if (Math.abs(p - this.last) < 1e-4) return;
+    this.last = p;
+    const { W, H } = this;
+    const tall = W / H < 0.95;
+    const fan = smoother(span(p, 0.86, 1.5));
+    const metal = smooth(span(p, 1.8, 2.5));
+    const size = tall ? Math.min(H * 0.094, W * 0.2) : Math.min(H * 0.164, W * 0.112);
+    const ink: [number, number, number] = [0.012, 0.012, 0.014];
+    const clay: [number, number, number] = [0.8, 0.785, 0.755];
+    const pose: Pose = {
+      angle: mix(58, -20, smooth(span(p, 0, 0.95))) * RAD + mix(0, 44, smooth(span(p, 1, 1.9))) * RAD + mix(0, 338, smoother(span(p, 1.95, 3.1))) * RAD,
+      twist: Math.sin(span(p, 1.95, 3.1) * Math.PI) * -0.3,
+      tilt: 0,
+      x: tall ? W * 0.5 : W * 0.71,
+      y: tall ? H * 0.385 : H * 0.545,
+      size,
+      grow: clamp(smooth(span(p, 0.02, 0.8)), 0.004, 1),
+      spread: fan,
+      radius: mix(0.34, 1, fan),
+      tint: [mix(ink[0], clay[0], fan), mix(ink[1], clay[1], fan), mix(ink[2], clay[2], fan)],
+      finish: mix(-0.02, 1.02, metal),
+      shadow: fan * (1 - span(p, 1.6, 1.95)) * 1.5,
+    };
+    this.ribbon.render(pose, mixRig(PAPER, NIGHT, smooth(span(p, 1.7, 2.05))));
+  }
+
+  dispose() {
+    this.ribbon.dispose();
+  }
+}

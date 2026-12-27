@@ -21,8 +21,10 @@ export interface Pose {
   /** distance between lanes, 0 (one line) to 1 */
   spread?: number;
   radius?: number;
-  /** 0 finished metal, 1 unfinished surface */
-  clay?: number;
+  /** how far along the tubes the material has got: below 0 nothing is finished, above 1 all of it */
+  finish?: number;
+  /** colour of the unfinished surface, linear */
+  tint?: readonly [number, number, number];
   shadow?: number;
   /** another surface to the right of x (CSS px), with its own shadow colour */
   split?: { x: number; shadow: Rig['shadow'] };
@@ -53,11 +55,13 @@ export class RibbonRenderer {
   private packed: RigUniforms | undefined;
   private rig: Rig | null = null;
   lost = false;
+  readonly canvas: HTMLCanvasElement;
 
-  constructor(
-    readonly canvas: HTMLCanvasElement,
-    quality: 'high' | 'light' = 'high',
-  ) {
+  /** Puts its own canvas into `host` and takes it out again: a released context cannot be reused. */
+  constructor(host: HTMLElement, quality: 'high' | 'light' = 'high') {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    this.canvas = canvas;
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
@@ -85,6 +89,7 @@ export class RibbonRenderer {
       gl.texParameteri(gl.TEXTURE_2D, k, v);
 
     canvas.addEventListener('webglcontextlost', this.onLost);
+    host.append(canvas);
   }
 
   private onLost = (e: Event) => {
@@ -282,12 +287,12 @@ export class RibbonRenderer {
     const u = this.metal.u;
     const r = this.packed!;
     gl.uniform1f(u.uWarm!, rig.warm);
-    gl.uniform1f(u.uClay!, pose.clay ?? 0);
+    gl.uniform1f(u.uFinish!, pose.finish ?? 2);
     gl.uniform1f(u.uExposure!, rig.exposure);
     gl.uniform3fv(u.uWorld!, rig.world as unknown as number[]);
     const kl = Math.hypot(...rig.key);
     gl.uniform3f(u.uKeyDir!, rig.key[0] / kl, rig.key[1] / kl, rig.key[2] / kl);
-    gl.uniform3f(u.uClayTint!, 0.86, 0.845, 0.82);
+    gl.uniform3fv(u.uClayTint!, pose.tint ?? [0.86, 0.845, 0.82]);
     gl.uniform3fv(u.uCardC!, r.c);
     gl.uniform3fv(u.uCardX!, r.x);
     gl.uniform3fv(u.uCardY!, r.y);
@@ -311,6 +316,7 @@ export class RibbonRenderer {
     gl.deleteVertexArray(this.empty);
     [this.metal, this.cast, this.blur, this.wall].forEach((p) => gl.deleteProgram(p.id));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
+    this.canvas.remove();
     this.lost = true;
   }
 }
