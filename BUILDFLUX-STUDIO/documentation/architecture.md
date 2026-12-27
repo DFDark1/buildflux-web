@@ -20,7 +20,7 @@ public/live/margin/   the finished MARGIN website, unchanged
 
 ## Pages
 
-Every page is static HTML. Texts, pictures and the complete name are in the document before any script runs, so the site can be read without JavaScript, without WebGL and without motion. Styles are written into the document instead of being requested.
+Every page is static HTML. Texts, pictures and the complete name are in the document before any script runs, so the site can be read without JavaScript, without WebGL and without motion. The inline script that draws the name waits for the stylesheet, so the first paint is already the right one.
 
 ## The opening
 

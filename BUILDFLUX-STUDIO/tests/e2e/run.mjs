@@ -31,7 +31,7 @@ async function open(path, { size = [1440, 900], touch = false, motion = 'no-pref
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
-  if (chunks) await page.route(/_next\/static\/chunks/, chunks);
+  if (chunks) await page.route(/_next\/static\/chunks\/.*\.js/, chunks);
   const log = { errors: [], hosts: new Set(), posts: [] };
   page.on('pageerror', (e) => log.errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && log.errors.push(m.text()));

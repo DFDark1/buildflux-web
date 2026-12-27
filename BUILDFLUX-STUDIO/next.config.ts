@@ -32,8 +32,6 @@ const config: NextConfig = {
   outputFileTracingRoot: path.resolve(import.meta.dirname),
   poweredByHeader: false,
   devIndicators: false,
-  // Every page is static and small, so styles travel in the document instead of blocking on a request.
-  experimental: { inlineCss: true },
   async redirects() {
     return [
       { source: '/work', destination: '/#work', permanent: false },

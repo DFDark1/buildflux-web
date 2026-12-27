@@ -33,7 +33,8 @@
 }
 .window {
   position: relative;
-  flex: 0 0 0.24em;
+  /* closed, it is exactly as wide as the word space it stands for */
+  flex: 0 0 0.165em;
   height: 0.98em;
   margin: 0;
   overflow: hidden;
