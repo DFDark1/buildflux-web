@@ -6,7 +6,9 @@ The site runs at **https://www.buildflux.dev**, and `buildflux.dev` redirects th
 
 A push to `main` is built and published automatically. A push to any other branch becomes a preview that only people with access to the Vercel team can open, and that asks search engines to stay away.
 
-To go back, open the project in Vercel, pick an earlier production deployment and choose **Instant Rollback**. After that, new pushes stay unpublished until you promote a deployment again.
+To go back one version, open the project in Vercel and choose **Instant Rollback** on the previous production deployment. The free Hobby plan allows only this one step. After that, new pushes stay unpublished until you promote a deployment again. For anything older, revert the commits in Git and push.
+
+To bring back the older site, empty the Root Directory setting and deploy `main` again. It is still in the repository root.
 
 ## Settings
 
@@ -23,6 +25,7 @@ Any host that runs Node.js works too: `npm install && npm run build && npm start
 ## Still to do
 
 - [ ] Legal notice and privacy text, see [Privacy and legal](privacy-and-legal.md)
+- [ ] Decide on the hosting plan. The account is on the free Hobby plan, which Vercel's [terms](https://vercel.com/legal/terms) (section 4) limit to personal or non-commercial use. A studio site that looks for clients probably needs the Pro plan or another host
 - [ ] Send yourself a test brief from `/contact`
 - [ ] Look at the site on real phones, and in Safari and Firefox. The numbers in [Verification](verification.md) come from an emulated phone
 - [ ] Read the texts once more as if you were a client
