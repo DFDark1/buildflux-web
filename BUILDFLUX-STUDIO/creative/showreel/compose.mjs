@@ -121,8 +121,11 @@ if (args.includes('--cut')) {
     console.log(`${name}: ${n} frames, ${(n / FPS).toFixed(1)} s`);
     return path.join(all, '%04d.png');
   };
+  // HD colour, converted and labelled as such. Left to itself ffmpeg uses the old matrix, and the cobalt turns greenish
+  const colour = (size) => `scale=${size}:flags=lanczos:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`;
+  const labels = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
   const encode = (input, size, crf, out) =>
-    run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', `scale=${size}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
+    run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', colour(size), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
   const [wide, tall] = [await join(WIDE, 'cut-wide'), await join(TALL, 'cut-tall')];
   const macro = path.join(work, 'macro');
   await Promise.all([
@@ -131,7 +134,7 @@ if (args.includes('--cut')) {
     encode(tall, '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
     // the services section shows one shot of it, forth and back
     (await count('macro')) >= 60 &&
-      run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(macro, '%03d.png'), '-filter_complex', '[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,scale=960:540:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
+      run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(macro, '%03d.png'), '-filter_complex', `[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,${colour('960:540')}`, ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
   ]);
   await writeFile('public/video/reel.vtt', `WEBVTT
 
