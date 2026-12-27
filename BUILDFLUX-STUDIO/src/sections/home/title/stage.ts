@@ -17,8 +17,9 @@ export interface TitleParts {
   wall: HTMLElement;
   grab: HTMLElement;
   pins: { el: HTMLElement; at: SurfacePoint }[];
-  /** comments must not cover this line at the top of the scene */
+  /** the line at the top of the campaign scene and its headline: on tall screens the object stands between them */
   heading: HTMLElement;
+  headline: HTMLElement;
 }
 
 export interface TitleEvents {
@@ -69,6 +70,7 @@ export class TitleStage {
   private sway = 1;
   private scene = false;
   private heading = 0;
+  private headline = 0;
   private stop: (() => void) | null = null;
   private slow = 0;
   private before = 0;
@@ -119,6 +121,8 @@ export class TitleStage {
     // the first frame is drawn before the poster is taken away
     this.frame(performance.now(), 0);
     parts.stage.dataset.webgl = 'on';
+    // the scene has a layout only from now on
+    this.measure();
   }
 
   private run() {
@@ -151,6 +155,7 @@ export class TitleStage {
     this.top = section.getBoundingClientRect().top + scrollY;
     this.range = Math.max(1, section.offsetHeight - this.H);
     this.heading = this.parts.heading.offsetTop + this.parts.heading.offsetHeight + 8;
+    this.headline = this.parts.headline.offsetTop;
     // sharp, but never more than about four million pixels
     this.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (this.W * this.H)));
     this.ribbon.resize(this.W, this.H, this.dpr);
@@ -291,8 +296,12 @@ export class TitleStage {
 
     // the object: standing in the B, or in front of the wall
     const tall = W / H < 0.86 || W < 700;
+    // a pin stands 34 px above the metal, so that much stays free below the first line
+    const from = this.heading + 24;
+    const room = Math.max(120, this.headline - from);
+    const fits = Math.min(W * 0.2, (room + 8) / 4.85);
     const scene = tall
-      ? { x: W * 0.47, y: H * 0.318, size: Math.min(H * 0.087, W * 0.2) }
+      ? { x: W * 0.47, y: from + fits * 2.28 + Math.max(0, room - fits * 4.8) * 0.35, size: fits }
       : { x: W * (W / H > 1.5 ? 0.7 : 0.72), y: H * 0.51, size: Math.min(H * 0.2, W * 0.128) };
     const pose: Pose = {
       angle,

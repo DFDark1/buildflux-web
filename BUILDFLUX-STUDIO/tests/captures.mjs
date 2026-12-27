@@ -15,7 +15,7 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
 const only = process.argv.slice(2);
 const OUT = 'documentation/captures';
 
-const WORLDS = '[aria-labelledby="worlds-title"]';
+const WORLDS = '[aria-labelledby="worlds-title"] [data-clear]';
 const REEL = '[aria-label="Studio reel"]';
 const PROCESS = '[aria-labelledby="process-title"]';
 const REVISION = '[aria-labelledby="revision-title"]';
@@ -32,6 +32,7 @@ const send = async (page) => {
   await fill(page);
   await page.getByRole('button', { name: /email app/ }).click();
 };
+const world = (name) => async (page) => page.getByRole('button', { name }).click();
 const service = (name) => async (page) => page.getByRole('button', { name }).click();
 
 /** [name, what it shows, where, windows below that, preparation] */
@@ -39,13 +40,13 @@ const HOME = [
   ['opening', 'The opening', 'body', 0],
   ['transition', 'The sculpture leaves the B and pushes the letters away', 'body', 0.86],
   ['campaign', 'MARGIN, with comments on the metal', 'body', 2.5],
-  ['worlds-form', 'The work inside MARGIN: FORM / 03', WORLDS, 0.95],
-  ['worlds-mono', 'MONO', WORLDS, 2.25],
-  ['worlds-offset', 'OFFSET', WORLDS, 3.35],
+  ['worlds-form', 'The work inside MARGIN: FORM / 03', WORLDS, 0.02],
+  ['worlds-mono', 'MONO', WORLDS, 0.02, world(/Show MONO/)],
+  ['worlds-offset', 'OFFSET', WORLDS, 0.02, world(/Show OFFSET/)],
   ['reel-line', 'The reel opens between two words', REEL, 0.12],
   ['reel-open', 'The reel, playing', REEL, 1.35],
   ['services', 'Services', '#services', 0.12],
-  ['services-3d', 'Another service open', '#services', 0.3, service(/3D product/)],
+  ['services-3d', 'Another service open', '#services', 0.12, service(/3D product/)],
   ['discover', 'Process: Discover', PROCESS, 0.75],
   ['create', 'Process: Create', PROCESS, 1.45],
   ['refine', 'Process: Refine', PROCESS, 2.35],

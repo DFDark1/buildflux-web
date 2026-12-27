@@ -10,9 +10,8 @@ export interface World {
   tall?: string;
   alt?: string;
   live?: 'ident';
-  /** which part of the picture matters, as object-position */
-  focus?: string;
-  focusTall?: string;
+  /** colour around the portrait picture, if it has to be seen whole. Otherwise it fills its place */
+  sheet?: string;
 }
 
 /** Work made inside the MARGIN project, so that its reviewers had something to review. */
@@ -48,7 +47,8 @@ export const worlds: World[] = [
     ink: '#111114',
     wide: 'margin/offset-issues-v2',
     tall: 'margin/offset-poster-v2',
-    alt: 'Magazine covers with overprinted red and blue shapes under the title OFFSET.',
+    alt: 'OFFSET in print: heavy black letters and overlapping red and blue shapes, out of register.',
+    sheet: '#f3efe4',
   },
   {
     id: 'studio08',

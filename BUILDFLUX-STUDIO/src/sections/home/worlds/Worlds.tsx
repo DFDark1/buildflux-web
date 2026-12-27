@@ -87,7 +87,7 @@ export function Worlds() {
               data-on={active === i || undefined}
               style={{ '--ground': w.ground, '--on': w.ink } as CSSProperties}
             >
-              <div data-inside className={styles.inside}>
+              <div data-inside data-whole={w.sheet ? '' : undefined} className={styles.inside} style={w.sheet ? ({ '--sheet': w.sheet } as CSSProperties) : undefined}>
                 {w.live ? (
                   <Ident className={styles.ident} on={active === i} />
                 ) : (

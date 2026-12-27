@@ -30,7 +30,8 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
   const live = useRef<TitleStage | null>(null);
   const motion = useMotion();
   const [scene, setScene] = useState(false);
-  const [open, setOpen] = useState(0);
+  /** the comment that is open, or none */
+  const [open, setOpen] = useState<number | null>(0);
 
   // Arriving from another page the script in the markup does not run, so its work is done here.
   useLayoutEffect(() => {
@@ -41,6 +42,12 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
     const moving = page.motion === 'on' && page.webgl !== 'off';
     el.dataset.phase = moving ? 'lines' : 'still';
     drawTitle(el, moving ? 0 : 1);
+  }, []);
+
+  // On the smallest phones an open comment would cover the object. There it waits to be tapped.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the size is only known in the browser
+    if (innerWidth < 360 || innerHeight < 600) setOpen(null);
   }, []);
 
   // As long as nothing is live, the still title follows the size of the window.
@@ -82,6 +89,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
             grab: grab.current!,
             pins: [...el.querySelectorAll<HTMLElement>('[data-pin]')].map((pin, i) => ({ el: pin, at: pinned[i]!.at })),
             heading: el.querySelector<HTMLElement>('[data-heading]')!,
+            headline: el.querySelector<HTMLElement>('[data-headline]')!,
           },
           { onScene: setScene, onTooSlow: giveUp },
           left.signal,
@@ -128,7 +136,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
               {margin.name}
               <span>{margin.origin}</span>
             </p>
-            <h2 className={styles.line}>
+            <h2 className={styles.line} data-headline>
               <span>A better way</span> <span>to see</span> <span>feedback.</span>
             </h2>
             <div className={styles.text}>
@@ -156,7 +164,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
                 className={styles.pin}
                 aria-pressed={open === i}
                 aria-label={`${c.settled ? 'Resolved c' : '1, c'}omment by ${c.author}: ${c.body}`}
-                onClick={() => setOpen(i)}
+                onClick={() => setOpen(open === i ? null : i)}
               >
                 {c.settled ? (
                   <svg viewBox="0 0 12 12" aria-hidden="true">

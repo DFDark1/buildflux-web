@@ -271,6 +271,12 @@
     gap: 0 1.6em;
     font-size: min(1em, 4.15vw);
   }
+  /* the summary is on the project's page too. On very low screens the object needs the room more */
+  @media (max-height: 600px) {
+    .text > p:first-child {
+      display: none;
+    }
+  }
   .turn {
     right: 0;
     bottom: 0;
@@ -414,6 +420,10 @@
   transition-delay: 380ms, 0ms;
   pointer-events: auto;
 }
+/* the open comment lies above the other pins */
+.pinAt:has([aria-pressed='true']) {
+  z-index: 1;
+}
 .pinAt[data-behind=''] .pin {
   opacity: 0.45;
 }
@@ -529,5 +539,12 @@
   }
   .hint span:first-child {
     margin: 0;
+  }
+}
+/* on phones the two links stand below each other, so "Turn it." has its corner to itself */
+@media (max-width: 699px) {
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

@@ -189,3 +189,15 @@
     width: min(78%, 60svh);
   }
 }
+
+/* a poster is shown whole, on its own paper, between the labels above and below it */
+@media (max-aspect-ratio: 95/100), (max-width: 699px) {
+  .inside[data-whole] {
+    background: var(--sheet);
+  }
+  .inside[data-whole] img {
+    object-fit: contain;
+    object-position: 50% 70%;
+    background-color: var(--sheet) !important;
+  }
+}

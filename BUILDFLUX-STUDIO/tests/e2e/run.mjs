@@ -61,6 +61,14 @@ function suite(group) {
 const is = (value, message) => {
   if (!value) throw new Error(message);
 };
+/** Asks again until the answer is yes. This machine can be busy, and a visitor would not mind 200 ms either. */
+const until = async (ask, message) => {
+  for (let i = 0; i < 50; i++) {
+    if (await ask()) return;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  throw new Error(message);
+};
 const same = (a, b, message) => is(a === b, `${message}: ${JSON.stringify(a)} instead of ${JSON.stringify(b)}`);
 
 const groups = {
@@ -232,8 +240,7 @@ const groups = {
       const b = page.getByRole('button', { name: 'Pause' }).first();
       await b.click();
       is(await page.getByRole('button', { name: 'Resume' }).isVisible(), 'still says Pause');
-      await page.waitForTimeout(200);
-      is(await page.$eval('[aria-label="Studio reel"] video', (v) => v.paused), 'still playing');
+      await until(() => page.$eval('[aria-label="Studio reel"] video', (v) => v.paused), 'still playing');
     });
     await check('the reel opens with controls and closes with Escape', async () => {
       await page.getByRole('button', { name: 'Play the reel' }).click();
@@ -241,8 +248,7 @@ const groups = {
       is(await d.locator('video[controls]').isVisible(), 'no player');
       is(await d.locator('track').count(), 'no text description');
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(200);
-      same(await page.locator('dialog[open]').count(), 0, 'open dialogs');
+      await until(async () => (await page.locator('dialog[open]').count()) === 0, 'the dialog stays open');
     });
     await check('services open one at a time, from the keyboard', async () => {
       await bring('#services');
@@ -270,11 +276,9 @@ const groups = {
       await bring('#services', 0.4);
       const y = await page.evaluate(() => scrollY);
       await to(page, y + 240);
-      await page.waitForTimeout(700);
-      is((await page.locator('nav[aria-label="Main"]').boundingBox()).y < -40, 'still there');
+      await until(async () => (await page.locator('nav[aria-label="Main"]').boundingBox()).y < -40, 'still there');
       await to(page, y + 100);
-      await page.waitForTimeout(700);
-      same(Math.round((await page.locator('nav[aria-label="Main"]').boundingBox()).y), 0, 'position');
+      await until(async () => Math.round((await page.locator('nav[aria-label="Main"]').boundingBox()).y) === 0, 'did not return');
     });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
@@ -285,9 +289,14 @@ const groups = {
 
   async history(check) {
     const { page, context, log } = await open('/', { wait: 1400 });
+    let left = 0;
     await check('from the scene into the case study', async () => {
       await to(page, 2300);
-      await page.waitForTimeout(1500);
+      await until(() => page.evaluate(() => Boolean(document.querySelector('[class*="scene"][data-on]'))), 'the scene does not arrive');
+      await page.waitForTimeout(900);
+      // where the page really is when it is left: Playwright may scroll a little to reach the link
+      await page.exposeFunction('leaving', (y) => (left = y));
+      await page.evaluate(() => addEventListener('click', () => window.leaving(scrollY), { capture: true, once: true }));
       await page.getByRole('link', { name: 'Read the case study' }).click();
       await page.waitForURL('**/work/margin');
       await page.waitForTimeout(1200);
@@ -301,7 +310,7 @@ const groups = {
       await page.waitForURL(BASE + '/');
       await page.waitForTimeout(1500);
       const y = await page.evaluate(() => scrollY);
-      is(Math.abs(y - 2300) < 6, `at ${y}`);
+      is(left > 2000 && Math.abs(y - left) < 3, `left at ${left}, came back to ${y}`);
       is(await page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not back');
       return `at ${Math.round(y)} px`;
     });
@@ -323,8 +332,7 @@ const groups = {
       await page.waitForTimeout(700);
       await page.getByRole('link', { name: 'Ask about this' }).first().click();
       await page.waitForURL('**/contact?service=websites');
-      await page.waitForTimeout(500);
-      is(await page.getByLabel('Website development').isChecked(), 'not ticked');
+      await until(() => page.getByLabel('Website development').isChecked(), 'not ticked');
     });
     await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
     await context.close();
@@ -512,21 +520,19 @@ const groups = {
       await page.waitForTimeout(700);
       for (const l of ['Work', 'Services', 'Studio', 'Contact']) is(await d.getByRole('link', { name: l, exact: true }).isVisible(), `${l} missing`);
       await page.keyboard.press('Escape');
-      is(!(await d.isVisible()), 'still open');
+      await until(async () => !(await d.isVisible()), 'still open');
     });
     await check('a menu link goes there and closes the menu', async () => {
       await page.getByRole('button', { name: 'Menu' }).tap();
       await page.waitForTimeout(700);
       await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Services', exact: true }).tap();
-      await page.waitForTimeout(1300);
-      same(await page.locator('dialog[open]').count(), 0, 'open dialogs');
-      is(Math.abs((await page.locator('#services').boundingBox()).y) < 140, 'not at services');
+      await until(async () => (await page.locator('dialog[open]').count()) === 0, 'the menu stays open');
+      await until(async () => Math.abs((await page.locator('#services').boundingBox()).y) < 140, 'not at services');
     });
     await check('a service opens with a tap', async () => {
       const b = page.getByRole('button', { name: /Product animation/ });
       await b.tap();
-      await page.waitForTimeout(300);
-      same(await b.getAttribute('aria-expanded'), 'true', 'expanded');
+      await until(async () => (await b.getAttribute('aria-expanded')) === 'true', 'not expanded');
     });
     await check('the sculpture turns with a finger while the page still scrolls', async () => {
       await to(page, 0);
@@ -562,6 +568,8 @@ const groups = {
           await page.setViewportSize({ width: w, height: h });
           await to(page, 0);
           await page.waitForTimeout(260);
+          // type that changes its width with the layout needs a moment
+          await page.waitForFunction(() => !document.getAnimations().some((x) => x instanceof CSSTransition && x.playState === 'running'), null, { timeout: 4000 }).catch(() => {});
           let worst = await overflow(page);
           const total = await page.evaluate(() => document.documentElement.scrollHeight);
           for (const f of [0.25, 0.5, 0.75, 1]) {
@@ -586,6 +594,46 @@ const groups = {
       }
     }
     await check('no errors', async () => is(!log.errors.length, [...new Set(log.errors)].join(' | ')));
+    await context.close();
+  },
+
+  /** Things that stand in one scene must not stand on each other. Overflow does not notice that. */
+  async collisions(check) {
+    const { page, context } = await open('/');
+    for (const [w, h] of [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [430, 932], [375, 812], [360, 640], [320, 568]]) {
+      await check(`campaign and process at ${w} × ${h}`, async () => {
+        await page.setViewportSize({ width: w, height: h });
+        await to(page, h * 2.5);
+        await page.waitForFunction(() => document.querySelector('[class*="scene"][data-on]'), null, { timeout: 8000 });
+        await page.waitForTimeout(2300);
+        // as wide as the words are, as high as their line
+        const box = (selector, words = true) => page.evaluate(([q, t]) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          const outer = e.getBoundingClientRect();
+          const inner = t ? r.getBoundingClientRect() : outer;
+          return [inner.left, outer.top, inner.right, outer.bottom].map(Math.round);
+        }), [selector, words]);
+        const apart = (a, b, what) => {
+          for (const x of a) for (const y of b) is(x[2] <= y[0] || y[2] <= x[0] || x[3] <= y[1] || y[3] <= x[1], `${what}: ${x} and ${y}`);
+        };
+        const S = '[data-title-stage]';
+        const [links, hint, name, pins, line] = await Promise.all([box(`${S} h2 ~ div a`), box(`${S} > button[data-on] span`), box(`${S} [data-heading]`), box(`${S} [data-pin] > button`, false), box(`${S} [data-headline] > span`)]);
+        same([links, hint.slice(0, 1), name, pins, line].map((x) => x.length).join(), '2,1,1,3,3', 'links, hint, name, pins, lines');
+        apart(links, hint, 'links and hint');
+        apart(pins, name, 'pin and project name');
+        apart(pins, line, 'pin and headline');
+        await page.evaluate(() => { const r = document.querySelector('[aria-labelledby="process-title"] > div').getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight - 40, behavior: 'instant' }); });
+        await page.waitForFunction(() => document.querySelector('[aria-labelledby="process-title"] [data-words][data-on] h3')?.textContent === 'Deliver', null, { timeout: 10_000 });
+        await page.locator('[aria-labelledby="process-title"] [data-words][data-on] h3').waitFor();
+        await page.waitForTimeout(700);
+        const P = '[aria-labelledby="process-title"]';
+        const [formats, labels, words] = await Promise.all([box(`${P} ul[data-on] li`, false), box(`${P} [data-head] button`), box(`${P} [data-words][data-on] h3`)]);
+        same([formats, labels, words].map((x) => x.length).join(), '4,4,1', 'pictures, labels, headings');
+        apart(formats, labels, 'pictures and labels');
+        apart(formats, words, 'pictures and heading');
+      });
+    }
     await context.close();
   },
 
