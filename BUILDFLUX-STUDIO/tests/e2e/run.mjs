@@ -189,19 +189,16 @@ const groups = {
     });
     await check('the campaign scene arrives with its comments', async () => {
       await to(page, 2300);
-      await page.waitForTimeout(1600);
-      is(await page.getByRole('heading', { name: 'A better way to see feedback.' }).isVisible(), 'no headline');
-      is(await page.getByText('The brass works. Keep it exactly here.').isVisible(), 'no comment');
+      await until(() => page.getByRole('heading', { name: 'A better way to see feedback.' }).isVisible(), 'no headline');
+      await until(() => page.getByText('The brass works. Keep it exactly here.').isVisible(), 'no comment');
       // pins sway with the sculpture, so there is no moment at which they stand still
       await page.getByRole('button', { name: /comment by Ines Duarte/i }).click({ force: true });
-      await page.waitForTimeout(900);
-      is(await page.getByText('It would carry the eye around the turn.').isVisible(), 'the second comment did not open');
+      await until(() => page.getByText('It would carry the eye around the turn.').isVisible(), 'the second comment did not open');
     });
     await check('jumping to #work lands in the scene', async () => {
       await to(page, 0);
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
-      await page.waitForTimeout(1800);
-      is(await page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not visible');
+      await until(() => page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not visible');
     });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
@@ -542,7 +539,9 @@ const groups = {
     await check('targets are large enough for fingers', async () => {
       const small = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea')]
         .filter((e) => e.checkVisibility() && !e.closest('dialog') && !e.closest('[aria-hidden="true"]') && !e.closest('[inert]'))
-        .map((e) => ({ t: (e.textContent || e.name || '').trim().slice(0, 24), r: e.getBoundingClientRect() }))
+        
+        // the layout size: a pin that is just growing in is not a small target
+        .map((e) => ({ t: (e.textContent || e.name || '').trim().slice(0, 24), r: { width: Math.max(e.offsetWidth, e.getBoundingClientRect().width), height: Math.max(e.offsetHeight, e.getBoundingClientRect().height) } }))
         .filter(({ r, t }) => r.width && (r.height < 24 || r.width < 24) && !/@/.test(t)).map((x) => `${x.t} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`));
       is(!small.length, small.join(', '));
     });
