@@ -15,6 +15,34 @@ const sans = localFont({
   display: 'swap',
   adjustFontFallback: 'Arial',
 });
+/**
+ * The rest of the Latin alphabets, for what visitors type: Dvořák, Øystein, Łucja. Browsers fetch
+ * these only when such a character appears. The ranges are printed by creative/fonts/subset.py.
+ */
+const latin = localFont({
+  src: '../fonts/bf-sans-latin.woff2',
+  variable: '--font-latin',
+  weight: '400 700',
+  declarations: [
+    { prop: 'font-stretch', value: '75% 125%' },
+    { prop: 'unicode-range', value: 'U+A1-A2, U+A4-A8, U+AA-AC, U+AF-B4, U+B6, U+B8-C3, U+C5-C8, U+CA-D5, U+D8-DB, U+DD-DE, U+E3, U+E5-E6, U+EC, U+F0, U+F5, U+F7-F8, U+FD-FF, U+131, U+152-153, U+201A, U+201E, U+2039-203A, U+2122' },
+  ],
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+});
+const latin2 = localFont({
+  src: '../fonts/bf-sans-latin2.woff2',
+  variable: '--font-latin2',
+  weight: '400 700',
+  declarations: [
+    { prop: 'font-stretch', value: '75% 125%' },
+    { prop: 'unicode-range', value: 'U+100-130, U+132-137, U+139-148, U+14A-14D, U+150-151, U+154-17E, U+218-21B, U+1E9E' },
+  ],
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+});
 /** MARGIN's typeface. Only its own world uses it, so it is not preloaded. */
 const gothic = localFont({
   src: '../fonts/special-gothic.woff2',
@@ -43,7 +71,7 @@ const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-mot
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html id="top" lang="en" className={`${sans.variable} ${gothic.variable}`} suppressHydrationWarning>
+    <html id="top" lang="en" className={[sans, latin, latin2, gothic].map((f) => f.variable).join(' ')} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: settings }} />
       </head>

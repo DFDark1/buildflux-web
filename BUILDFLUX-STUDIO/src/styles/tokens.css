@@ -25,7 +25,7 @@
   --section: clamp(96px, 15vw, 240px);
 
   /* type: BF Sans moves along its width axis. Wide speaks, normal reads. */
-  --sans: var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
+  --sans: var(--font-latin), var(--font-latin2), var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
   --t-small: clamp(0.875rem, 0.84rem + 0.16vw, 1rem);
   --t-body: clamp(1.0625rem, 1rem + 0.28vw, 1.25rem);
   --t-lede: clamp(1.375rem, 1.1rem + 1.15vw, 2.25rem);

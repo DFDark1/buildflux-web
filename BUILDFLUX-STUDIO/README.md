@@ -1,0 +1,59 @@
+# BuildFlux
+
+The website of BuildFlux, an independent creative studio for interactive websites, 3D and motion.
+
+It is a new project. It shares nothing with the older site in the parent folder and does not depend on it.
+
+## Run it
+
+Needs Node.js 22 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000, with live reload
+```
+
+The production version, which is what the measurements in this repository refer to:
+
+```bash
+npm run build
+npm start          # http://localhost:3000
+```
+
+## Edit it
+
+Everything a person would want to change without touching code is in `src/content`:
+
+| File | What it holds |
+| --- | --- |
+| `site.ts` | name, **inquiry email address**, titles, navigation |
+| `projects/` | one file per project: facts, colours and the whole case study |
+| `services.ts`, `process.ts`, `studio.ts`, `closing.ts`, `reel.ts`, `worlds.ts` | the sections of the home page |
+| `inquiry.ts` | the services people can choose and the texts of the contact page |
+
+Colours, type sizes, spacing and motion curves are in `src/styles/tokens.css`.
+
+VANTA K75 HE and AUREL H1 are prepared but not public, because their pictures and films are still missing.
+[Adding a project](documentation/adding-a-project.md) explains how to publish them.
+
+## Check it
+
+```bash
+npm run typecheck
+npm run lint
+npm test                  # unit tests
+npm run build && npm start
+npm run test:e2e          # in a second terminal: 100+ checks in a real browser
+```
+
+The browser checks need [Playwright](https://playwright.dev) with Chromium (`npm i -g playwright && npx playwright install chromium`).
+They use fictional names, send nothing, and fail if a page contacts any other host.
+
+## Read more
+
+- [Creative direction](documentation/creative-direction.md): the idea, the letters, the motion rule
+- [Architecture](documentation/architecture.md): how the parts work and where they are
+- [Adding a project](documentation/adding-a-project.md)
+- [Publishing](documentation/publishing.md): domain, hosting, inquiries by server
+- [Privacy and legal](documentation/privacy-and-legal.md): facts for whoever writes the legal texts
+- [Verification](documentation/verification.md): what was tested, measured results, known limits
