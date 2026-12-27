@@ -12,7 +12,7 @@ This is a description of what the site does, for the person who writes or checks
 | Contact form | works in the visitor's browser. Nothing is sent to the studio's server. On request it opens an email in the visitor's own application |
 | Stored on the visitor's device | the unfinished brief, in `sessionStorage` under `buildflux-brief`, until the tab is closed. In the MARGIN demonstration under `/live/margin/`: comments and approvals people make there, in `localStorage` under `margin-demo`, until they reset the demo or clear their browser |
 | Read from the visitor's device | whether it asks for less motion or less data, and the name of its graphics driver, to choose between live 3D and pictures. None of it leaves the browser |
-| Server logs | whatever the hosting company records by itself, usually IP address, time and page |
+| Server logs | whatever the hosting company, Vercel, records by itself, usually IP address, time and page |
 
 The people, comments and companies in the MARGIN demonstration are invented. Nothing that visitors enter there leaves their device.
 
@@ -25,7 +25,7 @@ With `NEXT_PUBLIC_INQUIRY_MODE=server`, name, email address and the brief pass t
 ## What is missing and only you can provide
 
 - The legal form and name of the business, address and registration number. In many countries, among them the Czech Republic and Germany, a business website has to show them. The site contains none, because none were given.
-- A privacy text that names the responsible person, the hosting company and the email provider.
+- A privacy text that names the responsible person, the hosting company (Vercel) and the email provider (Google).
 - Terms, if offers are made or accepted through the site.
 
 There is room for these links in the last line of the footer (`src/sections/home/closing/Closing.tsx`).

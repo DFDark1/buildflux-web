@@ -54,6 +54,6 @@ They use fictional names, send nothing, and fail if a page contacts any other ho
 - [Creative direction](documentation/creative-direction.md): the idea, the letters, the motion rule
 - [Architecture](documentation/architecture.md): how the parts work and where they are
 - [Adding a project](documentation/adding-a-project.md)
-- [Publishing](documentation/publishing.md): domain, hosting, inquiries by server
+- [Publishing](documentation/publishing.md): where the site runs, how a change goes live, inquiries by server
 - [Privacy and legal](documentation/privacy-and-legal.md): facts for whoever writes the legal texts
 - [Verification](documentation/verification.md): what was tested, measured results, known limits

@@ -109,7 +109,7 @@ What this review changed, among other things:
 - **Other browsers.** Only Chromium was available. By their documentation, current Safari and Firefox have everything the site needs, and page transitions are simply skipped where they are missing. Nobody has looked at it there yet.
 - **Screen readers.** Structure, names and focus were checked by tools and by reading the code, not by listening.
 - **Email applications.** The link that opens an email was checked, not what Outlook, Apple Mail or Gmail do with it.
-- **Publishing.** Nothing has been deployed.
+- **The published address.** Everything here was checked and measured on a local production build, not on www.buildflux.dev.
 
 ## Known limits
 

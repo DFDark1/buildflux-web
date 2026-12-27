@@ -1,24 +1,33 @@
 # Publishing
 
-Nothing has been published. These are the steps for when you decide to.
+The site runs at **https://www.buildflux.dev**, and `buildflux.dev` redirects there. The host is Vercel, project `buildflux-web`.
 
-## Before
+## How a change goes live
 
-- [ ] Read the texts once more as if you were a client
-- [ ] Decide on the address (domain)
-- [ ] Legal notice and privacy text, see [Privacy and legal](privacy-and-legal.md)
-- [ ] Send yourself a test brief from `/contact`
+A push to `main` is built and published automatically. A push to any other branch becomes a preview that only people with access to the Vercel team can open, and that asks search engines to stay away.
 
-## Vercel
+To go back, open the project in Vercel, pick an earlier production deployment and choose **Instant Rollback**. After that, new pushes stay unpublished until you promote a deployment again.
 
-1. New project from this repository, with **Root Directory** set to `BUILDFLUX-STUDIO`. The older site in the repository root is a different project.
-2. Framework: Next.js. No other settings are needed.
-3. Environment variable `NEXT_PUBLIC_SITE_URL` = the final address, for example `https://example.com`. Until it is set the site asks search engines to stay away, which is right for previews.
-4. Deploy, open the preview, then connect the domain.
+## Settings
 
-The variable is read while building, so deploy again after changing it.
+| Setting in Vercel | Value |
+| --- | --- |
+| Root Directory | `BUILDFLUX-STUDIO`. The older site in the repository root is no longer built |
+| Framework | Next.js, with no other changes |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.buildflux.dev`, for Production only |
+
+The address is read while building, so deploy again after changing it. Without it the site asks search engines to stay away.
 
 Any host that runs Node.js works too: `npm install && npm run build && npm start`. The pages are static, and only `/api/inquiry` needs a server.
+
+## Still to do
+
+- [ ] Legal notice and privacy text, see [Privacy and legal](privacy-and-legal.md)
+- [ ] Send yourself a test brief from `/contact`
+- [ ] Look at the site on real phones, and in Safari and Firefox. The numbers in [Verification](verification.md) come from an emulated phone
+- [ ] Read the texts once more as if you were a client
+- [ ] Test the share pictures by sending the link to yourself
+- [ ] Submit `https://www.buildflux.dev/sitemap.xml` to the search engines
 
 ## Inquiries
 
@@ -32,12 +41,6 @@ To receive briefs without the visitor's email application:
 4. Send a test brief and check that it arrives. If delivery fails, visitors see that it failed and get the email way instead.
 5. Add a rate limit for `/api/inquiry` at your host. The route has a hidden field against simple robots and refuses other websites, but it does not count requests.
 6. Update the privacy text, because briefs then pass through your server and that service.
-
-## After
-
-- Test the share pictures by sending the link to yourself
-- Submit `/sitemap.xml` to the search engines
-- Measure on real phones. The numbers in [Verification](verification.md) come from an emulated one
 
 ## Later changes
 
