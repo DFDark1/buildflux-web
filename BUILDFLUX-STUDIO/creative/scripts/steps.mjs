@@ -26,7 +26,7 @@ const { outputFiles } = await esbuild.build({
       globalThis.buildfluxInsist = true;
       window.show = async (p) => {
         window.stage ??= await ProcessStage.create(document.getElementById('host'));
-        window.stage.resize();
+        window.stage.resize({ x: 1440 * 0.71, y: 900 * 0.545, size: 900 * 0.164 });
         window.stage.draw(p);
       };
       window.model = ({ left, top, width, height, unit }) => {

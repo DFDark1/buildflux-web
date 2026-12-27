@@ -183,7 +183,8 @@
   font-weight: 600;
   font-stretch: 75%;
   line-height: 0.86;
-  letter-spacing: -0.028em;
+  /* tight enough for the crossbars of "tt" to overlap, otherwise a hairline shows between them */
+  letter-spacing: -0.034em;
   margin-left: -0.03em;
 }
 .line > span {
@@ -457,6 +458,9 @@
   font-weight: 600;
   font-size: 0.875rem;
   margin-bottom: 3px;
+}
+.comment blockquote {
+  text-wrap: balance;
 }
 .comment time {
   font-weight: 450;

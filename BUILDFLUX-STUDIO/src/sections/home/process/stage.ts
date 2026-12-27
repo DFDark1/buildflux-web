@@ -8,9 +8,17 @@ const RAD = Math.PI / 180;
  * The sculpture being made, from the same data it is made from: its centre line, then seven tubes
  * spread from that line, then the material travelling along them. A pure function of progress.
  */
+export interface Place {
+  /** centre of the sculpture and one of its units, in CSS px */
+  x: number;
+  y: number;
+  size: number;
+}
+
 export class ProcessStage {
   private W = 1;
   private H = 1;
+  private place: Place = { x: 0, y: 0, size: 1 };
   private last = -1;
 
   static async create(host: HTMLElement) {
@@ -27,7 +35,8 @@ export class ProcessStage {
     private ribbon: RibbonRenderer,
   ) {}
 
-  resize() {
+  resize(place: Place) {
+    this.place = place;
     this.W = this.host.clientWidth;
     this.H = this.host.clientHeight;
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (this.W * this.H)));
@@ -39,20 +48,15 @@ export class ProcessStage {
   draw(p: number) {
     if (Math.abs(p - this.last) < 1e-4) return;
     this.last = p;
-    const { W, H } = this;
-    const tall = W / H < 0.95;
     const fan = smoother(span(p, 0.86, 1.5));
     const metal = smooth(span(p, 1.8, 2.5));
-    const size = tall ? Math.min(H * 0.094, W * 0.2) : Math.min(H * 0.164, W * 0.112);
     const ink: [number, number, number] = [0.012, 0.012, 0.014];
     const clay: [number, number, number] = [0.8, 0.785, 0.755];
     const pose: Pose = {
       angle: mix(58, -20, smooth(span(p, 0, 0.95))) * RAD + mix(0, 44, smooth(span(p, 1, 1.9))) * RAD + mix(0, 338, smoother(span(p, 1.95, 3.1))) * RAD,
       twist: Math.sin(span(p, 1.95, 3.1) * Math.PI) * -0.3,
       tilt: 0,
-      x: tall ? W * 0.5 : W * 0.71,
-      y: tall ? H * 0.385 : H * 0.545,
-      size,
+      ...this.place,
       // the line has already begun when the section arrives
       grow: mix(0.3, 1, smooth(span(p, 0, 0.8))),
       spread: fan,

@@ -29,7 +29,25 @@ export function Process() {
     if (!motion) return;
     const rail = track.current!;
     const box = stage.current!;
-    const place = host.current!;
+    const canvas = host.current!;
+    // the room between the labels at the top and the words at the bottom, which differ a lot by screen
+    const place = () => {
+      const W = box.clientWidth;
+      const H = box.clientHeight;
+      const at = box.getBoundingClientRect().top;
+      const from = box.querySelector('[data-head]')!.getBoundingClientRect().bottom - at;
+      const to = Math.min(...[...box.querySelectorAll('[data-words]')].map((e) => e.getBoundingClientRect().top)) - at;
+      const column = W < 700 || W / H < 0.95;
+      const room = Math.max(120, to - from);
+      const size = column ? Math.min((room - 24) / 4.9, W * 0.2) : Math.min(H * 0.164, W * 0.112);
+      const p = column ? { x: W * 0.5, y: from + 12 + size * 2.3 + Math.max(0, room - 24 - size * 4.8) * 0.4, size } : { x: W * 0.71, y: H * 0.545, size };
+      box.style.setProperty('--x', `${p.x.toFixed(1)}px`);
+      box.style.setProperty('--y', `${p.y.toFixed(1)}px`);
+      box.style.setProperty('--size', `${p.size.toFixed(2)}px`);
+      box.style.setProperty('--from', `${from.toFixed(0)}px`);
+      box.style.setProperty('--room', `${room.toFixed(0)}px`);
+      return p;
+    };
     const standIns = stills.current!;
     let live: ProcessStage | null = null;
     let wanted = false;
@@ -44,10 +62,10 @@ export function Process() {
         if (!graphics()) throw new Error('no graphics card');
         const { ProcessStage } = await import('./stage');
         if (!wanted || live) return;
-        const made = await ProcessStage.create(place);
+        const made = await ProcessStage.create(canvas);
         if (!wanted || live) return made.dispose();
         live = made;
-        live.resize();
+        live.resize(place());
         box.dataset.webgl = 'on';
         update();
       } catch {
@@ -68,7 +86,8 @@ export function Process() {
     }, { rootMargin: '80% 0px' });
     io.observe(rail);
     const settle = onResize(box, () => {
-      live?.resize();
+      const p = place();
+      live?.resize(p);
       update();
     });
     return () => {
@@ -95,7 +114,7 @@ export function Process() {
     <section className={styles.section} aria-labelledby="process-title" data-scheme={motion && step === 2 ? 'dark' : 'light'} data-step={step}>
       <div ref={track} className={styles.track} data-clear>
         <div ref={stage} className={styles.stage}>
-          <div className={styles.head}>
+          <div className={styles.head} data-head>
             <h2 id="process-title">{process.title}</h2>
             <ol className={styles.index} aria-label="Steps">
               {process.steps.map((s, i) => (
@@ -124,7 +143,7 @@ export function Process() {
           </ul>
           <ol className={styles.steps}>
             {process.steps.map((s, i) => (
-              <li key={s.id} data-on={step === i || undefined}>
+              <li key={s.id} data-on={step === i || undefined} data-words>
                 <h3 className="wide">{s.name}</h3>
                 <p>{s.text}</p>
               </li>
