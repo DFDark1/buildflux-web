@@ -1,0 +1,204 @@
+.skip {
+  position: fixed;
+  z-index: 60;
+  left: var(--pad);
+  top: 10px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--bone);
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+.bar {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  height: var(--nav);
+  pointer-events: none;
+  font-size: var(--t-small);
+  font-weight: 560;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
+}
+.bar[data-scheme='dark'] {
+  --focus: #fff;
+}
+.paint,
+.real {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ink {
+  color: var(--ink);
+}
+.bone {
+  color: #fff;
+  clip-path: inset(0 0 100% 0);
+}
+.real {
+  color: transparent;
+}
+.real a,
+.real button {
+  pointer-events: auto;
+}
+.brand a,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.4vw, 40px);
+}
+.links a,
+.links span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+}
+/* hover lives on the real links, which have no colour: the line does */
+.links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 2px;
+  background: var(--vermilion);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-open);
+}
+.bar[data-scheme='dark'] .links a::after {
+  background: #fff;
+}
+.menu {
+  display: none;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 2px;
+}
+@media (hover: hover) {
+  .links a:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* the menu opens from a line at the edge of the screen */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0 var(--pad) 22px;
+  background: var(--night);
+  color: var(--bone);
+  display: none;
+  grid-template-rows: var(--nav) 1fr auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet[open] {
+  display: grid;
+  animation: sheet 640ms var(--ease-open);
+}
+.sheet::backdrop {
+  background: transparent;
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--t-small);
+  font-weight: 560;
+}
+.sheetTop a,
+.sheetTop button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheetLinks {
+  align-self: center;
+  font-size: clamp(3.4rem, 17.5vw, 7rem);
+  line-height: 1.02;
+}
+.sheetLinks a {
+  display: block;
+  width: fit-content;
+}
+.sheet[open] .sheetLinks li {
+  animation: line 700ms var(--ease-open) both;
+}
+.sheet[open] .sheetLinks li:nth-child(1) {
+  animation-delay: 90ms;
+}
+.sheet[open] .sheetLinks li:nth-child(2) {
+  animation-delay: 140ms;
+}
+.sheet[open] .sheetLinks li:nth-child(3) {
+  animation-delay: 190ms;
+}
+.sheet[open] .sheetLinks li:nth-child(4) {
+  animation-delay: 240ms;
+}
+.sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  font-size: var(--t-small);
+  font-weight: 540;
+}
+.sheetFoot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+}
+@keyframes sheet {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 3px));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes line {
+  from {
+    clip-path: inset(-10% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-10% -5% -20% 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .links {
+    display: none;
+  }
+  .menu {
+    display: inline-flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .sheet[open] .sheetLinks li {
+    animation: none;
+  }
+}

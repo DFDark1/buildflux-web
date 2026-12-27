@@ -1,0 +1,40 @@
+/* Design tokens. Change the brand here. */
+:root {
+  /* studio */
+  --paper: #f1efea;
+  --paper-2: #e6e3dc;
+  --ink: #0c0c0d;
+  --ink-2: #5e5c57;
+  --night: #0c0c0d;
+  --night-2: #1a1a1c;
+  --bone: #f1efea;
+  --bone-2: #a5a29b;
+  --vermilion: #ff4d24;
+  --vermilion-ink: #c93610; /* the same accent where small text needs 4.5:1 on paper */
+
+  /* MARGIN, project 03 */
+  --cobalt: #1a2df0;
+  --cobalt-light: #5a63fb;
+  --cobalt-deep: #0a1cc4;
+  --lime: #caff49;
+
+  /* space */
+  --pad: clamp(16px, 2.5vw, 44px);
+  --gutter: clamp(12px, 1.7vw, 28px);
+  --nav: clamp(60px, 7.6svh, 76px);
+  --section: clamp(96px, 15vw, 240px);
+
+  /* type: BF Sans moves along its width axis. Wide speaks, normal reads. */
+  --sans: var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
+  --t-small: clamp(0.875rem, 0.84rem + 0.16vw, 1rem);
+  --t-body: clamp(1.0625rem, 1rem + 0.28vw, 1.25rem);
+  --t-lede: clamp(1.375rem, 1.1rem + 1.15vw, 2.25rem);
+  --t-title: clamp(2.5rem, 1.35rem + 4.9vw, 6.5rem);
+  --t-giant: clamp(3.25rem, 0.6rem + 11.6vw, 13.5rem);
+
+  /* motion: things open from a line, everything else makes room */
+  --ease-open: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-give: cubic-bezier(0.65, 0, 0.15, 1);
+  --t-quick: 180ms;
+  --t-open: 900ms;
+}

@@ -1,0 +1,155 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLink } from '@/components/ArrowLink';
+import { Picture } from '@/components/Picture';
+import { margin } from '@/content/projects/margin';
+import { pinned } from '@/content/title';
+import { useMotion } from '@/hooks/useMotion';
+import type { TitleStage } from './stage';
+import { MarginMark } from './MarginMark';
+import styles from './Title.module.css';
+
+interface Props {
+  children: ReactNode;
+  name: ReactNode;
+  still: ReactNode;
+  prelude: ReactNode;
+  vars: Record<string, number>;
+}
+
+export function TitleLive({ children, name, still, prelude, vars }: Props) {
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const wall = useRef<HTMLDivElement>(null);
+  const grab = useRef<HTMLDivElement>(null);
+  const live = useRef<TitleStage | null>(null);
+  const motion = useMotion();
+  const [scene, setScene] = useState(false);
+  const [open, setOpen] = useState(0);
+
+  useEffect(() => {
+    if (!motion) return;
+    let gone = false;
+    const el = stage.current!;
+    import('./stage')
+      .then(({ TitleStage }) => {
+        if (gone) return;
+        live.current = new TitleStage(
+          {
+            section: section.current!,
+            stage: el,
+            svg: el.querySelector('svg')!,
+            canvas: canvas.current!,
+            wall: wall.current!,
+            grab: grab.current!,
+            pins: [...el.querySelectorAll<HTMLElement>('[data-pin]')].map((pin, i) => ({ el: pin, at: pinned[i]!.at })),
+          },
+          { onScene: setScene },
+        );
+      })
+      .catch(() => {
+        // no WebGL, or it failed: the still title and the still campaign take over
+        el.dataset.webgl = 'off';
+        document.documentElement.dataset.webgl = 'off';
+      });
+    return () => {
+      gone = true;
+      live.current?.dispose();
+      live.current = null;
+      delete el.dataset.webgl;
+    };
+  }, [motion]);
+
+  /** Keyboard focus can reach the scene before scrolling does. Bring the scroll along. */
+  const follow = (inScene: boolean) => {
+    const s = live.current;
+    if (!s || inScene === scene) return;
+    scrollTo({ top: inScene ? s.sceneOffset() : 0, behavior: 'instant' });
+  };
+
+  return (
+    <section ref={section} className={styles.section} data-scheme="light" data-title aria-label="Introduction">
+      <span id="work" className={styles.anchor} />
+      <div ref={stage} className={styles.stage} data-title-stage style={vars as CSSProperties} suppressHydrationWarning>
+        {name}
+        {still}
+        <div className={styles.foot} data-gone={scene || undefined} onFocusCapture={() => follow(false)}>
+          {children}
+          <button type="button" className={styles.turn} onClick={() => live.current?.turn()}>
+            Turn the B
+          </button>
+        </div>
+        {prelude}
+
+        <div className={styles.world} onFocusCapture={() => follow(true)}>
+          <div ref={wall} className={styles.wall}>
+            <Picture src="margin/form03-hero" tall="margin/form03-herotall" alt="" className={styles.campaign} />
+          </div>
+          <div className={styles.scene} data-on={scene || undefined}>
+            <p className={styles.project}>
+              <MarginMark />
+              {margin.name}
+              <span>{margin.origin}</span>
+            </p>
+            <h2 className={styles.line}>
+              <span>A better way</span> <span>to see</span> <span>feedback.</span>
+            </h2>
+            <div className={styles.text}>
+              <p>{margin.summary}</p>
+              <p className={styles.actions}>
+                <ArrowLink href={`/work/${margin.slug}`} strong>
+                  Read the case study
+                </ArrowLink>
+                <ArrowLink href={margin.live!.href} external>
+                  {margin.live!.label}
+                </ArrowLink>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+        <div ref={grab} className={styles.grab} aria-hidden="true" />
+
+        <div className={styles.pins} data-on={scene || undefined} onFocusCapture={() => follow(true)}>
+          {pinned.map((c, i) => (
+            <div key={c.body} data-pin className={styles.pinAt}>
+              <button
+                type="button"
+                className={styles.pin}
+                aria-pressed={open === i}
+                aria-label={`Comment by ${c.author}: ${c.body}${c.settled ? ' Resolved.' : ''}`}
+                onClick={() => setOpen(i)}
+              >
+                {c.settled ? (
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="m2.2 6.4 2.5 2.5 5-5.6" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                  </svg>
+                ) : (
+                  '1'
+                )}
+              </button>
+              <figure className={styles.comment} data-on={(scene && open === i) || undefined} aria-hidden={open !== i}>
+                <figcaption>
+                  {c.author} <time>{c.time}</time>
+                </figcaption>
+                <blockquote>{c.body}</blockquote>
+              </figure>
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.hint}
+          data-on={scene || undefined}
+          tabIndex={scene ? 0 : -1}
+          onClick={() => live.current?.turn()}
+        >
+          <span>Turn it.</span> <span>The comments stay on the metal.</span>
+        </button>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,80 @@
+import type { CSSProperties } from 'react';
+import margin from '@/content/media/margin.json';
+import studio from '@/content/media/studio.json';
+
+interface Entry {
+  w: number;
+  h: number;
+  widths: number[];
+  color?: string;
+  alpha?: boolean;
+  /** folder the files are in, when it is not public/projects/<project> */
+  base?: string;
+}
+
+/** Manifests written by creative/scripts. Add a project's manifest here when it gets one. */
+const media: Record<string, Record<string, Entry>> = { margin, studio };
+
+export function mediaEntry(src: string): Entry {
+  const [project = '', name = ''] = src.split('/');
+  const entry = media[project]?.[name];
+  if (!entry) throw new Error(`No picture named "${src}". Check src/content/media.`);
+  return entry;
+}
+
+export function mediaFile(src: string, width: number, ext: 'avif' | 'webp') {
+  const [project, name] = src.split('/');
+  return `${mediaEntry(src).base ?? `/projects/${project}`}/${name}-${width}.${ext}`;
+}
+
+export function srcSet(src: string, ext: 'avif' | 'webp') {
+  return mediaEntry(src)
+    .widths.map((w) => `${mediaFile(src, w, ext)} ${w}w`)
+    .join(', ');
+}
+
+interface Props {
+  /** "project/name" */
+  src: string;
+  alt: string;
+  sizes?: string;
+  /** load immediately, for pictures in the first view */
+  first?: boolean;
+  className?: string;
+  imgClassName?: string;
+  style?: CSSProperties;
+  /** another picture for portrait screens */
+  tall?: string;
+  tallQuery?: string;
+}
+
+export function Picture({
+  src, alt, sizes = '100vw', first = false, className, imgClassName, style, tall, tallQuery = '(max-aspect-ratio: 86/100), (max-width: 699px)',
+}: Props) {
+  const e = mediaEntry(src);
+  const mid = e.widths.find((w) => w >= 1200) ?? e.widths.at(-1)!;
+  return (
+    <picture className={className} style={style}>
+      {tall && (
+        <>
+          <source media={tallQuery} type="image/avif" srcSet={srcSet(tall, 'avif')} sizes={sizes} />
+          <source media={tallQuery} type="image/webp" srcSet={srcSet(tall, 'webp')} sizes={sizes} />
+        </>
+      )}
+      <source type="image/avif" srcSet={srcSet(src, 'avif')} sizes={sizes} />
+      <img
+        src={mediaFile(src, mid, 'webp')}
+        srcSet={srcSet(src, 'webp')}
+        sizes={sizes}
+        width={e.w}
+        height={e.h}
+        alt={alt}
+        loading={first ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={first ? 'high' : 'auto'}
+        className={imgClassName}
+        style={{ backgroundColor: e.alpha ? undefined : e.color }}
+      />
+    </picture>
+  );
+}
