@@ -124,6 +124,9 @@ export function Nav() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.dataset.alive = '';
+  }, []);
+  useEffect(() => {
     let frame = 0;
     const ask = () => {
       frame ||= requestAnimationFrame(() => {

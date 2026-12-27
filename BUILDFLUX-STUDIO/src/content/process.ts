@@ -8,6 +8,12 @@ export const process = {
     { id: 'refine', name: 'Refine', text: 'You review progress when it suits you and write down what you see. We answer point by point.' },
     { id: 'deliver', name: 'Deliver', text: 'You receive the agreed files: final renders, a finished film, source files or an optimized website.' },
   ],
+  /** what the live sculpture shows, for visitors without 3D or without motion */
+  stills: [
+    { src: 'studio/step-line', alt: 'One black line in the shape of a 3.' },
+    { src: 'studio/step-clay', alt: 'The line has become seven tubes in grey clay.' },
+    { src: 'studio/step-metal', alt: 'The tubes in polished steel and brass on black.' },
+  ],
   formats: [
     { src: 'margin/form03-landscape-v2', alt: 'The finished FORM / 03 campaign picture in landscape format.', label: 'Landscape' },
     { src: 'margin/form03-portrait-v2', alt: 'The same picture in portrait format.', label: 'Portrait' },

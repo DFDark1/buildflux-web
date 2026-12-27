@@ -331,26 +331,27 @@
   }
 }
 
-/* the campaign scene opens the same way, in both directions */
-.stage[data-webgl='on'] .line > span,
-.stage[data-webgl='on'] .project,
-.stage[data-webgl='on'] .text {
+/* The campaign scene opens the same way, in both directions. It is closed from the first paint on,
+   long before the stage is live. */
+:global([data-motion='on']) .stage:not([data-webgl='off']) .line > span,
+:global([data-motion='on']) .stage:not([data-webgl='off']) .project,
+:global([data-motion='on']) .stage:not([data-webgl='off']) .text {
   clip-path: inset(-12% 100% -22% -3%);
   transition: clip-path 420ms var(--ease-give);
 }
-.stage[data-webgl='on'] .scene[data-on] .line > span,
-.stage[data-webgl='on'] .scene[data-on] .project,
-.stage[data-webgl='on'] .scene[data-on] .text {
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .line > span,
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .project,
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .text {
   clip-path: inset(-12% -6% -22% -3%);
   transition: clip-path var(--t-open) var(--ease-open);
 }
-.stage[data-webgl='on'] .scene[data-on] .line > span:nth-child(2) {
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .line > span:nth-child(2) {
   transition-delay: 70ms;
 }
-.stage[data-webgl='on'] .scene[data-on] .line > span:nth-child(3) {
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .line > span:nth-child(3) {
   transition-delay: 140ms;
 }
-.stage[data-webgl='on'] .scene[data-on] .text {
+:global([data-motion='on']) .stage[data-webgl='on'] .scene[data-on] .text {
   transition-delay: 240ms;
 }
 

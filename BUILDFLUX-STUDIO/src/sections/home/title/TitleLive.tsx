@@ -50,12 +50,25 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
 
   useEffect(() => {
     if (!motion) return;
-    let gone = false;
+    const left = new AbortController();
     const el = stage.current!;
+    // no WebGL, or too slow: the still title and the still campaign take over, one below the other
+    const giveUp = () => {
+      if (left.signal.aborted) return;
+      const inScene = scrollY > innerHeight && live.current;
+      live.current?.dispose();
+      live.current = null;
+      el.dataset.webgl = 'off';
+      document.documentElement.dataset.webgl = 'off';
+      el.dataset.phase = 'still';
+      drawTitle(el, 1);
+      setScene(false);
+      if (inScene && section.current!.getBoundingClientRect().bottom > 0) wall.current!.parentElement!.scrollIntoView({ behavior: 'instant' });
+    };
     import('./stage')
-      .then(({ TitleStage }) => {
-        if (gone) return;
-        live.current = new TitleStage(
+      .then(async ({ TitleStage }) => {
+        if (left.signal.aborted) return;
+        live.current = await TitleStage.create(
           {
             section: section.current!,
             stage: el,
@@ -66,18 +79,13 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
             pins: [...el.querySelectorAll<HTMLElement>('[data-pin]')].map((pin, i) => ({ el: pin, at: pinned[i]!.at })),
             heading: el.querySelector<HTMLElement>('[data-heading]')!,
           },
-          { onScene: setScene },
+          { onScene: setScene, onTooSlow: giveUp },
+          left.signal,
         );
       })
-      .catch(() => {
-        // no WebGL, or it failed: the still title and the still campaign take over
-        el.dataset.webgl = 'off';
-        document.documentElement.dataset.webgl = 'off';
-        el.dataset.phase = 'still';
-        drawTitle(el, 1);
-      });
+      .catch(giveUp);
     return () => {
-      gone = true;
+      left.abort();
       live.current?.dispose();
       live.current = null;
       delete el.dataset.webgl;

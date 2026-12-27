@@ -3,7 +3,7 @@ import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { composeTitle, glyphs, type TitleLayout } from '@/graphics/letterforms';
 import { extentAt, type SurfacePoint } from '@/graphics/ribbon/path';
-import { RibbonRenderer, projectPoint, type Pose } from '@/graphics/ribbon/renderer';
+import { RibbonRenderer, insisted, projectPoint, type Pose } from '@/graphics/ribbon/renderer';
 import { COBALT, PAPER, mixRig } from '@/graphics/ribbon/rigs';
 import { CAMPAIGN, LETTER, LINE, titleMetrics, type TitleMetrics } from './metrics';
 
@@ -23,6 +23,8 @@ export interface TitleParts {
 export interface TitleEvents {
   /** the campaign scene has arrived, or left */
   onScene(on: boolean): void;
+  /** this device cannot keep up, not even at the lowest resolution */
+  onTooSlow(): void;
 }
 
 const TAU = Math.PI * 2;
@@ -40,7 +42,6 @@ export const WALL = [0.05, 0.6] as const;
  * position, so going back is exact.
  */
 export class TitleStage {
-  private ribbon: RibbonRenderer;
   private letters = glyphs();
   private paths: SVGPathElement[];
   private m!: TitleMetrics;
@@ -70,16 +71,31 @@ export class TitleStage {
   private heading = 0;
   private stop: (() => void) | null = null;
   private slow = 0;
+  private before = 0;
   private off = new AbortController();
   private settle: () => void;
   private io: IntersectionObserver;
 
-  constructor(
+  /** Takes over when the shaders are ready. Null if the page has been left in the meantime. */
+  static async create(parts: TitleParts, events: TitleEvents, left: AbortSignal): Promise<TitleStage | null> {
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const ribbon = new RibbonRenderer(parts.host, coarse || innerWidth < 700 ? 'light' : 'high');
+    try {
+      await ribbon.ready();
+      if (!left.aborted) return new TitleStage(ribbon, parts, events);
+    } catch (e) {
+      ribbon.dispose();
+      throw e;
+    }
+    ribbon.dispose();
+    return null;
+  }
+
+  private constructor(
+    private ribbon: RibbonRenderer,
     private parts: TitleParts,
     private events: TitleEvents,
   ) {
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    this.ribbon = new RibbonRenderer(parts.host, coarse || innerWidth < 700 ? 'light' : 'high');
     this.paths = [...parts.svg.querySelectorAll('path')];
     this.measure();
 
@@ -332,18 +348,22 @@ export class TitleStage {
         pin.el.style.setProperty('--drop', `${Math.max(-34, tall ? this.heading - p.y : -34).toFixed(0)}px`);
       }
 
-    this.keepPace(dt);
+    this.keepPace(now);
   };
 
-  /** Give up resolution before giving up smoothness. */
-  private keepPace(dt: number) {
-    if (dt === 0) return;
-    this.slow = dt > 1 / 38 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
-    if (this.slow > 24 && this.dpr > 1) {
-      this.dpr = Math.max(1, this.dpr * 0.78);
+  /** Give up resolution before giving up smoothness, and the live scene before giving a slideshow. */
+  private keepPace(now: number) {
+    const took = (now - this.before) / 1000;
+    this.before = now;
+    // more than that is a hidden tab or a page that was busy with something else
+    if (took > 0.7 || insisted()) return;
+    this.slow = took > 1 / 38 ? this.slow + took : Math.max(0, this.slow - took / 2);
+    if (this.slow < 0.8) return;
+    this.slow = 0;
+    if (this.dpr > 1) {
+      this.dpr = Math.max(1, this.dpr * 0.72);
       this.ribbon.resize(this.W, this.H, this.dpr);
-      this.slow = 0;
-    }
+    } else if (took > 1 / 15) this.events.onTooSlow();
   }
 
   dispose() {

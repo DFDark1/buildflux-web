@@ -6,6 +6,7 @@ import { onTrack } from '@/animations/track';
 import { Picture } from '@/components/Picture';
 import { process } from '@/content/process';
 import { useMotion } from '@/hooks/useMotion';
+import { fetchNear } from '@/utilities/fetchNear';
 import type { ProcessStage } from './stage';
 import styles from './Process.module.css';
 
@@ -15,14 +16,19 @@ export function Process() {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const stills = useRef<HTMLUListElement>(null);
+  const formats = useRef<HTMLUListElement>(null);
   const motion = useMotion();
   const [step, setStep] = useState(0);
+
+  useEffect(() => fetchNear(formats.current!), []);
 
   useEffect(() => {
     if (!motion) return;
     const rail = track.current!;
     const box = stage.current!;
     const place = host.current!;
+    const standIns = stills.current!;
     let live: ProcessStage | null = null;
     let wanted = false;
     const { update, stop } = onTrack(rail, (progress) => {
@@ -35,12 +41,16 @@ export function Process() {
       try {
         const { ProcessStage } = await import('./stage');
         if (!wanted || live) return;
-        live = new ProcessStage(place);
+        const made = await ProcessStage.create(place);
+        if (!wanted || live) return made.dispose();
+        live = made;
         live.resize();
         box.dataset.webgl = 'on';
         update();
       } catch {
+        if (box.dataset.webgl === 'off') return;
         box.dataset.webgl = 'off';
+        fetchNear(standIns);
       }
     };
     // built when it is about to be needed, taken down when it is far away
@@ -49,8 +59,8 @@ export function Process() {
       if (wanted) start();
       else {
         live?.dispose();
+        if (live) delete box.dataset.webgl;
         live = null;
-        delete box.dataset.webgl;
       }
     }, { rootMargin: '80% 0px' });
     io.observe(rail);
@@ -95,7 +105,14 @@ export function Process() {
             </ol>
           </div>
           <div ref={host} className={styles.canvas} aria-hidden="true" />
-          <ul className={styles.formats} data-on={step === N - 1 || undefined}>
+          <ul ref={stills} className={styles.stills}>
+            {process.stills.map((s, i) => (
+              <li key={s.src} data-on={step === i || undefined}>
+                <Picture src={s.src} alt={s.alt} sizes="(max-width: 699px) 33vw, 50vw" />
+              </li>
+            ))}
+          </ul>
+          <ul ref={formats} className={styles.formats} data-on={step === N - 1 || undefined}>
             {process.formats.map((f) => (
               <li key={f.src}>
                 <Picture src={f.src} alt={f.alt} sizes="(max-width: 699px) 100vw, 40vw" />

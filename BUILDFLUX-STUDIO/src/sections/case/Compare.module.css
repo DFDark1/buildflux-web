@@ -1,6 +1,8 @@
 .box {
   position: relative;
   overflow: clip;
+  /* --at is a number from 0 to 100, cqw is one percent of this box */
+  container-type: inline-size;
   aspect-ratio: 3 / 2;
   max-height: 100svh;
   width: 100%;
@@ -19,13 +21,15 @@
   pointer-events: none;
 }
 .before {
-  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+  clip-path: inset(0 calc(100% - var(--at) * 1%) 0 0);
+  will-change: clip-path;
 }
 .line {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--at);
+  left: 0;
+  transform: translate3d(calc(var(--at) * 1cqw), 0, 0);
   width: 4px;
   margin-left: -2px;
   background: #fff;

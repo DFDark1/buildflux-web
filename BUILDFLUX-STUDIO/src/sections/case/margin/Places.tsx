@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Spring, clamp } from '@/animations/math';
+import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { Picture } from '@/components/Picture';
 import { useMotion } from '@/hooks/useMotion';
-import type { RibbonRenderer } from '@/graphics/ribbon/renderer';
+import type { Pose, RibbonRenderer } from '@/graphics/ribbon/renderer';
 import styles from './Margin.module.css';
 
 /** Third tube, half way along: read from the positions MARGIN's scene exports for each picture. */
@@ -16,6 +17,8 @@ const PLACES = [
 ];
 const POINT = { lane: 2, u: 0.5 };
 const TAU = Math.PI * 2;
+/** Where the model stands. creative/scripts/steps.mjs and .modelStill use the same numbers. */
+const poseIn = (W: number, H: number, angle = -0.33, twist = 0): Pose => ({ angle, twist, tilt: 0, x: W * 0.46, y: H * 0.49, size: Math.min(H * 0.178, W * 0.17) });
 
 function Pin({ style }: { style?: CSSProperties }) {
   return (
@@ -38,6 +41,7 @@ function Model() {
     const marker = pin.current!;
     let live: RibbonRenderer | null = null;
     let stop: (() => void) | null = null;
+    let settle: (() => void) | null = null;
     let gone = false;
     let drag: { x: number; v: number; t: number } | null = null;
     let last = NaN;
@@ -48,8 +52,18 @@ function Model() {
       if (gone || live) return;
       try {
         live = new RibbonRenderer(el, innerWidth < 700 ? 'light' : 'high');
+        const made = live;
+        await made.ready();
+        if (gone || live !== made) return;
       } catch {
+        live?.dispose();
+        live = null;
+        // a still takes over, with the pin on the same tube
         el.dataset.webgl = 'off';
+        settle ??= onResize(el, () => {
+          const p = projectPoint(POINT, poseIn(el.clientWidth, el.clientHeight));
+          marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        });
         return;
       }
       el.dataset.webgl = 'on';
@@ -62,7 +76,7 @@ function Model() {
         if (Math.abs(angle - last) < 1e-4 && s.still) return;
         last = angle;
         live!.resize(W, H, Math.min(devicePixelRatio || 1, 2));
-        const pose = { angle, twist: clamp(s.v * 0.05, -0.4, 0.4), tilt: 0, x: W * 0.46, y: H * 0.49, size: Math.min(H * 0.178, W * 0.17) };
+        const pose = poseIn(W, H, angle, clamp(s.v * 0.05, -0.4, 0.4));
         live!.render(pose, COBALT);
         const p = projectPoint(POINT, pose);
         marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
@@ -72,7 +86,9 @@ function Model() {
       wake.current = () => (last = NaN);
     };
     const io = new IntersectionObserver(([e]) => {
-      if (e!.isIntersecting) begin();
+      if (e!.isIntersecting) {
+        if (el.dataset.webgl !== 'off') begin();
+      }
       else {
         stop?.();
         stop = null;
@@ -110,6 +126,7 @@ function Model() {
       gone = true;
       io.disconnect();
       stop?.();
+      settle?.();
       live?.dispose();
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
@@ -120,7 +137,9 @@ function Model() {
 
   return (
     <figure className={styles.model}>
-      <div ref={host} className={styles.stage} role="img" aria-label="The sculpture as a model that can be turned, with the pin staying on the same tube." />
+      <div ref={host} className={styles.stage} role="img" aria-label="The sculpture as a model that can be turned, with the pin staying on the same tube.">
+        <Picture src="studio/model" alt="" sizes="60vw" className={styles.modelStill} />
+      </div>
       <div ref={pin} className={styles.modelPin}>
         <Pin />
       </div>

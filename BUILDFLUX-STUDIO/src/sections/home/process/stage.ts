@@ -9,14 +9,23 @@ const RAD = Math.PI / 180;
  * spread from that line, then the material travelling along them. A pure function of progress.
  */
 export class ProcessStage {
-  private ribbon: RibbonRenderer;
   private W = 1;
   private H = 1;
   private last = -1;
 
-  constructor(private host: HTMLElement) {
-    this.ribbon = new RibbonRenderer(host, innerWidth < 700 ? 'light' : 'high');
+  static async create(host: HTMLElement) {
+    const ribbon = new RibbonRenderer(host, innerWidth < 700 ? 'light' : 'high');
+    try {
+      return new ProcessStage(host, await ribbon.ready());
+    } catch (e) {
+      ribbon.dispose();
+      throw e;
+    }
   }
+  private constructor(
+    private host: HTMLElement,
+    private ribbon: RibbonRenderer,
+  ) {}
 
   resize() {
     this.W = this.host.clientWidth;

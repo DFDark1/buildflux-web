@@ -16,7 +16,7 @@ export function Compare({ before, after, labels }: { before: Art; after: Art; la
   const [value, setValue] = useState(50);
   const motion = useMotion();
 
-  const put = (v: number) => box.current?.style.setProperty('--at', `${v}%`);
+  const put = (v: number) => box.current?.style.setProperty('--at', v.toFixed(2));
 
   // the line arrives from the edge the first time the pictures are seen
   useEffect(() => {
@@ -61,7 +61,7 @@ export function Compare({ before, after, labels }: { before: Art; after: Art; la
       <div
         ref={box}
         className={styles.box}
-        style={{ '--at': '50%' } as React.CSSProperties}
+        style={{ '--at': 50 } as React.CSSProperties}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);

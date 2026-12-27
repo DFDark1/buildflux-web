@@ -37,6 +37,12 @@ const CAP = 5;
 
 type Program = { id: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
+/** Drivers that draw on the processor. They manage a few frames per second, so the stills are better. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
+
+/** The browser checks run on machines without a graphics card. They set this to see the live scenes anyway. */
+export const insisted = () => 'buildfluxInsist' in globalThis;
+
 export class RibbonRenderer {
   private gl: WebGL2RenderingContext;
   private metal: Program;
@@ -56,6 +62,7 @@ export class RibbonRenderer {
   private sh = 1;
   private packed: RigUniforms | undefined;
   private rig: Rig | null = null;
+  private built = false;
   lost = false;
   readonly canvas: HTMLCanvasElement;
 
@@ -69,8 +76,15 @@ export class RibbonRenderer {
       antialias: true,
       premultipliedAlpha: true,
       powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: !insisted(),
     });
     if (!gl) throw new Error('WebGL2 is not available');
+    let driver = String(gl.getParameter(gl.RENDERER));
+    if (/^webkit/i.test(driver)) driver = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+    if (SOFTWARE.test(driver) && !insisted()) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      throw new Error(`No graphics card: ${driver}`);
+    }
     this.gl = gl;
     this.metal = this.program(METAL_VERT, metalFrag(quality === 'high' ? 4 : 3));
     this.cast = this.program(SHADOW_VERT, SHADOW_FRAG);
@@ -113,17 +127,41 @@ export class RibbonRenderer {
       gl.deleteShader(s);
     }
     gl.linkProgram(id);
-    if (!gl.getProgramParameter(id, gl.LINK_STATUS) && !gl.isContextLost()) {
-      const logs = gl.getAttachedShaders(id)?.map((s) => gl.getShaderInfoLog(s)).join('\n');
-      throw new Error(`Shader failed: ${logs || gl.getProgramInfoLog(id)}`);
+    return { id, u: {} };
+  }
+
+  private get programs() {
+    return [this.metal, this.cast, this.blur, this.wall];
+  }
+
+  /**
+   * Resolves when the shaders are compiled, which takes a second with some graphics drivers. The
+   * browser does it beside the page, as long as nobody asks for the result before it is there.
+   */
+  async ready(): Promise<this> {
+    const gl = this.gl;
+    const ext = gl.getExtension('KHR_parallel_shader_compile');
+    if (ext) while (!this.lost && this.programs.some((p) => !gl.getProgramParameter(p.id, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 16));
+    this.build();
+    return this;
+  }
+
+  /** Checks the finished programs and looks up their uniforms. Waits for the compiler if it has to. */
+  private build() {
+    if (this.built || this.lost) return;
+    const gl = this.gl;
+    for (const { id, u } of this.programs) {
+      if (!gl.getProgramParameter(id, gl.LINK_STATUS) && !gl.isContextLost()) {
+        const logs = gl.getAttachedShaders(id)?.map((s) => gl.getShaderInfoLog(s)).join('\n');
+        throw new Error(`Shader failed: ${logs || gl.getProgramInfoLog(id)}`);
+      }
+      const n = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) as number;
+      for (let i = 0; i < n; i++) {
+        const name = gl.getActiveUniform(id, i)!.name.replace(/\[0\]$/, '');
+        u[name] = gl.getUniformLocation(id, name);
+      }
     }
-    const u: Program['u'] = {};
-    const n = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) as number;
-    for (let i = 0; i < n; i++) {
-      const name = gl.getActiveUniform(id, i)!.name.replace(/\[0\]$/, '');
-      u[name] = gl.getUniformLocation(id, name);
-    }
-    return { id, u };
+    this.built = true;
   }
 
   /** One tube with rounded, closed ends. All seven lanes are instances of it. */
@@ -223,6 +261,7 @@ export class RibbonRenderer {
   }
 
   render(pose: Pose, rig: Rig) {
+    this.build();
     if (this.lost) return;
     const gl = this.gl;
     if (rig !== this.rig) {
@@ -317,7 +356,7 @@ export class RibbonRenderer {
     gl.deleteTexture(this.path);
     gl.deleteVertexArray(this.vao);
     gl.deleteVertexArray(this.empty);
-    [this.metal, this.cast, this.blur, this.wall].forEach((p) => gl.deleteProgram(p.id));
+    this.programs.forEach((p) => gl.deleteProgram(p.id));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     this.canvas.remove();
     this.lost = true;

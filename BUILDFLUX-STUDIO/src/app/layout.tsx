@@ -66,8 +66,11 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
-/** Before anything paints: does this visitor want motion? */
-const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'})(document.documentElement)`;
+/**
+ * Before anything paints: does this visitor want motion? And if a script cannot be loaded before
+ * the site is alive (Nav says when), nothing will ever move, so show the version that stands still.
+ */
+const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on';addEventListener('error',function(e){if(e.target.tagName!=='SCRIPT'||'alive'in d.dataset)return;d.dataset.motion='off';var s=document.querySelector('[data-title-stage]');s&&s.dispatchEvent(new Event('finish'))},true)})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

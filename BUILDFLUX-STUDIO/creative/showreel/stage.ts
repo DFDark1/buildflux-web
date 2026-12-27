@@ -23,6 +23,7 @@ const INK = '#0c0c0d';
 document.body.innerHTML = `<canvas id="flat" width="${W}" height="${H}"></canvas><div id="metal"></div>`;
 const flat = (document.getElementById('flat') as HTMLCanvasElement).getContext('2d')!;
 const host = document.getElementById('metal')!;
+(globalThis as { buildfluxInsist?: boolean }).buildfluxInsist = true;
 const ribbon = new RibbonRenderer(host, 'high');
 ribbon.resize(W, H, 2);
 const G = glyphs();

@@ -60,6 +60,29 @@
   width: 100%;
   height: auto;
 }
+/* the three states before the last, as a storyboard */
+.stills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 32px var(--pad) 0;
+}
+.stills + .formats {
+  padding-top: 3px;
+}
+.stills li {
+  background: var(--paper-2);
+}
+.stills li:nth-child(2) {
+  background: #cfcac1;
+}
+.stills li:nth-child(3) {
+  background: var(--night);
+}
+.stills img {
+  width: 100%;
+  height: auto;
+}
 .note {
   padding: clamp(56px, 9vw, 150px) var(--pad) 0;
   margin-left: auto;
@@ -142,6 +165,34 @@
   visibility: hidden;
   transition: visibility 0s 700ms;
 }
+/* In the pinned scene they only stand in when there is no 3D. The frame is the right part of the
+   window, exactly as high as it, so the object is where the live one would be. */
+:global([data-motion='on']) .stills {
+  display: none;
+}
+:global([data-motion='on']) .stage[data-webgl='off'] .stills {
+  display: block;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+:global([data-motion='on']) .stills li {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 698 / 900;
+  background: none;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 300ms var(--ease-give);
+}
+:global([data-motion='on']) .stills li[data-on] {
+  clip-path: inset(0);
+  transition: clip-path 1000ms var(--ease-open);
+}
+:global([data-motion='on']) .stills img {
+  height: 100%;
+}
 :global([data-motion='on']) .steps {
   position: absolute;
   z-index: 2;
@@ -207,6 +258,15 @@
     width: 100%;
     justify-content: space-between;
     gap: 8px;
+  }
+  :global([data-motion='on']) .stills li {
+    right: auto;
+    top: 7.3svh;
+    left: calc(50% - 17.8svh);
+    height: 57.3svh;
+    /* the shadow runs out where the frame ends */
+    mask-image: linear-gradient(to right, #000 80%, transparent 98%), linear-gradient(#000 84%, transparent 98%);
+    mask-composite: intersect;
   }
   :global([data-motion='on']) .steps {
     width: calc(100% - 2 * var(--pad));

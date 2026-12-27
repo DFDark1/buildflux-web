@@ -5,6 +5,7 @@ import { ArrowLink } from '@/components/ArrowLink';
 import { Picture } from '@/components/Picture';
 import { services } from '@/content/services';
 import { useMotion } from '@/hooks/useMotion';
+import { fetchNear } from '@/utilities/fetchNear';
 import styles from './Services.module.css';
 
 /**
@@ -15,6 +16,8 @@ export function Services() {
   const [open, setOpen] = useState(0);
   const list = useRef<HTMLUListElement>(null);
   const motion = useMotion();
+
+  useEffect(() => fetchNear(list.current!), []);
 
   // films in open rows play, others rest
   useEffect(() => {

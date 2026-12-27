@@ -22,13 +22,16 @@ const PAGES = ['/', '/work/margin', '/contact'];
 const results = [];
 const browser = await chromium.launch({ args: GL });
 
-async function open(path, { size = [1440, 900], touch = false, motion = 'no-preference', js = true, init, wait = 700, permissions } = {}) {
+async function open(path, { size = [1440, 900], touch = false, motion = 'no-preference', js = true, init, wait = 700, permissions, chunks, graphics = true } = {}) {
   const context = await browser.newContext({
     viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, reducedMotion: motion, javaScriptEnabled: js, permissions,
   });
+  // This machine draws WebGL on the processor, which the site rightly refuses. Insist, to test the live scenes.
+  if (graphics) await context.addInitScript(() => { window.buildfluxInsist = true; });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
+  if (chunks) await page.route(/_next\/static\/chunks/, chunks);
   const log = { errors: [], hosts: new Set(), posts: [] };
   page.on('pageerror', (e) => log.errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && log.errors.push(m.text()));
@@ -38,7 +41,7 @@ async function open(path, { size = [1440, 900], touch = false, motion = 'no-pref
     if (u.protocol.startsWith('http') && u.origin !== new URL(BASE).origin) log.hosts.add(u.host);
     if (r.method() !== 'GET') log.posts.push(r.url());
   });
-  await page.goto(BASE + path, { waitUntil: 'load' });
+  await page.goto(BASE + path, { waitUntil: chunks ? 'commit' : 'load' });
   await page.waitForTimeout(wait);
   return { page, context, log };
 }
@@ -548,6 +551,48 @@ const groups = {
     });
     await check('and there are no errors', async () => is(!flat.log.errors.length, flat.log.errors.join(' | ')));
     await flat.context.close();
+
+    const weak = await open('/', { wait: 1200, graphics: false });
+    await check('a computer without a graphics card gets the stills, not a slideshow', async () => {
+      same(await weak.page.$eval('[data-title-stage]', (e) => e.dataset.webgl), 'off', 'title');
+      await weak.page.evaluate(() => { const r = document.querySelector('[aria-labelledby="process-title"]').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + innerHeight * 1.2, behavior: 'instant' }); });
+      await weak.page.waitForTimeout(1500);
+      is(await weak.page.getByAltText('The line has become seven tubes in grey clay.').isVisible(), 'no still for Create');
+      is(!weak.log.errors.length, weak.log.errors.join(' | '));
+    });
+    await weak.context.close();
+  },
+
+  async loading(check) {
+    const closed = (page) => page.evaluate(() => [...document.querySelectorAll('[data-title-stage] h2 > span')].every((e) => /100%/.test(getComputedStyle(e).clipPath)));
+    let release;
+    const held = new Promise((r) => (release = r));
+    const slow = await open('/', { wait: 900, chunks: async (route) => { await held; await route.continue().catch(() => {}); } });
+    await check('before the scripts arrive there are lines, and nothing of the next scene', async () => {
+      same(await slow.page.$eval('[data-title-stage]', (e) => e.dataset.phase), 'lines', 'phase');
+      is(await closed(slow.page), 'the words of the campaign scene are on the title');
+      is(await slow.page.getByRole('heading', { level: 1 }).isVisible(), 'no headline');
+    });
+    await check('if they take long, the finished title is shown', async () => {
+      await slow.page.waitForFunction(() => document.querySelector('[data-title-stage]').dataset.phase === 'still', null, { timeout: 6000 });
+      is(await slow.page.locator('[data-title-stage] picture img').first().isVisible(), 'no still picture');
+    });
+    await check('and when they do arrive, everything comes alive', async () => {
+      release();
+      await slow.page.waitForFunction(() => document.querySelector('[data-title-stage]').dataset.webgl === 'on', null, { timeout: 12_000 });
+      same(await slow.page.$eval('[data-title-stage]', (e) => e.dataset.phase), 'live', 'phase');
+    });
+    await slow.context.close();
+
+    const broken = await open('/', { wait: 1500, chunks: (route) => route.abort() });
+    await check('if they never arrive, the page stands still and can be read', async () => {
+      same(await broken.page.evaluate(() => document.documentElement.dataset.motion), 'off', 'motion');
+      same(await broken.page.$eval('[data-title-stage]', (e) => e.dataset.phase), 'still', 'phase');
+      const [a, b] = await Promise.all(['We make', 'A better way'].map(async (t) => broken.page.getByText(t).first().boundingBox()));
+      is(b.y > a.y + a.height, 'scenes overlap');
+      for (const t of ['MARGIN needed', 'You send a written brief', 'BuildFlux is an independent']) is(await broken.page.getByText(t).first().isVisible(), `${t} hidden`);
+    });
+    await broken.context.close();
   },
 
   async axe(check) {

@@ -22,6 +22,7 @@ const { outputFiles } = await esbuild.build({
       import { RibbonRenderer } from './src/graphics/ribbon/renderer';
       import { PAPER } from './src/graphics/ribbon/rigs';
       import { LETTER } from './src/sections/home/title/metrics';
+      globalThis.buildfluxInsist = true;
       window.draw = (w, h, x, y, size) => {
         const r = new RibbonRenderer(document.body);
         r.resize(w, h, 2);

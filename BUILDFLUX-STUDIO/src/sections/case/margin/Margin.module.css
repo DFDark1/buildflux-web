@@ -174,6 +174,25 @@
 .stage:active {
   cursor: grabbing;
 }
+/* stands in when there is no 3D: same place, same size */
+.stage {
+  container-type: size;
+}
+.modelStill {
+  --size: min(17.8cqh, 17cqw);
+  position: absolute;
+  left: calc(46cqw - 1.9 * var(--size));
+  top: calc(49cqh - 2.5 * var(--size));
+  width: calc(7 * var(--size));
+}
+.modelStill img {
+  width: 100%;
+  height: auto;
+}
+.stage[data-webgl='on'] .modelStill,
+.stage[data-webgl='off'] ~ figcaption button {
+  visibility: hidden;
+}
 .stage canvas {
   position: absolute;
   inset: 0;
