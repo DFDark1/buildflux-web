@@ -64,6 +64,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
             wall: wall.current!,
             grab: grab.current!,
             pins: [...el.querySelectorAll<HTMLElement>('[data-pin]')].map((pin, i) => ({ el: pin, at: pinned[i]!.at })),
+            heading: el.querySelector<HTMLElement>('[data-heading]')!,
           },
           { onScene: setScene },
         );
@@ -110,7 +111,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
             <Picture src="margin/form03-hero" tall="margin/form03-herotall" alt="" className={styles.campaign} />
           </div>
           <div className={styles.scene} data-on={scene || undefined}>
-            <p className={styles.project}>
+            <p className={styles.project} data-heading>
               <MarginMark />
               {margin.name}
               <span>{margin.origin}</span>

@@ -74,7 +74,7 @@
 }
 :global([data-motion='on']) .film {
   position: absolute;
-  inset: 0 0 60px;
+  inset: 0;
   aspect-ratio: auto;
   clip-path: inset(0 var(--side, 0px));
 }
@@ -83,7 +83,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 61px;
+  height: 60px;
   padding-block: 0;
   background: var(--night);
   color: var(--bone);

@@ -1,9 +1,10 @@
 /**
- * Cuts the studio reel.
+ * Cuts the studio reel, once for wide screens and once for phones.
  *
- *   MARGIN=<MARGIN project> node creative/showreel/compose.mjs <render folder> [--draw] [--cut]
+ *   MARGIN=<MARGIN project> node creative/showreel/compose.mjs <render folder> [--draw [shot ...]] [--cut]
  *
- * --draw  renders the drawn shots and takes the interface moments from MARGIN's own walkthrough
+ * --draw  renders the drawn shots and takes the interface moments from MARGIN's own walkthrough.
+ *         With names, those shots are rendered again.
  * --cut   joins all shots and encodes the films for the site
  * Needs Playwright with Chromium, ffmpeg, and the frames of creative/showreel/render.sh.
  */
@@ -13,84 +14,125 @@ import { access, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises
 import path from 'node:path';
 import { promisify } from 'node:util';
 import esbuild from 'esbuild';
+import sharp from 'sharp';
 
 const run = promisify(execFile);
-const [dir, ...flags] = process.argv.slice(2);
+const [dir, ...args] = process.argv.slice(2);
 const work = path.resolve(dir);
+const again = args.filter((a) => !a.startsWith('--'));
 const FPS = 24;
 
-/** the edit, in order. from: folder of numbered frames */
-const EDIT = [
-  { from: 'letter', frames: 62, drawn: true },
+/**
+ * The edit. from: folder of numbered frames. drawn: rendered by stage.ts. at: second in the walkthrough.
+ * of/centre: the part of a landscape shot around this x, for the portrait film.
+ */
+const WIDE = [
+  { from: 'letter', frames: 62, drawn: 'letter' },
   { from: 'macro', frames: 60 },
   { from: 'versions', frames: 48 },
-  { from: 'rings', frames: 42, drawn: true },
+  { from: 'rings', frames: 42, drawn: 'rings' },
   { from: 'mono', frames: 54 },
   { from: 'offset', frames: 40 },
   { from: 'ui-headline', at: 0.05, frames: 34 },
   { from: 'ui-pin', at: 16.85, frames: 36 },
   { from: 'ui-model', at: 75.1, frames: 34 },
   { from: 'ui-line', at: 34.95, frames: 42 },
-  { from: 'name', frames: 100, drawn: true },
+  { from: 'name', frames: 100, drawn: 'name' },
+];
+const TALL = [
+  { from: 'tall-letter', frames: 62, drawn: 'letter' },
+  { from: 'tall-macro', frames: 60, of: 'macro', centre: 610 },
+  { from: 'tall-rings', frames: 42, drawn: 'rings' },
+  { from: 'tall-mono', frames: 54, of: 'mono', centre: 800 },
+  { from: 'tall-offset', frames: 40, of: 'offset', centre: 800 },
+  { from: 'tall-compare', frames: 72, drawn: 'compare' },
+  { from: 'tall-name', frames: 100, drawn: 'name' },
 ];
 const pad = (n) => String(n).padStart(3, '0');
+const exists = (file) => access(file).then(() => true, () => false);
+const count = async (folder) => (await readdir(path.join(work, folder)).catch(() => [])).filter((f) => f.endsWith('.png')).length;
 
-if (flags.includes('--draw')) {
+if (args.includes('--draw')) {
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const { outputFiles } = await esbuild.build({ entryPoints: ['creative/showreel/stage.ts'], bundle: true, write: false, format: 'iife' });
+  const { outputFiles } = await esbuild.build({ entryPoints: ['creative/showreel/stage.ts'], bundle: true, write: false, format: 'iife', alias: { '@': path.resolve('src') } });
+  const versions = await Promise.all(
+    ['form03-portrait-v1', 'form03-portrait-v2'].map(async (n) => {
+      const jpg = await sharp(path.join(process.env.MARGIN, 'creative/renders', `${n}.jpg`)).resize({ width: 1480 }).jpeg({ quality: 94 }).toBuffer();
+      return `data:image/jpeg;base64,${jpg.toString('base64')}`;
+    }),
+  );
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  // two pages share the work; each draws every second frame
-  await Promise.all([0, 1].map(async (half) => {
-    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-    await page.setContent('<style>body{margin:0;overflow:hidden}canvas,#metal{position:absolute;inset:0;width:1600px;height:900px;display:block}</style>');
-    await page.addScriptTag({ content: outputFiles[0].text });
-    for (const s of EDIT.filter((e) => e.drawn)) {
+  // two pages share the work
+  const jobs = [[WIDE, 1600, 900], [TALL, 900, 1600]].flatMap(([edit, w, h]) => edit.filter((e) => e.drawn).map((e) => ({ ...e, w, h })));
+  await Promise.all([0, 1].map(async () => {
+    for (let s = jobs.shift(); s; s = jobs.shift()) {
+      const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
+      await page.setContent(`<style>body{margin:0;overflow:hidden}canvas,#metal{position:absolute;inset:0;width:${s.w}px;height:${s.h}px;display:block}</style>`);
+      await page.addScriptTag({ content: outputFiles[0].text });
+      if (s.drawn === 'compare') await page.evaluate((v) => window.load(v), versions);
       await mkdir(path.join(work, s.from), { recursive: true });
-      for (let f = half; f < s.frames; f += 2) {
+      for (let f = 0; f < s.frames; f++) {
         const file = path.join(work, s.from, `${pad(f)}.png`);
-        if (!flags.includes('--again') && (await access(file).then(() => true, () => false))) continue;
-        await page.evaluate(([a, b, c]) => window.draw(a, b, c), [s.from, f, s.frames]);
+        if (!again.includes(s.from) && (await exists(file))) continue;
+        await page.evaluate(([a, b, c]) => window.draw(a, b, c), [s.drawn, f, s.frames]);
         await page.screenshot({ path: file });
       }
+      await page.close();
+      console.log('drawn', s.from);
     }
   }));
   await browser.close();
   const film = path.join(process.env.MARGIN, 'release/margin-walkthrough.mp4');
   await Promise.all(
-    EDIT.filter((e) => e.at !== undefined).map(async (e) => {
+    WIDE.filter((e) => e.at !== undefined).map(async (e) => {
+      if (!again.includes(e.from) && (await count(e.from)) === e.frames) return;
       const out = path.join(work, e.from);
       await rm(out, { recursive: true, force: true });
       await mkdir(out, { recursive: true });
       await run('ffmpeg', ['-v', 'error', '-ss', String(e.at), '-i', film, '-vf', `fps=${FPS},scale=1600:900:flags=lanczos`, '-frames:v', String(e.frames), '-start_number', '0', path.join(out, '%03d.png')]);
     }),
   );
-  console.log('drawn');
 }
 
-if (flags.includes('--cut')) {
-  const reel = path.join(work, 'reel');
-  await rm(reel, { recursive: true, force: true });
-  await mkdir(reel, { recursive: true });
-  let n = 0;
-  for (const e of EDIT) {
-    const have = (await readdir(path.join(work, e.from)).catch(() => [])).filter((f) => f.endsWith('.png')).length;
-    if (have < e.frames) {
-      console.log(`${e.from}: ${have} of ${e.frames} frames, skipped`);
-      continue;
-    }
-    for (let f = 0; f < e.frames; f++) await symlink(path.join(work, e.from, `${pad(f)}.png`), path.join(reel, `${String(n++).padStart(4, '0')}.png`));
-  }
+if (args.includes('--cut')) {
   await mkdir('public/video', { recursive: true });
-  const encode = (input, start, size, crf, out, extra = []) =>
-    run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', String(start), '-i', input, ...extra, '-vf', `scale=${size}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
-  await Promise.all([
-    encode(path.join(reel, '%04d.png'), 0, '1600:900', 21, 'public/video/reel.mp4'),
-    encode(path.join(reel, '%04d.png'), 0, '1280:720', 27, 'public/video/reel-loop.mp4'),
-  ]);
-  // the services section shows one shot of it
+  await Promise.all(
+    TALL.filter((e) => e.of).map(async (e) => {
+      if ((await count(e.of)) < e.frames) return;
+      const out = path.join(work, e.from);
+      await rm(out, { recursive: true, force: true });
+      await mkdir(out, { recursive: true });
+      await run('ffmpeg', ['-v', 'error', '-start_number', '0', '-i', path.join(work, e.of, '%03d.png'), '-vf', `crop=506:900:${e.centre - 253}:0,scale=900:1600:flags=lanczos`, '-start_number', '0', path.join(out, '%03d.png')]);
+    }),
+  );
+  const join = async (edit, name) => {
+    const all = path.join(work, name);
+    await rm(all, { recursive: true, force: true });
+    await mkdir(all, { recursive: true });
+    let n = 0;
+    for (const e of edit) {
+      const have = await count(e.from);
+      if (have < e.frames) {
+        console.log(`${name}: ${e.from} has ${have} of ${e.frames} frames and is left out`);
+        continue;
+      }
+      for (let f = 0; f < e.frames; f++) await symlink(path.join(work, e.from, `${pad(f)}.png`), path.join(all, `${String(n++).padStart(4, '0')}.png`));
+    }
+    console.log(`${name}: ${n} frames, ${(n / FPS).toFixed(1)} s`);
+    return path.join(all, '%04d.png');
+  };
+  const encode = (input, size, crf, out) =>
+    run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', `scale=${size}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
+  const [wide, tall] = [await join(WIDE, 'cut-wide'), await join(TALL, 'cut-tall')];
   const macro = path.join(work, 'macro');
-  if ((await readdir(macro).catch(() => [])).length >= 60)
-    await run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(macro, '%03d.png'), '-filter_complex', '[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,scale=960:540:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']);
+  await Promise.all([
+    encode(wide, '1600:900', 21, 'public/video/reel.mp4'),
+    encode(wide, '1280:720', 27, 'public/video/reel-loop.mp4'),
+    encode(tall, '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
+    // the services section shows one shot of it, forth and back
+    (await count('macro')) >= 60 &&
+      run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(macro, '%03d.png'), '-filter_complex', '[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,scale=960:540:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
+  ]);
   await writeFile('public/video/reel.vtt', `WEBVTT
 
 00:00.000 --> 00:02.500
@@ -108,5 +150,4 @@ The MARGIN interface: a headline, a comment being pinned, the sculpture turned i
 00:18.800 --> 00:22.900
 The dividing line becomes the first letter of the name BUILDFLUX. It closes again into one line.
 `);
-  console.log(`cut: ${n} frames, ${(n / FPS).toFixed(1)} s`);
 }

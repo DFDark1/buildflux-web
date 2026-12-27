@@ -1,4 +1,4 @@
-import { clamp, mix, smooth, smoother, span } from '@/animations/math';
+import { mix, smooth, smoother, span } from '@/animations/math';
 import { RibbonRenderer, type Pose } from '@/graphics/ribbon/renderer';
 import { NIGHT, PAPER, mixRig } from '@/graphics/ribbon/rigs';
 
@@ -44,7 +44,8 @@ export class ProcessStage {
       x: tall ? W * 0.5 : W * 0.71,
       y: tall ? H * 0.385 : H * 0.545,
       size,
-      grow: clamp(smooth(span(p, 0.02, 0.8)), 0.004, 1),
+      // the line has already begun when the section arrives
+      grow: mix(0.3, 1, smooth(span(p, 0, 0.8))),
       spread: fan,
       radius: mix(0.34, 1, fan),
       tint: [mix(ink[0], clay[0], fan), mix(ink[1], clay[1], fan), mix(ink[2], clay[2], fan)],

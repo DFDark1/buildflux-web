@@ -53,6 +53,9 @@
 .formats li:nth-child(3) {
   flex: 1;
 }
+.formats li:nth-child(4) {
+  flex: 0.462;
+}
 .formats img {
   width: 100%;
   height: auto;
@@ -175,7 +178,7 @@
   z-index: 2;
   left: var(--pad);
   top: calc(var(--nav) + 10.5svh);
-  width: min(100% - 2 * var(--pad), 40svh * 3.32);
+  width: min(100% - 2 * var(--pad), 40svh * 3.762 + 9px);
   padding: 0;
 }
 :global([data-motion='on']) .formats li {
@@ -191,6 +194,9 @@
 }
 .formats[data-on] li:nth-child(3) {
   transition-delay: 180ms !important;
+}
+.formats[data-on] li:nth-child(4) {
+  transition-delay: 270ms !important;
 }
 
 @media (max-width: 699px), (max-aspect-ratio: 95/100) {

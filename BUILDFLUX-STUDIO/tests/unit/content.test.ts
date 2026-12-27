@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { mediaEntry, mediaFile } from '@/components/Picture';
 import { process as steps } from '@/content/process';
@@ -57,6 +58,19 @@ describe('pictures', () => {
   it.each([...new Set(used)])('%s exists in every size and format', (src) => {
     for (const w of mediaEntry(src).widths) for (const ext of ['avif', 'webp'] as const) expect(existsSync(path.join('public', mediaFile(src, w, ext)))).toBe(true);
   });
+});
+
+it('cutouts really are cut out', async () => {
+  for (const p of published) {
+    if (!p.hero!.front) continue;
+    const src = p.hero!.front;
+    for (const w of mediaEntry(src).widths) for (const ext of ['avif', 'webp'] as const) {
+      const { channels } = await sharp(path.join('public', mediaFile(src, w, ext))).stats();
+      expect(channels).toHaveLength(4);
+      expect(channels[3]!.min).toBeLessThan(5);
+      expect(channels[3]!.max).toBeGreaterThan(250);
+    }
+  }
 });
 
 describe('the worlds', () => {

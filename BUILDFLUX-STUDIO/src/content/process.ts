@@ -12,5 +12,6 @@ export const process = {
     { src: 'margin/form03-landscape-v2', alt: 'The finished FORM / 03 campaign picture in landscape format.', label: 'Landscape' },
     { src: 'margin/form03-portrait-v2', alt: 'The same picture in portrait format.', label: 'Portrait' },
     { src: 'margin/form03-square', alt: 'The same picture as a square.', label: 'Square' },
+    { src: 'margin/ui-mobile-hero', alt: 'The finished website on a phone.', label: 'Website' },
   ],
 } as const;

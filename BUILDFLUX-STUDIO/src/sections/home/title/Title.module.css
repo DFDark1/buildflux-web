@@ -415,7 +415,7 @@
   display: block;
   position: absolute;
   left: 46px;
-  top: -34px;
+  top: var(--drop, -34px);
   width: 268px;
   padding: 12px 15px 14px;
   background: #fff;
@@ -465,8 +465,11 @@
   position: absolute;
   z-index: 6;
   right: var(--pad);
-  bottom: clamp(20px, 4.2svh, 44px);
-  min-height: 44px;
+  bottom: clamp(26px, 5svh, 52px);
+  /* narrow, so that the metal never runs behind the words */
+  width: min-content;
+  min-width: 8.2em;
+  text-align: right;
   font-family: var(--font-gothic), 'Arial Narrow', Arial, sans-serif;
   font-size: var(--t-body);
   line-height: 1.3;
@@ -479,7 +482,12 @@
     clip-path 300ms var(--ease-give),
     visibility 0s 300ms;
 }
+.hint span + span {
+  display: block;
+}
 .hint span:first-child {
+  display: inline-block;
+  margin-bottom: 7px;
   font-weight: 620;
   box-shadow: 0 2px 0 currentColor;
 }
@@ -495,15 +503,22 @@
 }
 @media (max-aspect-ratio: 86/100), (max-width: 699px) {
   .stage[data-webgl='on'] .comment {
-    width: 186px;
+    /* never closer to the edge than the text */
+    width: min(186px, var(--room, 186px));
     left: 42px;
     font-size: 1rem;
     padding: 10px 12px 12px;
   }
   .stage[data-webgl='on'] .hint {
     bottom: 18px;
+    min-height: 44px;
+    min-width: 0;
+    white-space: nowrap;
   }
   .hint span + span {
     display: none;
+  }
+  .hint span:first-child {
+    margin: 0;
   }
 }

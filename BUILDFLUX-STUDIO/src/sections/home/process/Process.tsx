@@ -89,8 +89,8 @@ export function Process() {
   };
 
   return (
-    <section className={styles.section} aria-labelledby="process-title" data-scheme={motion && step === 2 ? 'dark' : 'light'} data-step={step} data-clear>
-      <div ref={track} className={styles.track}>
+    <section className={styles.section} aria-labelledby="process-title" data-scheme={motion && step === 2 ? 'dark' : 'light'} data-step={step}>
+      <div ref={track} className={styles.track} data-clear>
         <div ref={stage} className={styles.stage}>
           <div className={styles.head}>
             <h2 id="process-title">{process.title}</h2>

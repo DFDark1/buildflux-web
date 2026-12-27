@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { inOut, span } from '@/animations/math';
 import { Picture, fileNear } from '@/components/Picture';
 import { reel } from '@/content/reel';
+import { useMedia } from '@/hooks/useMedia';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Reel.module.css';
+
+const TALL = '(max-aspect-ratio: 1/1)';
 
 /** The film opens from a line between two words and pushes them off the screen. */
 export function Reel() {
@@ -15,6 +18,7 @@ export function Reel() {
   const player = useRef<HTMLDialogElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const motion = useMotion();
+  const tall = useMedia(TALL);
   const [load, setLoad] = useState(false);
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState(false);
@@ -65,7 +69,7 @@ export function Reel() {
     }, { threshold: 0.2 });
     seen.observe(v);
     return () => seen.disconnect();
-  }, [load, paused, open]);
+  }, [load, paused, open, tall]);
 
   const play = () => {
     setOpen(true);
@@ -87,9 +91,9 @@ export function Reel() {
             <span>{reel.words[0]}</span> <span>{reel.words[1]}</span>
           </p>
           <div className={styles.film}>
-            <Picture src={reel.poster} alt={reel.alt} className={styles.poster} />
+            <Picture src={reel.poster} tall={reel.posterTall} tallQuery={TALL} alt={reel.alt} className={styles.poster} />
             {load && (
-              <video ref={video} className={styles.video} src={reel.loop} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+              <video ref={video} className={styles.video} src={tall ? reel.loopTall : reel.loop} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
             )}
           </div>
           <div className={styles.bar}>

@@ -16,6 +16,8 @@ export interface TitleParts {
   wall: HTMLElement;
   grab: HTMLElement;
   pins: { el: HTMLElement; at: SurfacePoint }[];
+  /** comments must not cover this line at the top of the scene */
+  heading: HTMLElement;
 }
 
 export interface TitleEvents {
@@ -65,6 +67,7 @@ export class TitleStage {
   private sway = 1;
   private scene = false;
   private edge = '';
+  private heading = 0;
   private stop: (() => void) | null = null;
   private slow = 0;
   private off = new AbortController();
@@ -130,6 +133,7 @@ export class TitleStage {
     this.m = titleMetrics(this.W, this.H, this.read('--pad'), this.read('--nav'), this.read('--foot'));
     this.top = section.getBoundingClientRect().top + scrollY;
     this.range = Math.max(1, section.offsetHeight - this.H);
+    this.heading = this.parts.heading.offsetTop + this.parts.heading.offsetHeight + 8;
     // sharp, but never more than about four million pixels
     this.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (this.W * this.H)));
     this.ribbon.resize(this.W, this.H, this.dpr);
@@ -273,14 +277,6 @@ export class TitleStage {
       dispatchEvent(new Event('grounds'));
     }
 
-    this.layout = composeTitle(this.letters, {
-      x: m.x, y: m.y, w: m.w, h: m.h, s: m.s, g: m.g, low: m.low, tall: m.tall,
-      curve, open, give: this.give.map((g) => g.x), split: this.split.x,
-      push: wall > 0 ? right + m.g : 0,
-    });
-    this.layout.paths.forEach((d, i) => this.paths[i]!.setAttribute('d', d));
-    this.paths[0]!.style.visibility = wall > 0 ? 'hidden' : '';
-
     // the object: standing in the B, or in front of the wall
     const tall = W / H < 0.86 || W < 700;
     const scene = tall
@@ -295,6 +291,15 @@ export class TitleStage {
       size: mix(m.size, scene.size, go),
       shadow: mix(smooth(span(this.opened, 0.5, 1)), 1, go),
     };
+    // on its way the object pushes the letters ahead of it, until the wall catches up
+    this.layout = composeTitle(this.letters, {
+      x: m.x, y: m.y, w: m.w, h: m.h, s: m.s, g: m.g, low: m.low, tall: m.tall,
+      curve, open, give: this.give.map((g) => g.x), split: this.split.x,
+      push: wall > 0 ? Math.max(right, pose.x + ext.max * pose.size) + m.g : 0,
+    });
+    this.layout.paths.forEach((d, i) => this.paths[i]!.setAttribute('d', d));
+    this.paths[0]!.style.visibility = wall > 0 ? 'hidden' : '';
+
     const rig = mixRig(PAPER, COBALT, smooth(span(wall, 0.18, 0.74)));
     if (wall > 0 && wall < 1) {
       const fade = 1 - span(wall, 0.3, 0.7);
@@ -323,6 +328,8 @@ export class TitleStage {
         // the open comment sits on whichever side of the pin has room
         pin.el.dataset.side = p.x > (tall ? W * 0.5 : W - 330) ? 'left' : 'right';
         pin.el.dataset.edge = p.y > H - 190 ? 'up' : 'down';
+        if (tall) pin.el.style.setProperty('--room', `${Math.max(p.x > W * 0.5 ? p.x - 12 - m.x : W - m.x - p.x - 42, 110).toFixed(0)}px`);
+        pin.el.style.setProperty('--drop', `${Math.max(-34, tall ? this.heading - p.y : -34).toFixed(0)}px`);
       }
 
     this.keepPace(dt);
