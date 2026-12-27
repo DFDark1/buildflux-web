@@ -5,6 +5,7 @@ import { Spring, clamp } from '@/animations/math';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { Picture } from '@/components/Picture';
+import { graphics } from '@/graphics/ribbon/support';
 import { useMotion } from '@/hooks/useMotion';
 import type { Pose, RibbonRenderer } from '@/graphics/ribbon/renderer';
 import styles from './Margin.module.css';
@@ -51,6 +52,7 @@ function Model() {
       const [{ RibbonRenderer, projectPoint }, { COBALT }] = await Promise.all([import('@/graphics/ribbon/renderer'), import('@/graphics/ribbon/rigs')]);
       if (gone || live) return;
       try {
+        if (!graphics()) throw new Error('no graphics card');
         live = new RibbonRenderer(el, innerWidth < 700 ? 'light' : 'high');
         const made = live;
         await made.ready();

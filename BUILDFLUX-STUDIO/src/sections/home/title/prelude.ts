@@ -1,4 +1,5 @@
 import { composeTitle, glyphs, type Glyphs, type TitleLayout } from '@/graphics/letterforms';
+import { hasGraphics } from '@/graphics/ribbon/support';
 import { titleMetrics, type TitleMetrics } from './metrics';
 
 type Compose = (g: Glyphs, o: Parameters<typeof composeTitle>[1]) => TitleLayout;
@@ -33,10 +34,11 @@ export function drawStage(stage: HTMLElement, open: 0 | 1, G: Glyphs, compose: C
 
 /**
  * Runs in the page as soon as the title markup is parsed, so the first frame is already right for
- * this screen. With motion it starts as lines. If the live stage has not taken over after a while,
- * or says that it cannot, the finished title is shown instead.
+ * this screen. With motion it starts as lines. The finished title is shown instead if this device
+ * has no graphics card, which is found out right after the first paint, or if the live stage has not
+ * taken over after a while.
  */
-export function prelude(draw: typeof drawStage, G: Glyphs, compose: Compose, metrics: Metrics) {
+export function prelude(draw: typeof drawStage, G: Glyphs, compose: Compose, metrics: Metrics, able: typeof hasGraphics) {
   const stage = document.querySelector<HTMLElement>('[data-title-stage]');
   if (!stage) return;
   const moving = document.documentElement.dataset.motion === 'on' && scrollY < innerHeight * 0.5;
@@ -50,10 +52,17 @@ export function prelude(draw: typeof drawStage, G: Glyphs, compose: Compose, met
   };
   stage.addEventListener('finish', finish);
   setTimeout(finish, 3000);
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (stage.dataset.webgl || able()) return;
+      document.documentElement.dataset.webgl = stage.dataset.webgl = 'off';
+      finish();
+    }),
+  );
 }
 
 export const preludeSource = () =>
-  `(${prelude.toString()})(${drawStage.toString()},(${glyphs.toString()})(),${composeTitle.toString()},${titleMetrics.toString()})`;
+  `(${prelude.toString()})(${drawStage.toString()},(${glyphs.toString()})(),${composeTitle.toString()},${titleMetrics.toString()},${hasGraphics.toString()})`;
 
 /** The same drawing from the running application. */
 export const drawTitle = (stage: HTMLElement, open: 0 | 1) => drawStage(stage, open, glyphs(), composeTitle, titleMetrics);

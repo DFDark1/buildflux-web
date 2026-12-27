@@ -496,7 +496,11 @@ const groups = {
           }
           same(worst, 0, 'sideways overflow');
           // headings must fit the screen they are on
-          const cut = await page.evaluate(() => [...document.querySelectorAll('h1, h2, h3, main p')].filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).filter((e) => {
+          const cut = await page.evaluate(() => [...document.querySelectorAll('h1, h2, h3, main p')].filter((e) => {
+            // something inside a closed scene cannot be seen, wherever it is
+            for (let q = e; q; q = q.parentElement) if (/100%/.test(getComputedStyle(q).clipPath)) return false;
+            return true;
+          }).filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).filter((e) => {
             const r = document.createRange();
             r.selectNodeContents(e);
             const b = r.getBoundingClientRect();

@@ -37,7 +37,7 @@ export function Title() {
           src="studio/letter"
           alt=""
           first
-          sizes="(max-aspect-ratio: 86/100) 70vw, 42vw"
+          sizes="(max-aspect-ratio: 86/100) 56vw, 42vw"
           className={styles.still}
         />
       }

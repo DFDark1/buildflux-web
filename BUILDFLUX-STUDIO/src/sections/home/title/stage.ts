@@ -3,7 +3,7 @@ import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { composeTitle, glyphs, type TitleLayout } from '@/graphics/letterforms';
 import { extentAt, type SurfacePoint } from '@/graphics/ribbon/path';
-import { RibbonRenderer, insisted, projectPoint, type Pose } from '@/graphics/ribbon/renderer';
+import { RibbonRenderer, projectPoint, type Pose } from '@/graphics/ribbon/renderer';
 import { COBALT, PAPER, mixRig } from '@/graphics/ribbon/rigs';
 import { CAMPAIGN, LETTER, LINE, titleMetrics, type TitleMetrics } from './metrics';
 
@@ -356,7 +356,7 @@ export class TitleStage {
     const took = (now - this.before) / 1000;
     this.before = now;
     // more than that is a hidden tab or a page that was busy with something else
-    if (took > 0.7 || insisted()) return;
+    if (took > 0.7 || 'buildfluxInsist' in globalThis) return;
     this.slow = took > 1 / 38 ? this.slow + took : Math.max(0, this.slow - took / 2);
     if (this.slow < 0.8) return;
     this.slow = 0;

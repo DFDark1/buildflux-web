@@ -331,6 +331,10 @@
   }
 }
 
+/* Nobody knows yet whether the scenes will share a stage or follow each other. */
+:global([data-motion='on']) .stage:not([data-webgl]) .scene {
+  display: none;
+}
 /* The campaign scene opens the same way, in both directions. It is closed from the first paint on,
    long before the stage is live. */
 :global([data-motion='on']) .stage:not([data-webgl='off']) .line > span,

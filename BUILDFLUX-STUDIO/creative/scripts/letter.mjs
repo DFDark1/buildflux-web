@@ -47,10 +47,10 @@ const png = await page.screenshot({ omitBackground: true });
 await browser.close();
 
 await mkdir('public/projects/studio', { recursive: true });
-const widths = [440, 880, w];
+const widths = [440, 660, 880, w];
 await Promise.all(
   widths.flatMap((v) => [
-    sharp(png).resize({ width: v }).avif({ quality: 60, effort: 4 }).toFile(`public/projects/studio/letter-${v}.avif`),
+    sharp(png).resize({ width: v }).avif({ quality: 54, effort: 5 }).toFile(`public/projects/studio/letter-${v}.avif`),
     sharp(png).resize({ width: v }).webp({ quality: 82, alphaQuality: 90 }).toFile(`public/projects/studio/letter-${v}.webp`),
   ]),
 );

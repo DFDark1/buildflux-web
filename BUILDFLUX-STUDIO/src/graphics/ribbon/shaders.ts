@@ -60,7 +60,7 @@ export const METAL_VERT = /* glsl */ `#version 300 es
 precision highp float;
 ${RING}
 ${SHAPE}
-out vec3 vPos; out vec3 vNormal; out vec3 vTan; out vec3 vSide; out float vU;
+centroid out vec3 vPos; centroid out vec3 vNormal; centroid out vec3 vTan; centroid out vec3 vSide; centroid out float vU;
 flat out float vLane;
 void main() {
   vLane = float(gl_InstanceID);
@@ -82,10 +82,11 @@ void main() {
   gl_Position = toClip(vPos);
 }`;
 
-export const metalFrag = (bounces: number) => /* glsl */ `#version 300 es
+export const metalFrag = (bounces: number, taps: number) => /* glsl */ `#version 300 es
 #define BOUNCES ${bounces}
+#define TAPS ${taps}
 precision highp float;
-in vec3 vPos; in vec3 vNormal; in vec3 vTan; in vec3 vSide; in float vU;
+centroid in vec3 vPos; centroid in vec3 vNormal; centroid in vec3 vTan; centroid in vec3 vSide; centroid in float vU;
 flat in float vLane;
 uniform vec4 uCam;
 uniform float uScale, uRadius, uSpread, uWarm, uFinish, uExposure;
@@ -133,22 +134,16 @@ vec3 encode(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
-void main() {
-  vec3 N = normalize(vNormal), T = normalize(vTan);
-  vec3 S = normalize(vSide - T * dot(vSide, T)), B = cross(T, S);
-  vec3 V = normalize(vec3(0.0, 0.0, uCam.x) - vPos);
-  float r = ${RADIUS} * uRadius * uScale, gap = ${SPACING} * uSpread * uScale;
+/**
+ * Light that reaches the eye from one point of a tube. The ray is followed until it leaves the
+ * bundle. One that is still in the groove at the end has lost its light.
+ */
+vec3 trace(vec3 N, vec3 S, vec3 B, vec3 V, float r, float gap, float foot, float share) {
   float nv = clamp(dot(N, V), 0.02, 1.0);
-  float foot = (uCam.x - vPos.z) / uCam.y;              // one pixel, in world units
-  float spread = 0.004 + 1.4 * foot / (r * max(nv, 0.12));
-
+  float spread = 0.004 + 1.4 * share * foot / (r * max(nv, 0.12));
   float lane = vLane;
   vec2 o = r * vec2(dot(N, S), dot(N, B));
   vec3 through = fresnel(tint(lane), nv), d = reflect(-V, N);
-
-  // Follow the ray until it leaves the bundle. One that is still in the groove at the
-  // end has lost its light.
-  float free = 0.0;
   for (int b = 0; b < BOUNCES; b++) {
     vec2 q = vec2(dot(d, S), dot(d, B));
     float a = max(dot(q, q), 1e-6), best = 1e9, hit = 0.0;
@@ -162,7 +157,7 @@ void main() {
       float t = (-bq - sqrt(disc)) / a;
       if (t > r * 0.002 && t < best) { best = t; hit = l; at = c; }
     }
-    if (best > 1e8) { free = 1.0; break; }
+    if (best > 1e8) return through * studio(vPos, d, min(spread, 4.0));
     vec2 h = (o + q * best - at) / r;
     vec3 n = h.x * S + h.y * B;
     float c = max(-dot(d, n), 0.05);
@@ -172,7 +167,26 @@ void main() {
     through *= fresnel(tint(lane), c);
     d = reflect(d, n);
   }
-  vec3 metal = free * through * studio(vPos, d, min(spread, 4.0));
+  return vec3(0.0);
+}
+
+void main() {
+  vec3 N = normalize(vNormal), T = normalize(vTan);
+  vec3 S = normalize(vSide - T * dot(vSide, T)), B = cross(T, S);
+  vec3 V = normalize(vec3(0.0, 0.0, uCam.x) - vPos);
+  float r = ${RADIUS} * uRadius * uScale, gap = ${SPACING} * uSpread * uScale;
+  float foot = (uCam.x - vPos.z) / uCam.y;              // one pixel, in world units
+
+  // Reflections change fastest around the tube. Where one pixel sees a wide arc of it, several
+  // points of that arc are followed and averaged, otherwise the grooves break up into dashes.
+  float arc = min(foot / (r * max(dot(N, V), 0.16)), 0.9);
+  vec3 side3 = cross(T, N);
+  vec3 metal = vec3(0.0);
+  if (arc < 0.1) metal = trace(N, S, B, V, r, gap, foot, 1.0);
+  else for (int i = 0; i < TAPS; i++) {
+    float w = arc * ((float(i) + 0.5) / float(TAPS) - 0.5);
+    metal += trace(N * cos(w) + side3 * sin(w), S, B, V, r, gap, foot, 1.0 / float(TAPS)) / float(TAPS);
+  }
 
   // unfinished surface: what the object looks like before the material has reached it
   float side = dot(N, S);

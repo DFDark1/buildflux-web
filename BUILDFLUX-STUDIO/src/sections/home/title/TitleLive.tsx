@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { onResize } from '@/animations/resize';
 import { ArrowLink } from '@/components/ArrowLink';
 import { Picture } from '@/components/Picture';
+import { graphics } from '@/graphics/ribbon/support';
 import { margin } from '@/content/projects/margin';
 import { pinned } from '@/content/title';
 import { useMotion } from '@/hooks/useMotion';
@@ -35,7 +36,9 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
   useLayoutEffect(() => {
     const el = stage.current!;
     if (el.dataset.phase) return;
-    const moving = document.documentElement.dataset.motion === 'on';
+    const page = document.documentElement.dataset;
+    if (page.webgl === 'off') el.dataset.webgl = 'off';
+    const moving = page.motion === 'on' && page.webgl !== 'off';
     el.dataset.phase = moving ? 'lines' : 'still';
     drawTitle(el, moving ? 0 : 1);
   }, []);
@@ -65,6 +68,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
       setScene(false);
       if (inScene && section.current!.getBoundingClientRect().bottom > 0) wall.current!.parentElement!.scrollIntoView({ behavior: 'instant' });
     };
+    if (!graphics()) return giveUp();
     import('./stage')
       .then(async ({ TitleStage }) => {
         if (left.signal.aborted) return;

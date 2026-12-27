@@ -5,6 +5,7 @@ import { onResize } from '@/animations/resize';
 import { onTrack } from '@/animations/track';
 import { Picture } from '@/components/Picture';
 import { process } from '@/content/process';
+import { graphics } from '@/graphics/ribbon/support';
 import { useMotion } from '@/hooks/useMotion';
 import { fetchNear } from '@/utilities/fetchNear';
 import type { ProcessStage } from './stage';
@@ -39,6 +40,7 @@ export function Process() {
     const start = async () => {
       if (live) return;
       try {
+        if (!graphics()) throw new Error('no graphics card');
         const { ProcessStage } = await import('./stage');
         if (!wanted || live) return;
         const made = await ProcessStage.create(place);

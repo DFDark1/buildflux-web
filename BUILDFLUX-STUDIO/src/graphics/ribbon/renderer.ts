@@ -37,12 +37,6 @@ const CAP = 5;
 
 type Program = { id: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
-/** Drivers that draw on the processor. They manage a few frames per second, so the stills are better. */
-const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
-
-/** The browser checks run on machines without a graphics card. They set this to see the live scenes anyway. */
-export const insisted = () => 'buildfluxInsist' in globalThis;
-
 export class RibbonRenderer {
   private gl: WebGL2RenderingContext;
   private metal: Program;
@@ -76,17 +70,10 @@ export class RibbonRenderer {
       antialias: true,
       premultipliedAlpha: true,
       powerPreference: 'high-performance',
-      failIfMajorPerformanceCaveat: !insisted(),
     });
     if (!gl) throw new Error('WebGL2 is not available');
-    let driver = String(gl.getParameter(gl.RENDERER));
-    if (/^webkit/i.test(driver)) driver = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
-    if (SOFTWARE.test(driver) && !insisted()) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      throw new Error(`No graphics card: ${driver}`);
-    }
     this.gl = gl;
-    this.metal = this.program(METAL_VERT, metalFrag(quality === 'high' ? 4 : 3));
+    this.metal = this.program(METAL_VERT, metalFrag(quality === 'high' ? 4 : 3, quality === 'high' ? 4 : 3));
     this.cast = this.program(SHADOW_VERT, SHADOW_FRAG);
     this.blur = this.program(QUAD_VERT, BLUR_FRAG);
     this.wall = this.program(QUAD_VERT, WALL_FRAG);
