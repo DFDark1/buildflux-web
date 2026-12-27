@@ -57,25 +57,51 @@ Measured with `tests/perf/measure.mjs` in Chromium. *Phone* is an emulation of a
 | --- | --- | --- | --- | --- | --- |
 | Target | < 2.5 s | < 0.1 | < 200 ms | | < 2 MB |
 | Home, desktop | 0.34 s | 0.0008 | 48 ms | 0 ms | 420 KB |
-| Home, phone | 1.12 s | 0.0004 | 64 ms | 101 ms | 550 KB |
-| Case study, desktop | 0.25 s | 0.0044 | 56 ms | 0 ms | 509 KB |
-| Case study, phone | 0.68 s | 0.0023 | 80 ms | 114 ms | 409 KB |
-| Contact, desktop | 0.20 s | 0 | 24 ms | 0 ms | 281 KB |
-| Contact, phone | 0.68 s | 0 | 80 ms | 93 ms | 277 KB |
+| Home, phone | 1.15 s | 0.0004 | 80 ms | 155 ms | 550 KB |
+| Case study, desktop | 0.26 s | 0.0044 | 72 ms | 0 ms | 509 KB |
+| Case study, phone | 0.76 s | 0.0023 | 120 ms | 191 ms | 409 KB |
+| Contact, desktop | 0.23 s | 0 | 24 ms | 0 ms | 281 KB |
+| Contact, phone | 0.73 s | 0 | 64 ms | 205 ms | 277 KB |
 
-With live 3D, the phone version of the home page loads 391 KB in the first seconds.
+With live 3D, the phone version of the home page loads 391 KB in the first seconds, and the largest paint is text that is there with the first paint.
 
-Lighthouse 13.9 (simulated throttling):
+Lighthouse 13.9, which simulates a slow phone instead of slowing things down for real:
 
 | | Performance | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- |
-| Home | 98 mobile, 100 desktop | 100 | 100 | 100 with a domain |
+| Home | 96 to 98 mobile, 100 desktop | 100 | 100 | 100 with a domain |
 | Case study | 100 mobile, 100 desktop | 100 | 100 | 100 with a domain |
 | Contact | 99 mobile, 100 desktop | 100 | 100 | 100 with a domain |
 
-Without a domain the SEO score is 66 to 69, because the site asks search engines to stay away.
+Without a domain the SEO score is 66 to 69, because the site asks search engines to stay away. In Lighthouse's simulation the largest paint of the home page on a phone is 2.5 to 2.7 s, right at the target. That is the version with the still picture, which devices without a graphics card get.
 
 **Animation.** Script, style and layout together take 0.4 to 1.2 ms per frame in every scene (`tests/perf/frames.mjs`). A frame at 60 per second has 16.7 ms. The graphics card's share could not be measured here, so **no frame rate is claimed**. If a device cannot keep up, the live scene first lowers its resolution and then hands over to stills.
+
+## Reviewed as a demanding customer
+
+The questions are those of the brief. The answers come from looking at the rendered pages at nine sizes, not from the code.
+
+- **Would I remember it tomorrow?** Yes, for one thing: the metal B that drives its own name off the page.
+- **Is the typography more than a font choice?** Yes. The name is drawn for this studio, and its letters react to what happens next to them.
+- **Is it clear what can be commissioned?** Yes: in the first sentence, and again in four lines further down.
+- **Does it look generated or generic?** The closest to ordinary are the lists of capabilities under each service. They are kept small on purpose.
+- **Is the portfolio convincing?** What is there is. It is one project, though, and no design can hide that. VANTA and AUREL will change this page more than any further work on it.
+- **Can I get in touch without confusion?** Yes. The way through the email application is honest but old-fashioned. Server delivery is ready for when it is wanted.
+
+What this review changed, among other things:
+
+| Found | Changed |
+| --- | --- |
+| MARGIN's white headline lay on the title until the scripts had loaded | closed from the first paint |
+| Labels in the picture strip caused a layout shift of 0.24 | moved by transform, now 0.0008 |
+| The whole page was restyled in every frame of the opening | 13 elements instead of 508 |
+| Without a graphics card the opening was a slideshow | rendered stills |
+| Grooves in the metal broke up into dashes at small sizes | several rays per pixel |
+| On phones the reel showed the middle quarter of a wide film | a portrait cut of its own |
+| Pins, comments, links and labels met on some phones | scenes measure the room they have, with a check for it |
+| Further projects would not have appeared on the home page | a scene for each of them |
+| The film's cobalt was greenish | encoded and labelled as HD colour |
+| The case study hardly showed the interface | the commenting view and the project board |
 
 ## Not checked
 

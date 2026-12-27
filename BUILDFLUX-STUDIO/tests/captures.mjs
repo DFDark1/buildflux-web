@@ -106,6 +106,9 @@ await Promise.all(Array.from({ length: 3 }, async () => {
       await go().catch(() => {});
       if (prepare && selector !== '[role="status"]') await prepare(page);
       await page.waitForTimeout(set.calm ? 700 : 2600);
+      // nothing half open
+      await page.waitForFunction(() => !document.getAnimations().some((x) => x instanceof CSSTransition && x.playState === 'running'), null, { timeout: 9000 }).catch(() => {});
+      await page.waitForTimeout(500);
       const file = `${set.prefix ?? ''}${name}.webp`;
       await sharp(await page.screenshot()).webp({ quality: 80 }).toFile(path.join(OUT, set.folder, file));
       (list[set.folder] ??= {})[file] = text;

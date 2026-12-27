@@ -191,8 +191,10 @@ const groups = {
       await to(page, 2300);
       await until(() => page.getByRole('heading', { name: 'A better way to see feedback.' }).isVisible(), 'no headline');
       await until(() => page.getByText('The brass works. Keep it exactly here.').isVisible(), 'no comment');
+      const pin = page.getByRole('button', { name: /comment by Ines Duarte/i });
+      await until(async () => ((await pin.boundingBox())?.width ?? 0) > 30, 'the pins do not appear');
       // pins sway with the sculpture, so there is no moment at which they stand still
-      await page.getByRole('button', { name: /comment by Ines Duarte/i }).click({ force: true });
+      await pin.click({ force: true });
       await until(() => page.getByText('It would carry the eye around the turn.').isVisible(), 'the second comment did not open');
     });
     await check('jumping to #work lands in the scene', async () => {
