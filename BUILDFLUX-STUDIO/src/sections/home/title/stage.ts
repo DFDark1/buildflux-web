@@ -122,7 +122,8 @@ export class TitleStage {
   }
 
   private run() {
-    this.wake();
+    // what moves by itself comes to rest within five seconds. Longer only in answer to somebody
+    this.wake(3000);
     this.stop ??= onTick(this.frame);
   }
   private pause() {
@@ -222,7 +223,7 @@ export class TitleStage {
     if (this.opened < 1) {
       this.started ||= now;
       this.opened = span(now - this.started, 60, OPENING);
-      this.wake();
+      this.wake(2000);
       if (this.opened >= 1) parts.stage.dataset.phase = 'live';
     }
     const open = inOut(this.opened);

@@ -139,6 +139,17 @@ const groups = {
     await check('the opening ends open', async () => {
       await page.waitForFunction(() => document.querySelector('[data-title-stage]').dataset.phase === 'live');
     });
+    await check('it comes to rest by itself', async () => {
+      // drawn on the processor, frames are slow and the springs with them, so this waits longer than a visitor
+      let last = '';
+      for (let i = 0; i < 28; i++) {
+        const now = await paths();
+        if (now === last) return;
+        last = now;
+        await page.waitForTimeout(900);
+      }
+      throw new Error('still moving');
+    });
     await check('letters make room while the sculpture turns', async () => {
       const box = await page.locator('[data-title-stage] > svg').boundingBox();
       await page.mouse.move(box.width * 0.2, 400);
@@ -203,6 +214,19 @@ const groups = {
       await page.waitForFunction(() => document.querySelectorAll('[aria-labelledby="worlds-title"] li')[2].hasAttribute('data-on'));
     });
     await check('only one world is open at a time', async () => same(await page.locator('[aria-labelledby="worlds-title"] li[data-on]').count(), 1, 'open worlds'));
+    await check('the ident runs once and rests', async () => {
+      await page.getByRole('button', { name: /Show STUDIO 08/ }).click();
+      await page.waitForFunction(() => document.querySelectorAll('[aria-labelledby="worlds-title"] li')[3].hasAttribute('data-on'));
+      const shot = () => page.$eval('[aria-labelledby="worlds-title"] canvas', (c) => c.toDataURL().length + c.toDataURL().slice(-400));
+      await page.waitForTimeout(1200);
+      const early = await shot();
+      await page.waitForTimeout(400);
+      is(early !== (await shot()), 'it does not run');
+      await page.waitForTimeout(4600);
+      const late = await shot();
+      await page.waitForTimeout(500);
+      same(await shot(), late, 'picture');
+    });
     await check('the reel loop can be paused', async () => {
       await bring('[aria-label="Studio reel"]', 1.6);
       const b = page.getByRole('button', { name: 'Pause' }).first();

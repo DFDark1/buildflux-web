@@ -89,7 +89,7 @@ export function Worlds() {
             >
               <div data-inside className={styles.inside}>
                 {w.live ? (
-                  <Ident className={styles.ident} />
+                  <Ident className={styles.ident} on={active === i} />
                 ) : (
                   <Picture src={w.wide!} tall={w.tall} tallQuery="(max-aspect-ratio: 95/100), (max-width: 699px)" alt={w.alt!} className={styles.picture} />
                 )}

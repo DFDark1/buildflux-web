@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Spring, clamp } from '@/animations/math';
+import { Spring, approach, clamp } from '@/animations/math';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { Picture } from '@/components/Picture';
@@ -46,6 +46,8 @@ function Model() {
     let gone = false;
     let drag: { x: number; v: number; t: number } | null = null;
     let last = NaN;
+    let sway = 0;
+    let awake = 0;
     const s = spin.current;
 
     const begin = async () => {
@@ -73,8 +75,10 @@ function Model() {
         const W = el.clientWidth;
         const H = el.clientHeight;
         if (!drag) s.step(dt);
-        const sway = motion ? Math.sin(now * 0.0005) * 0.22 : 0;
-        const angle = -0.33 + sway + s.x;
+        // a short sway shows that it can be turned. Then it rests until somebody does
+        if (drag || !s.still) awake = now + 2000;
+        sway = approach(sway, motion && now < awake ? 1 : 0, 0.08, dt);
+        const angle = -0.33 + Math.sin(now * 0.0009) * 0.2 * sway + s.x;
         if (Math.abs(angle - last) < 1e-4 && s.still) return;
         last = angle;
         live!.resize(W, H, Math.min(devicePixelRatio || 1, 2));
@@ -84,6 +88,7 @@ function Model() {
         marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
         marker.dataset.behind = p.z < 0 ? '' : 'no';
       };
+      awake = performance.now() + 2600;
       stop = onTick(draw);
       wake.current = () => (last = NaN);
     };

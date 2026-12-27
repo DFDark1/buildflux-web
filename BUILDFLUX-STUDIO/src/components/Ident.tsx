@@ -6,17 +6,21 @@ import { onTick } from '@/animations/ticker';
 import { drawStudio08 } from '@/graphics/studio08';
 import { useMotion } from '@/hooks/useMotion';
 
-/** The STUDIO 08 ident, live. Runs only while it can be seen. */
-export function Ident({ className, seconds = 7 }: { className?: string; seconds?: number }) {
+/**
+ * The STUDIO 08 ident, drawn live. It runs once when it is `on`, and again when somebody points at
+ * it. In between it rests: nothing on this site moves by itself for more than five seconds.
+ */
+export function Ident({ className, on, seconds = 4.6 }: { className?: string; on: boolean; seconds?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const play = useRef(() => {});
   const motion = useMotion();
+
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
     let stop: (() => void) | null = null;
     let size = 0;
     const draw = (time: number) => {
-      if (!size) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, size, size);
       drawStudio08(ctx, size, time);
@@ -25,18 +29,30 @@ export function Ident({ className, seconds = 7 }: { className?: string; seconds?
       const px = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2));
       if (px === size) return;
       size = canvas.width = canvas.height = px;
-      draw(0.86);
+      draw(1);
     });
-    const io = new IntersectionObserver(([e]) => {
-      stop?.();
-      stop = e!.isIntersecting && motion ? onTick((now) => draw(now / 1000 / seconds)) : null;
-    });
-    io.observe(canvas);
+    play.current = () => {
+      if (!motion || stop || !size) return;
+      let begun = 0;
+      stop = onTick((now) => {
+        begun ||= now;
+        const time = Math.min(1, (now - begun) / 1000 / seconds);
+        draw(time);
+        if (time < 1) return;
+        stop?.();
+        stop = null;
+      });
+    };
     return () => {
+      play.current = () => {};
       stop?.();
       settle();
-      io.disconnect();
     };
   }, [motion, seconds]);
-  return <canvas ref={ref} className={className} role="img" aria-label="The numerals 0 and 8 drawn by concentric rings that open and close in turn." />;
+
+  useEffect(() => {
+    if (on) play.current();
+  }, [on]);
+
+  return <canvas ref={ref} className={className} onPointerEnter={() => play.current()} role="img" aria-label="The numerals 0 and 8 drawn by concentric rings that open and close in turn." />;
 }
