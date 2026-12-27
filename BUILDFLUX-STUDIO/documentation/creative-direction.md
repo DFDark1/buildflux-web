@@ -33,7 +33,7 @@ Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` in very few places: the 
 
 ## Metal
 
-The sculpture in the opening is not a video. A small renderer written for this site (about 8 KB) draws seven tubes from the same curve that MARGIN's Blender scenes use, lit by rectangular studio lights, with reflections between neighbouring tubes. It was matched against the Blender renders side by side.
+The sculpture in the opening is not a video. A small renderer written for this site (about 8 KB) draws seven tubes from the same curve that MARGIN's Blender scenes use, lit by rectangular studio lights, with reflections between neighbouring tubes. It was matched against the Blender renders side by side. Devices without a graphics card get stills from the same renderer, so nobody sees a slideshow.
 
 ## Copy
 

@@ -73,7 +73,9 @@ export class RibbonRenderer {
     });
     if (!gl) throw new Error('WebGL2 is not available');
     this.gl = gl;
-    this.metal = this.program(METAL_VERT, metalFrag(quality === 'high' ? 4 : 3, quality === 'high' ? 4 : 3));
+    // the browser checks draw on the processor and care about behaviour, not about reflections
+    const draft = (globalThis as { buildfluxInsist?: unknown }).buildfluxInsist === 'draft';
+    this.metal = this.program(METAL_VERT, draft ? metalFrag(1, 1) : quality === 'high' ? metalFrag(4, 4) : metalFrag(3, 3));
     this.cast = this.program(SHADOW_VERT, SHADOW_FRAG);
     this.blur = this.program(QUAD_VERT, BLUR_FRAG);
     this.wall = this.program(QUAD_VERT, WALL_FRAG);

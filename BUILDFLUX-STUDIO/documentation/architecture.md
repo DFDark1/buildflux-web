@@ -25,15 +25,19 @@ Every page is static HTML. Texts, pictures and the complete name are in the docu
 ## The opening
 
 1. `metrics.ts` computes the layout for the window. `prelude.ts` runs as an inline script directly after the markup, so the first painted frame is already right for the screen. There is no jump later.
-2. `TitleLive` loads the renderer when the browser is idle. `stage.ts` then takes over: scroll, pointer, dragging, springs, pinned comments.
-3. If WebGL is missing or the renderer fails, the stage shows the finished title with a rendered still, and the two scenes stand one below the other.
-4. It stops drawing when nothing moves, when it is off screen and in background tabs. It lowers its resolution when frames take too long.
+2. Right after the first paint the page finds out whether the device has a graphics card (`graphics/ribbon/support.ts`).
+3. If it does, `TitleLive` loads the renderer, waits until the shaders are compiled beside the page, and `stage.ts` takes over: scroll, pointer, dragging, springs, pinned comments.
+4. If it does not, the stage shows the finished title with a rendered still, and the two scenes stand one below the other. The same happens when a device turns out to be too slow even at the lowest resolution, and when the scripts cannot be loaded.
+5. The live scene stops drawing when nothing moves, when it is off screen and in background tabs. It lowers its resolution before it drops frames.
+
+"How a project moves" and MARGIN's model work the same way, with stills from `creative/scripts/steps.mjs`.
 
 ## Motion
 
 - `onTick`: one animation frame loop for the whole site
 - `onTrack`: a pinned scene as a function of scroll position. All scenes use it, so scrolling back gives exactly the same pictures
 - `onResize`: ignores pages that are being taken down
+- What moves with the scroll moves by `transform` and `clip-path` only, never by layout
 - `html[data-motion]` is set before the first paint and follows the system setting. Without motion nothing is pinned, and nothing plays by itself
 
 ## Navigation bar
@@ -42,7 +46,7 @@ The bar is painted twice, in ink and in bone, and each copy is cut to the part o
 
 ## Pictures
 
-`<Picture src="project/name">` reads sizes and colours from `src/content/media/*.json`, which the scripts in `creative/scripts` write. AVIF first, WebP as the fallback. MARGIN's artwork is not duplicated. It comes from the published MARGIN site in `public/live/margin`.
+`<Picture src="project/name">` reads sizes and colours from `src/content/media/*.json`, which the scripts in `creative/scripts` write. AVIF first, WebP as the fallback. Pictures inside something that is still closed are fetched by `utilities/fetchNear.ts`, because browsers do not count them as near. MARGIN's artwork is not duplicated. It comes from the published MARGIN site in `public/live/margin`.
 
 ## Inquiries
 

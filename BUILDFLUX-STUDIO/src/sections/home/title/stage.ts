@@ -1,6 +1,7 @@
 import { Spring, approach, clamp, inOut, mix, smooth, smoother, span } from '@/animations/math';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
+import { moveWall } from '@/components/grounds';
 import { composeTitle, glyphs, type TitleLayout } from '@/graphics/letterforms';
 import { extentAt, type SurfacePoint } from '@/graphics/ribbon/path';
 import { RibbonRenderer, projectPoint, type Pose } from '@/graphics/ribbon/renderer';
@@ -67,7 +68,6 @@ export class TitleStage {
   private lastScroll = -1;
   private sway = 1;
   private scene = false;
-  private edge = '';
   private heading = 0;
   private stop: (() => void) | null = null;
   private slow = 0;
@@ -286,12 +286,7 @@ export class TitleStage {
     parts.wall.style.clipPath = `inset(${above.toFixed(1)}px ${(W - right).toFixed(1)}px ${below.toFixed(1)}px ${left.toFixed(1)}px)`;
     parts.wall.style.setProperty('--ink-left', `${1 - smooth(span(wall, 0.02, 0.3))}`);
     parts.wall.style.visibility = wall > 0 ? 'visible' : 'hidden';
-    const edge = wall > 0 ? `${right.toFixed(1)}px` : '0px';
-    if (edge !== this.edge) {
-      this.edge = edge;
-      document.documentElement.style.setProperty('--wall', edge);
-      dispatchEvent(new Event('grounds'));
-    }
+    moveWall(wall > 0 ? Math.round(right * 10) / 10 : 0);
 
     // the object: standing in the B, or in front of the wall
     const tall = W / H < 0.86 || W < 700;
@@ -372,6 +367,6 @@ export class TitleStage {
     this.settle();
     this.io.disconnect();
     this.ribbon.dispose();
-    document.documentElement.style.removeProperty('--wall');
+    moveWall(0);
   }
 }

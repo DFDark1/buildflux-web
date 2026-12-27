@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cta, navigation, site } from '@/content/site';
 import { Arrow } from './ArrowLink';
 import { Go } from './Go';
+import { grounds } from './grounds';
 import { Wordmark } from './Wordmark';
 import styles from './Nav.module.css';
 
@@ -61,7 +62,7 @@ export function Nav() {
     const el = bar.current;
     if (!el || !ink.current || !bone.current) return;
     const h = el.offsetHeight;
-    const wall = parseFloat(document.documentElement.style.getPropertyValue('--wall')) || 0;
+    const { wall } = grounds;
     let edge = h; // where the ground changes inside the bar
     let first: string | undefined;
     let second: string | undefined;

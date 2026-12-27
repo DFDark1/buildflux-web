@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { onResize } from '@/animations/resize';
 import { onTrack } from '@/animations/track';
+import { groundsChanged } from '@/components/grounds';
 import { Picture } from '@/components/Picture';
 import { process } from '@/content/process';
 import { graphics } from '@/graphics/ribbon/support';
@@ -81,7 +82,7 @@ export function Process() {
 
   // the bar at the top follows the ground of each step
   useEffect(() => {
-    dispatchEvent(new Event('grounds'));
+    groundsChanged();
   }, [step]);
 
   const go = (i: number) => {

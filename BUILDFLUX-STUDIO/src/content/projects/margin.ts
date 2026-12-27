@@ -85,7 +85,7 @@ export const margin: Project = {
       title: 'What holds it up',
       body: [
         'React, TypeScript and plain CSS. One store holds everything a visitor can change, so a comment left in one section is already there in the next. The scroll film is a function of position, which makes going back exact.',
-        'Everything works from the keyboard and with motion switched off. 159 browser checks and 42 unit tests run against the production build, and the first view of the desktop site weighs 281 KB.',
+        'Everything works from the keyboard and with motion switched off. It passes 159 checks in a real browser and 42 unit tests, and the first view of the desktop site weighs 281 KB.',
       ],
     },
     { type: 'custom', id: 'margin/live' },

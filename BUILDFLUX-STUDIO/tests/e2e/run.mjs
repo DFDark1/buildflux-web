@@ -27,7 +27,7 @@ async function open(path, { size = [1440, 900], touch = false, motion = 'no-pref
     viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, reducedMotion: motion, javaScriptEnabled: js, permissions,
   });
   // This machine draws WebGL on the processor, which the site rightly refuses. Insist, to test the live scenes.
-  if (graphics) await context.addInitScript(() => { window.buildfluxInsist = true; });
+  if (graphics) await context.addInitScript(() => { window.buildfluxInsist = 'draft'; });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
@@ -133,7 +133,7 @@ const groups = {
 
   async title(check) {
     const { page, context, log } = await open('/', { wait: 2600 });
-    const wall = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--wall'));
+    const wall = () => page.$eval('[data-title-stage] [class*="_wall"]', (e) => e.style.clipPath);
     const paths = () => page.$$eval('[data-title-stage] > svg path', (p) => p.map((x) => x.getAttribute('d')).join('|'));
     await check('the live sculpture takes over', async () => same(await page.$eval('[data-title-stage]', (e) => e.dataset.webgl), 'on', 'webgl'));
     await check('the opening ends open', async () => {

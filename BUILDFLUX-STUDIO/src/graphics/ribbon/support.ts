@@ -3,7 +3,8 @@
  * a few frames per second, so rendered stills are the better version there.
  *
  * Also stringified into the page (sections/home/title/prelude.ts), so it refers to nothing around it.
- * `buildfluxInsist` is set by the browser checks, which run on machines without a graphics card.
+ * `buildfluxInsist` is set by the browser checks, which run on machines without a graphics card: true
+ * for the live scenes as they are, 'draft' for quick ones.
  */
 export function hasGraphics(): boolean {
   if ('buildfluxInsist' in globalThis) return true;

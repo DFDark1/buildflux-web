@@ -11,6 +11,7 @@ This is a description of what the site does, for the person who writes or checks
 | Requests to other companies | none. Fonts, pictures, films and scripts come from the site itself, and the Content-Security-Policy blocks everything else |
 | Contact form | works in the visitor's browser. Nothing is sent to the studio's server. On request it opens an email in the visitor's own application |
 | Stored on the visitor's device | the unfinished brief, in `sessionStorage` under `buildflux-brief`, until the tab is closed. In the MARGIN demonstration under `/live/margin/`: comments and approvals people make there, in `localStorage` under `margin-demo`, until they reset the demo or clear their browser |
+| Read from the visitor's device | whether it asks for less motion or less data, and the name of its graphics driver, to choose between live 3D and pictures. None of it leaves the browser |
 | Server logs | whatever the hosting company records by itself, usually IP address, time and page |
 
 The people, comments and companies in the MARGIN demonstration are invented. Nothing that visitors enter there leaves their device.

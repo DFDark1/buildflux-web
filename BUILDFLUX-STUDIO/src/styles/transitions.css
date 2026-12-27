@@ -22,7 +22,6 @@
 }
 @keyframes page-out {
   to {
-    transform: scaleX(1);
     filter: brightness(0.82);
   }
 }
