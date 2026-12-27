@@ -4,6 +4,8 @@
  *   npm run build && npm start            (in one terminal)
  *   npm run test:e2e [group ...]          (in another; BASE=http://localhost:3000 by default)
  *
+ * BASE=https://www.buildflux.dev checks the published site instead.
+ *
  * Needs Playwright with Chromium. Every name, address and brief in here is fictional, and nothing
  * leaves the machine: the checks also fail if the page talks to any other host.
  */
@@ -31,7 +33,8 @@ async function open(path, { size = [1440, 900], touch = false, motion = 'no-pref
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
-  if (chunks) await page.route(/_next\/static\/chunks\/.*\.js/, chunks);
+  // Vercel serves the scripts from /_next/static/immutable/chunks/
+  if (chunks) await page.route(/_next\/static\/(immutable\/)?chunks\/.*\.js/, chunks);
   const log = { errors: [], hosts: new Set(), posts: [] };
   page.on('pageerror', (e) => log.errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && log.errors.push(m.text()));
@@ -88,7 +91,12 @@ const groups = {
       const x = await (await get('/sitemap.xml')).text();
       same((x.match(/<loc>/g) ?? []).length, 3, 'entries');
     });
-    await check('robots keeps crawlers out until there is a domain', async () => is(/Disallow: \/\s*$/m.test(await (await get('/robots.txt')).text()), 'allowed'));
+    await check('search engines stay out until the site has its domain, then they get the sitemap', async () => {
+      const [robots, sitemap, home] = await Promise.all(['/robots.txt', '/sitemap.xml', '/'].map(async (p) => (await get(p)).text()));
+      const domain = !sitemap.includes('<loc>http://localhost');
+      same(/<meta name="robots" content="noindex/.test(home), !domain, 'noindex');
+      is(domain ? /^Allow: \/\s*$/m.test(robots) && /^Sitemap: https:/m.test(robots) : /^Disallow: \/\s*$/m.test(robots), `robots.txt: ${JSON.stringify(robots)}`);
+    });
     await check('each page has its own title, description and share picture', async () => {
       const seen = new Set();
       for (const p of PAGES) {
