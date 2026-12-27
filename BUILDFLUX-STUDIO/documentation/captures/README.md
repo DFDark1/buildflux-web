@@ -2,6 +2,8 @@
 
 The production build, photographed in Chromium by `tests/captures.mjs`. Screen sizes are emulated, and the people in the form are fictional.
 
+At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
+
 ## Desktop, 1440 × 900
 
 - [The opening](desktop/opening.webp)

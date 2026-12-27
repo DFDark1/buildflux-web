@@ -29,3 +29,7 @@
 .text div > a {
   margin-right: 28px;
 }
+
+.text p {
+  text-wrap: balance;
+}

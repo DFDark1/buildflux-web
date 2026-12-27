@@ -124,6 +124,6 @@ if (!only.length) {
   const order = SETS.flatMap((s) => Object.values(s.pages).flat().map(([n]) => `${s.folder}/${s.prefix ?? ''}${n}.webp`));
   const title = { desktop: 'Desktop, 1440 × 900', phone: 'Phone, 390 × 844', 'other-sizes': 'Other sizes', 'without-motion': 'Without motion' };
   const lines = Object.keys(title).flatMap((folder) => ['', `## ${title[folder]}`, '', ...order.filter((o) => o.startsWith(`${folder}/`)).map((o) => `- [${list[folder][o.split('/')[1]]}](${o})${folder === 'other-sizes' ? `, ${o.split('/')[1].split('-')[0].replace('x', ' × ')}` : ''}`)]);
-  await writeFile(path.join(OUT, 'README.md'), `# Captures\n\nThe production build, photographed in Chromium by \`tests/captures.mjs\`. Screen sizes are emulated, and the people in the form are fictional.\n${lines.join('\n')}\n`);
+  await writeFile(path.join(OUT, 'README.md'), `# Captures\n\nThe production build, photographed in Chromium by \`tests/captures.mjs\`. Screen sizes are emulated, and the people in the form are fictional.\n\nAt a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).\n${lines.join('\n')}\n`);
 }
 console.log(Object.entries(list).map(([f, l]) => `${f}: ${Object.keys(l).length}`).join(', '));
