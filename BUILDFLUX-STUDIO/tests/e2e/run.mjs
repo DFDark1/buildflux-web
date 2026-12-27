@@ -306,6 +306,57 @@ const groups = {
     await context.close();
   },
 
+  async case(check) {
+    const { page, context, log } = await open('/work/margin', { wait: 1200 });
+    const bring = async (sel, extra = 0) => {
+      await page.evaluate(([s, e]) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY + e * innerHeight, behavior: 'instant' }), [sel, extra]);
+      await page.waitForTimeout(900);
+    };
+    await check('it says that MARGIN is a concept', async () => is(await page.getByText('Self-initiated concept, 2026').isVisible(), 'not stated'));
+    await check('the model turns and the pin stays on it', async () => {
+      await bring('[aria-label="One comment in four places"]', 0.6);
+      const pin = () => page.$eval('[class*="modelPin"]', (e) => e.style.transform);
+      await page.waitForFunction(() => document.querySelector('[class*="modelPin"]').style.transform, null, { timeout: 8000 });
+      const a = await pin();
+      await page.getByRole('button', { name: 'Turn it' }).click();
+      await page.waitForTimeout(700);
+      is(a !== (await pin()), 'the pin did not move');
+    });
+    await check('the revision follows the scroll, there and back', async () => {
+      const done = () => page.locator('[aria-labelledby="revision-title"] [data-done]').count();
+      await bring('[aria-labelledby="revision-title"]', 0.2);
+      const before = await done();
+      await page.evaluate(() => { const r = document.querySelector('[aria-labelledby="revision-title"]').getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight, behavior: 'instant' }); });
+      await page.waitForTimeout(700);
+      const after = await done();
+      await bring('[aria-labelledby="revision-title"]', 0.2);
+      same([before, after, await done()].join(), '0,4,0', 'changes made');
+    });
+    await check('the comparison works from the keyboard and with the pointer', async () => {
+      const line = page.getByRole('slider', { name: /Compare Version 01/ });
+      await line.focus();
+      await page.waitForTimeout(300);
+      const a = +(await line.inputValue());
+      for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+      same(+(await line.inputValue()), a + 6, 'value');
+      is(/% Version 01/.test(await line.getAttribute('aria-valuetext')), 'no spoken value');
+      const box = await line.boundingBox();
+      await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2);
+      is(Math.abs(+(await line.inputValue()) - 25) <= 1, `at ${await line.inputValue()}`);
+    });
+    await check('the live product starts inside the page', async () => {
+      await bring('[aria-labelledby="live-title"]');
+      await page.getByRole('button', { name: 'Start it here' }).click();
+      const app = page.frameLocator('iframe');
+      await app.getByRole('button', { name: /Approve/ }).first().waitFor({ timeout: 12_000 });
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+  },
+
   async inquiry(check) {
     const { page, context, log } = await open('/contact', { permissions: ['clipboard-read', 'clipboard-write'] });
     const cdp = await context.newCDPSession(page);

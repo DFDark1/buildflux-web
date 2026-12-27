@@ -101,6 +101,10 @@
 .story {
   padding-bottom: var(--section);
 }
+/* a dark last part runs on into the dark end of the page */
+.story:has(> [data-scheme='dark']:last-child) {
+  padding-bottom: 0;
+}
 .story > * {
   margin-top: var(--section);
 }
