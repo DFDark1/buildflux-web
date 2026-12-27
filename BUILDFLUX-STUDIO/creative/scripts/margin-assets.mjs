@@ -32,8 +32,6 @@ for (const [name, a] of Object.entries(art)) {
 const captures = {
   '01-desktop-hero': 'ui-hero',
   '02-annotation': 'ui-annotation',
-  '03-version-comparison': 'ui-compare',
-  '04-change-traced': 'ui-trace',
   '08-application': 'ui-app',
   '09-application-3d': 'ui-app-3d',
   '10-application-board': 'ui-board',

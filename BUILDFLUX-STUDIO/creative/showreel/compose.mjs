@@ -44,7 +44,7 @@ const TALL = [
   { from: 'tall-macro', frames: 60, of: 'macro', centre: 610 },
   { from: 'tall-rings', frames: 42, drawn: 'rings' },
   { from: 'tall-mono', frames: 54, of: 'mono', centre: 800 },
-  { from: 'tall-offset', frames: 40, of: 'offset', centre: 800 },
+  { from: 'tall-offset', frames: 40, of: 'offset', centre: 715 },
   { from: 'tall-compare', frames: 72, drawn: 'compare' },
   { from: 'tall-name', frames: 100, drawn: 'name' },
 ];

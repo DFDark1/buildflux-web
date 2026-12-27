@@ -51,6 +51,11 @@ export const margin: Project = {
         'The 3D scene exports the position of every tube for every version and format. So one comment is in the right place on the first draft, on the revision, on the poster and on the model you can turn.',
       ],
     },
+    {
+      type: 'full',
+      art: { src: 'margin/ui-annotation', alt: 'Commenting in MARGIN. A green pin sits on the artwork, and a thin line leads from it to the margin, where the comment “Let the light fall off here” is being written.' },
+      caption: 'A comment being written. The line ties it to its place on the work.',
+    },
     { type: 'custom', id: 'margin/places' },
     { type: 'custom', id: 'margin/revision' },
     {
@@ -65,6 +70,11 @@ export const margin: Project = {
       body: [
         'A review tool filled with placeholders proves nothing. So the demonstration holds a campaign, a packaging range, a magazine and a motion ident. All of them were designed, modelled and rendered for it.',
       ],
+    },
+    {
+      type: 'full',
+      art: { src: 'margin/ui-board', alt: 'The project board of the MARGIN application with four pieces of work: FORM / 03, OFFSET, STUDIO 08 and MONO, each with its review status.' },
+      caption: 'The four pieces in the application, each at a different point of its review.',
     },
     {
       type: 'pair',
