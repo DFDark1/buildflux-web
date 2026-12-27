@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Page } from '@/components/Page';
 import { site } from '@/content/site';
 import { Closing } from '@/sections/home/closing/Closing';
+import { More } from '@/sections/home/more/More';
 import { Process } from '@/sections/home/process/Process';
 import { Reel } from '@/sections/home/reel/Reel';
 import { Services } from '@/sections/home/services/Services';
@@ -31,6 +32,7 @@ export default function Home() {
       <main id="main">
         <Title />
         <Worlds />
+        <More />
         <Reel />
         <Services />
         <Process />

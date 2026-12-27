@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { clamp, smooth, span } from '@/animations/math';
-import { onResize } from '@/animations/resize';
+import { onTrack } from '@/animations/track';
 import { Ident } from '@/components/Ident';
 import { Picture } from '@/components/Picture';
 import { worlds } from '@/content/worlds';
@@ -33,19 +33,13 @@ export function Worlds() {
   useEffect(() => {
     if (!motion) return;
     const el = strip.current!;
-    const rail = track.current!;
     const items = [...el.children] as HTMLElement[];
     const insides = items.map((i) => i.querySelector<HTMLElement>('[data-inside]')!);
-    let W = 0;
-    let H = 0;
-    let top = 0;
-    let range = 1;
-    let frame = 0;
-    let seen = true;
-
-    const draw = () => {
-      frame = 0;
-      const at = place((scrollY - top) / range);
+    // the strip leaves room for the bar, so its track ends a little earlier than the window does
+    const { stop } = onTrack(track.current!, (_, box) => {
+      const W = el.clientWidth;
+      const H = el.clientHeight;
+      const at = place((innerHeight - H - box.top) / Math.max(1, box.height - H));
       const column = W < 700 || W / H < 0.95;
       const long = column ? H : W;
       const closed = column ? 46 : clamp(W * 0.052, 48, 84);
@@ -64,31 +58,9 @@ export function Worlds() {
         from = to;
       });
       setActive(Math.round(at));
-    };
-    const ask = () => {
-      if (seen) frame ||= requestAnimationFrame(draw);
-    };
-    const measure = () => {
-      W = el.clientWidth;
-      H = el.clientHeight;
-      top = rail.getBoundingClientRect().top + scrollY - (innerHeight - H);
-      range = Math.max(1, rail.offsetHeight - H);
-      ask();
-    };
-    // the second one notices when something above has changed its height
-    const settle = [onResize(el, measure), onResize(document.body, () => el.isConnected && measure())];
-    const io = new IntersectionObserver(([e]) => {
-      seen = e!.isIntersecting;
-      ask();
-    }, { rootMargin: '20% 0px' });
-    io.observe(rail);
-    addEventListener('scroll', ask, { passive: true });
-    measure();
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      settle.forEach((stop) => stop());
-      io.disconnect();
-      removeEventListener('scroll', ask);
+      stop();
       items.forEach((i) => (i.style.clipPath = ''));
       insides.forEach((i) => (i.style.transform = ''));
     };

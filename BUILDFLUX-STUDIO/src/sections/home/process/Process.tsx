@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { clamp } from '@/animations/math';
 import { onResize } from '@/animations/resize';
+import { onTrack } from '@/animations/track';
 import { Picture } from '@/components/Picture';
 import { process } from '@/content/process';
 import { useMotion } from '@/hooks/useMotion';
@@ -25,18 +25,11 @@ export function Process() {
     const place = host.current!;
     let live: ProcessStage | null = null;
     let wanted = false;
-    let frame = 0;
-    const at = () => {
-      const r = rail.getBoundingClientRect();
-      return clamp(-r.top / Math.max(1, r.height - innerHeight)) * N;
-    };
-    const draw = () => {
-      frame = 0;
-      const p = at();
+    const { update, stop } = onTrack(rail, (progress) => {
+      const p = progress * N;
       setStep(Math.min(N - 1, Math.floor(p + 0.12)));
       live?.draw(p);
-    };
-    const ask = () => (frame ||= requestAnimationFrame(draw));
+    });
     const start = async () => {
       if (live) return;
       try {
@@ -45,7 +38,7 @@ export function Process() {
         live = new ProcessStage(place);
         live.resize();
         box.dataset.webgl = 'on';
-        ask();
+        update();
       } catch {
         box.dataset.webgl = 'off';
       }
@@ -63,14 +56,11 @@ export function Process() {
     io.observe(rail);
     const settle = onResize(box, () => {
       live?.resize();
-      ask();
+      update();
     });
-    addEventListener('scroll', ask, { passive: true });
-    ask();
     return () => {
       wanted = false;
-      cancelAnimationFrame(frame);
-      removeEventListener('scroll', ask);
+      stop();
       io.disconnect();
       settle();
       live?.dispose();

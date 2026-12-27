@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { inOut, span } from '@/animations/math';
+import { onTrack } from '@/animations/track';
 import { Picture, fileNear } from '@/components/Picture';
 import { reel } from '@/content/reel';
 import { useMedia } from '@/hooks/useMedia';
@@ -27,28 +28,15 @@ export function Reel() {
   useEffect(() => {
     if (!motion) return;
     const el = stage.current!;
-    const rail = track.current!;
-    let frame = 0;
-    const draw = () => {
-      frame = 0;
-      const r = rail.getBoundingClientRect();
-      const p = span(-r.top, -innerHeight * 0.45, (r.height - innerHeight) * 0.72);
+    const { stop } = onTrack(track.current!, (_, box) => {
+      const p = span(-box.top, -innerHeight * 0.45, (box.height - innerHeight) * 0.72);
       const W = el.clientWidth;
       const gap = Math.max(3, inOut(p) * W);
-      const push = (gap - 3) / 2;
       el.style.setProperty('--side', `${(W - gap) / 2}px`);
-      el.style.setProperty('--push', `${push}px`);
+      el.style.setProperty('--push', `${(gap - 3) / 2}px`);
       el.dataset.full = p > 0.94 ? '' : 'no';
-    };
-    const ask = () => (frame ||= requestAnimationFrame(draw));
-    draw();
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener('scroll', ask);
-      removeEventListener('resize', ask);
-    };
+    });
+    return stop;
   }, [motion]);
 
   // the loop is fetched when it is close and plays only while it is on screen

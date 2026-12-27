@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { clamp, span } from '@/animations/math';
+import { span } from '@/animations/math';
+import { onTrack } from '@/animations/track';
 import { Picture } from '@/components/Picture';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Margin.module.css';
@@ -30,13 +31,9 @@ export function Revision() {
     const frames: (HTMLImageElement | undefined)[] = [];
     let wanted = 0;
     let shown = -1;
-    let asked = 0;
     let alive = true;
 
-    const draw = () => {
-      asked = 0;
-      const r = rail.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    const { update, stop } = onTrack(rail, (p) => {
       wanted = Math.round(span(p, 0.12, 0.88) * (COUNT - 1));
       setDone(Math.min(CHANGES.length, Math.floor(span(p, 0.2, 0.86) * CHANGES.length + 0.02)));
       // the nearest picture that has arrived
@@ -45,8 +42,7 @@ export function Revision() {
       if (best < 0 || best === shown) return;
       shown = best;
       ctx.drawImage(frames[best]!, 0, 0, el.width, el.height);
-    };
-    const ask = () => (asked ||= requestAnimationFrame(draw));
+    });
 
     // coarse steps first, so the whole move works early and then gets finer
     const load = async () => {
@@ -57,7 +53,7 @@ export function Revision() {
         await img.decode();
         if (!alive) return;
         frames[i] = img;
-        ask();
+        update();
       };
       await get(0).catch(() => {
         ext = 'webp';
@@ -77,13 +73,10 @@ export function Revision() {
       load();
     }, { rootMargin: '120% 0px' });
     io.observe(rail);
-    addEventListener('scroll', ask, { passive: true });
-    ask();
     return () => {
       alive = false;
       io.disconnect();
-      cancelAnimationFrame(asked);
-      removeEventListener('scroll', ask);
+      stop();
     };
   }, [motion]);
 
