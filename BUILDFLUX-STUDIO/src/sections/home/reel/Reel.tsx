@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { inOut, span } from '@/animations/math';
-import { Picture, mediaFile } from '@/components/Picture';
+import { Picture, fileNear } from '@/components/Picture';
 import { reel } from '@/content/reel';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Reel.module.css';
@@ -23,10 +23,11 @@ export function Reel() {
   useEffect(() => {
     if (!motion) return;
     const el = stage.current!;
+    const rail = track.current!;
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const r = track.current!.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
       const p = span(-r.top, -innerHeight * 0.45, (r.height - innerHeight) * 0.72);
       const W = el.clientWidth;
       const gap = Math.max(3, inOut(p) * W);
@@ -107,7 +108,7 @@ export function Reel() {
         </div>
       </div>
       <dialog ref={player} className={styles.player} aria-label="Studio reel" onClose={close}>
-        <video ref={film} src={open ? reel.film : undefined} controls playsInline poster={mediaFile(reel.poster, 1200, 'webp')}>
+        <video ref={film} src={open ? reel.film : undefined} controls playsInline poster={fileNear(reel.poster, 1200, 'webp')}>
           <track kind="captions" src="/video/reel.vtt" srcLang="en" label="Description" />
         </video>
         <button type="button" onClick={() => player.current?.close()}>

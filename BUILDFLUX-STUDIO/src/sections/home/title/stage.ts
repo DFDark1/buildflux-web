@@ -1,4 +1,5 @@
 import { Spring, approach, clamp, inOut, mix, smooth, smoother, span } from '@/animations/math';
+import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { composeTitle, glyphs, type TitleLayout } from '@/graphics/letterforms';
 import { extentAt, type SurfacePoint } from '@/graphics/ribbon/path';
@@ -67,7 +68,7 @@ export class TitleStage {
   private stop: (() => void) | null = null;
   private slow = 0;
   private off = new AbortController();
-  private ro: ResizeObserver;
+  private settle: () => void;
   private io: IntersectionObserver;
 
   constructor(
@@ -93,8 +94,7 @@ export class TitleStage {
     addEventListener('load', () => this.measure(), { signal, once: true });
     document.fonts?.ready.then(() => !signal.aborted && this.measure());
 
-    this.ro = new ResizeObserver(() => this.measure());
-    this.ro.observe(parts.stage);
+    this.settle = onResize(parts.stage, () => this.measure());
     this.io = new IntersectionObserver(([e]) => (e!.isIntersecting ? this.run() : this.pause()), { rootMargin: '10% 0px' });
     this.io.observe(parts.section);
     // the first frame is drawn before the poster is taken away
@@ -342,7 +342,7 @@ export class TitleStage {
   dispose() {
     this.pause();
     this.off.abort();
-    this.ro.disconnect();
+    this.settle();
     this.io.disconnect();
     this.ribbon.dispose();
     document.documentElement.style.removeProperty('--wall');

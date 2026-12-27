@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { clamp, smooth, span } from '@/animations/math';
+import { onResize } from '@/animations/resize';
 import { Ident } from '@/components/Ident';
 import { Picture } from '@/components/Picture';
 import { worlds } from '@/content/worlds';
@@ -32,6 +33,7 @@ export function Worlds() {
   useEffect(() => {
     if (!motion) return;
     const el = strip.current!;
+    const rail = track.current!;
     const items = [...el.children] as HTMLElement[];
     const insides = items.map((i) => i.querySelector<HTMLElement>('[data-inside]')!);
     let W = 0;
@@ -69,24 +71,22 @@ export function Worlds() {
     const measure = () => {
       W = el.clientWidth;
       H = el.clientHeight;
-      const t = track.current!;
-      top = t.getBoundingClientRect().top + scrollY - (innerHeight - H);
-      range = Math.max(1, t.offsetHeight - H);
+      top = rail.getBoundingClientRect().top + scrollY - (innerHeight - H);
+      range = Math.max(1, rail.offsetHeight - H);
       ask();
     };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    ro.observe(document.body);
+    // the second one notices when something above has changed its height
+    const settle = [onResize(el, measure), onResize(document.body, () => el.isConnected && measure())];
     const io = new IntersectionObserver(([e]) => {
       seen = e!.isIntersecting;
       ask();
     }, { rootMargin: '20% 0px' });
-    io.observe(track.current!);
+    io.observe(rail);
     addEventListener('scroll', ask, { passive: true });
     measure();
     return () => {
       cancelAnimationFrame(frame);
-      ro.disconnect();
+      settle.forEach((stop) => stop());
       io.disconnect();
       removeEventListener('scroll', ask);
       items.forEach((i) => (i.style.clipPath = ''));

@@ -156,9 +156,16 @@ export interface SurfacePoint {
 
 export function lanePoint({ lane, u }: SurfacePoint): V3 {
   const { center, side } = ribbonPath();
-  const i = Math.round(Math.min(1, Math.max(0, u)) * (SAMPLES - 1)) * 3;
+  const x = Math.min(1, Math.max(0, u)) * (SAMPLES - 1);
+  const i = Math.min(SAMPLES - 2, Math.floor(x));
+  const t = x - i;
   const o = (lane - (LANES - 1) / 2) * SPACING;
-  return [center[i]! + side[i]! * o, center[i + 1]! + side[i + 1]! * o, center[i + 2]! + side[i + 2]! * o];
+  const at = (k: number) => {
+    const a = center[i * 3 + k]! + side[i * 3 + k]! * o;
+    const b = center[(i + 1) * 3 + k]! + side[(i + 1) * 3 + k]! * o;
+    return a + (b - a) * t;
+  };
+  return [at(0), at(1), at(2)];
 }
 
 /** Horizontal extent of the turned sculpture, in object units. This is what the letters make room for. */

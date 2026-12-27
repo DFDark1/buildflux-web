@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { clamp } from '@/animations/math';
+import { onResize } from '@/animations/resize';
 import { Picture } from '@/components/Picture';
 import { process } from '@/content/process';
 import { useMotion } from '@/hooks/useMotion';
@@ -19,11 +20,14 @@ export function Process() {
 
   useEffect(() => {
     if (!motion) return;
+    const rail = track.current!;
+    const box = stage.current!;
+    const place = host.current!;
     let live: ProcessStage | null = null;
     let wanted = false;
     let frame = 0;
     const at = () => {
-      const r = track.current!.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
       return clamp(-r.top / Math.max(1, r.height - innerHeight)) * N;
     };
     const draw = () => {
@@ -38,12 +42,12 @@ export function Process() {
       try {
         const { ProcessStage } = await import('./stage');
         if (!wanted || live) return;
-        live = new ProcessStage(host.current!);
+        live = new ProcessStage(place);
         live.resize();
-        stage.current!.dataset.webgl = 'on';
+        box.dataset.webgl = 'on';
         ask();
       } catch {
-        stage.current!.dataset.webgl = 'off';
+        box.dataset.webgl = 'off';
       }
     };
     // built when it is about to be needed, taken down when it is far away
@@ -53,22 +57,22 @@ export function Process() {
       else {
         live?.dispose();
         live = null;
-        delete stage.current?.dataset.webgl;
+        delete box.dataset.webgl;
       }
     }, { rootMargin: '80% 0px' });
-    io.observe(track.current!);
-    const ro = new ResizeObserver(() => {
+    io.observe(rail);
+    const settle = onResize(box, () => {
       live?.resize();
       ask();
     });
-    ro.observe(stage.current!);
     addEventListener('scroll', ask, { passive: true });
     ask();
     return () => {
+      wanted = false;
       cancelAnimationFrame(frame);
       removeEventListener('scroll', ask);
       io.disconnect();
-      ro.disconnect();
+      settle();
       live?.dispose();
     };
   }, [motion]);

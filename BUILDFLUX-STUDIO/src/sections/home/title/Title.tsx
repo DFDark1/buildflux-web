@@ -10,7 +10,7 @@ import styles from './Title.module.css';
 
 /** The name as it is drawn when there is no script at all: a landscape composition that scales. */
 function still() {
-  const m = titleMetrics(1440, 900, 36, 68, 204);
+  const m = titleMetrics(1440, 900, 36, 68, 249);
   const t = composeTitle(glyphs(), { ...m, curve: 2.72 * m.size, open: 1 });
   return { m, paths: t.paths, slot: t.slot };
 }

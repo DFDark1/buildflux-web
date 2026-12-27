@@ -1,0 +1,592 @@
+/**
+ * Browser checks against a running production build.
+ *
+ *   npm run build && npm start            (in one terminal)
+ *   npm run test:e2e [group ...]          (in another; BASE=http://localhost:3000 by default)
+ *
+ * Needs Playwright with Chromium. Every name, address and brief in here is fictional, and nothing
+ * leaves the machine: the checks also fail if the page talks to any other host.
+ */
+import { createRequire } from 'node:module';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const BASE = process.env.BASE ?? 'http://localhost:3000';
+const only = process.argv.slice(2);
+const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+
+const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
+const PAGES = ['/', '/work/margin', '/contact'];
+
+const results = [];
+const browser = await chromium.launch({ args: GL });
+
+async function open(path, { size = [1440, 900], touch = false, motion = 'no-preference', js = true, init, wait = 700, permissions } = {}) {
+  const context = await browser.newContext({
+    viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, reducedMotion: motion, javaScriptEnabled: js, permissions,
+  });
+  if (init) await context.addInitScript(init);
+  const page = await context.newPage();
+  page.setDefaultTimeout(12_000);
+  const log = { errors: [], hosts: new Set(), posts: [] };
+  page.on('pageerror', (e) => log.errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && log.errors.push(m.text()));
+  page.on('response', (r) => r.status() >= 400 && log.errors.push(`${r.status()} ${r.url()}`));
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (u.protocol.startsWith('http') && u.origin !== new URL(BASE).origin) log.hosts.add(u.host);
+    if (r.method() !== 'GET') log.posts.push(r.url());
+  });
+  await page.goto(BASE + path, { waitUntil: 'load' });
+  await page.waitForTimeout(wait);
+  return { page, context, log };
+}
+const to = (page, y) => page.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), y);
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+function suite(group) {
+  return async (name, fn) => {
+    try {
+      const note = await fn();
+      results.push({ group, name, ok: true, note: typeof note === 'string' ? note : undefined });
+    } catch (e) {
+      results.push({ group, name, ok: false, note: String(e.message ?? e).split('\n')[0].slice(0, 220) });
+    }
+  };
+}
+const is = (value, message) => {
+  if (!value) throw new Error(message);
+};
+const same = (a, b, message) => is(a === b, `${message}: ${JSON.stringify(a)} instead of ${JSON.stringify(b)}`);
+
+const groups = {
+  async routes(check) {
+    const get = (p, o) => fetch(BASE + p, { redirect: 'manual', ...o });
+    for (const p of PAGES) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
+    for (const p of ['/work/vanta', '/work/aurel', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
+    await check('/work leads to the work', async () => {
+      const r = await get('/work');
+      is([307, 308].includes(r.status) && r.headers.get('location').endsWith('/#work'), `went to ${r.headers.get('location')}`);
+    });
+    await check('the live MARGIN build is served', async () => same((await get('/live/margin/index.html')).status, 200, 'status'));
+    await check('unfinished projects are not mentioned anywhere public', async () => {
+      for (const p of [...PAGES, '/sitemap.xml']) is(!/vanta|aurel/i.test(await (await get(p)).text()), `found on ${p}`);
+    });
+    await check('sitemap lists the public pages', async () => {
+      const x = await (await get('/sitemap.xml')).text();
+      same((x.match(/<loc>/g) ?? []).length, 3, 'entries');
+    });
+    await check('robots keeps crawlers out until there is a domain', async () => is(/Disallow: \/\s*$/m.test(await (await get('/robots.txt')).text()), 'allowed'));
+    await check('each page has its own title, description and share picture', async () => {
+      const seen = new Set();
+      for (const p of PAGES) {
+        const h = await (await get(p)).text();
+        const title = h.match(/<title>([^<]+)/)?.[1];
+        const description = h.match(/name="description" content="([^"]+)/)?.[1];
+        const image = h.match(/property="og:image" content="([^"]+)/)?.[1];
+        is(title && description && image, `${p} is missing something`);
+        same((await fetch(BASE + new URL(image).pathname)).status, 200, `${p} share picture`);
+        seen.add(title).add(description);
+      }
+      same(seen.size, PAGES.length * 2, 'different texts');
+    });
+    await check('the server route refuses while it is not set up', async () => {
+      const r = await get('/api/inquiry', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+      same(r.status, 503, 'status');
+      same((await r.json()).ok, false, 'ok');
+    });
+  },
+
+  async links(check) {
+    const { page, context } = await open('/', { motion: 'reduce' });
+    const found = new Map();
+    for (const p of [...PAGES, '/nowhere']) {
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      for (const href of await page.$$eval('a[href]', (a) => a.map((x) => x.href))) if (!found.has(href)) found.set(href, p);
+    }
+    await check('every link leads somewhere', async () => {
+      const bad = [];
+      for (const [href, from] of found) {
+        if (href.startsWith('mailto:')) {
+          if (!href.startsWith('mailto:buildfluxwebs@gmail.com')) bad.push(href);
+          continue;
+        }
+        const u = new URL(href);
+        // a jump within the page it stands on
+        if (u.hash === '#main') continue;
+        if ((await fetch(u)).status !== 200) bad.push(`${href} on ${from}`);
+        else if (u.hash && u.hash !== '#demo' && u.hash !== '#top') {
+          await page.goto(href, { waitUntil: 'load' });
+          if (!(await page.$(u.hash))) bad.push(`${href}: no such place`);
+        }
+      }
+      is(!bad.length, bad.join(', '));
+      return `${found.size} links`;
+    });
+    await check('no empty links', async () => is(![...found.keys()].some((h) => h.endsWith('#') || h.startsWith('javascript:')), 'found one'));
+    await context.close();
+  },
+
+  async title(check) {
+    const { page, context, log } = await open('/', { wait: 2600 });
+    const wall = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--wall'));
+    const paths = () => page.$$eval('[data-title-stage] > svg path', (p) => p.map((x) => x.getAttribute('d')).join('|'));
+    await check('the live sculpture takes over', async () => same(await page.$eval('[data-title-stage]', (e) => e.dataset.webgl), 'on', 'webgl'));
+    await check('the opening ends open', async () => {
+      await page.waitForFunction(() => document.querySelector('[data-title-stage]').dataset.phase === 'live');
+    });
+    await check('letters make room while the sculpture turns', async () => {
+      const box = await page.locator('[data-title-stage] > svg').boundingBox();
+      await page.mouse.move(box.width * 0.2, 400);
+      const before = await paths();
+      await page.mouse.down();
+      await page.mouse.move(box.width * 0.2 + 170, 400, { steps: 6 });
+      await page.waitForTimeout(500);
+      const during = await paths();
+      await page.mouse.up();
+      is(before !== during, 'nothing moved');
+    });
+    await check('the button turns it too', async () => {
+      await page.waitForTimeout(2500);
+      const before = await paths();
+      await page.getByRole('button', { name: 'Turn the B' }).click();
+      await page.waitForTimeout(500);
+      is(before !== (await paths()), 'nothing moved');
+    });
+    const at = async (y) => {
+      await to(page, y);
+      await page.waitForTimeout(700);
+      return wall();
+    };
+    await check('scrolling back is exact', async () => {
+      const a = [await at(500), await at(900), await at(1300)];
+      const b = [await at(1300), await at(900), await at(500)].reverse();
+      same(b.join(), a.join(), 'wall');
+      return a.join(' → ');
+    });
+    await check('the campaign scene arrives with its comments', async () => {
+      await to(page, 2300);
+      await page.waitForTimeout(1600);
+      is(await page.getByRole('heading', { name: 'A better way to see feedback.' }).isVisible(), 'no headline');
+      is(await page.getByText('The brass works. Keep it exactly here.').isVisible(), 'no comment');
+      // pins sway with the sculpture, so there is no moment at which they stand still
+      await page.getByRole('button', { name: /comment by Ines Duarte/i }).click({ force: true });
+      await page.waitForTimeout(900);
+      is(await page.getByText('It would carry the eye around the turn.').isVisible(), 'the second comment did not open');
+    });
+    await check('jumping to #work lands in the scene', async () => {
+      await to(page, 0);
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
+      await page.waitForTimeout(1800);
+      is(await page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not visible');
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+  },
+
+  async home(check) {
+    const { page, context, log } = await open('/', { wait: 1200 });
+    const bring = async (sel, extra = 0) => {
+      await page.evaluate(([s, e]) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY + e * innerHeight, behavior: 'instant' }), [sel, extra]);
+      await page.waitForTimeout(900);
+    };
+    await check('a sliver brings its world', async () => {
+      await bring('[aria-labelledby="worlds-title"] [data-clear]');
+      await page.getByRole('button', { name: /Show OFFSET/ }).click();
+      await page.waitForFunction(() => document.querySelectorAll('[aria-labelledby="worlds-title"] li')[2].hasAttribute('data-on'));
+    });
+    await check('only one world is open at a time', async () => same(await page.locator('[aria-labelledby="worlds-title"] li[data-on]').count(), 1, 'open worlds'));
+    await check('the reel loop can be paused', async () => {
+      await bring('[aria-label="Studio reel"]', 1.6);
+      const b = page.getByRole('button', { name: 'Pause' }).first();
+      await b.click();
+      is(await page.getByRole('button', { name: 'Resume' }).isVisible(), 'still says Pause');
+      await page.waitForTimeout(200);
+      is(await page.$eval('[aria-label="Studio reel"] video', (v) => v.paused), 'still playing');
+    });
+    await check('the reel opens with controls and closes with Escape', async () => {
+      await page.getByRole('button', { name: 'Play the reel' }).click();
+      const d = page.locator('dialog[open]');
+      is(await d.locator('video[controls]').isVisible(), 'no player');
+      is(await d.locator('track').count(), 'no text description');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      same(await page.locator('dialog[open]').count(), 0, 'open dialogs');
+    });
+    await check('services open one at a time, from the keyboard', async () => {
+      await bring('#services');
+      const b = page.getByRole('button', { name: /3D product/ });
+      await b.focus();
+      await page.keyboard.press('Enter');
+      same(await b.getAttribute('aria-expanded'), 'true', 'expanded');
+      same(await page.locator('#services [aria-expanded="true"]').count(), 1, 'open rows');
+      is(await page.getByText('Hard-surface modeling').isVisible(), 'capabilities hidden');
+    });
+    await check('process steps follow the scroll and can be chosen', async () => {
+      await bring('[aria-labelledby="process-title"]', 1.4);
+      same(await page.locator('[aria-current="step"]').innerText(), 'Create', 'step');
+      await page.getByRole('button', { name: 'Deliver' }).click();
+      await page.waitForFunction(() => document.querySelector('[aria-current="step"]')?.textContent === 'Deliver');
+    });
+    await check('3D is taken down when it is far away', async () => {
+      await bring('footer');
+      await page.waitForTimeout(500);
+      const n = await page.locator('canvas').count();
+      is(n <= 3, `${n} canvases`);
+      same(await page.locator('[aria-labelledby="process-title"] canvas').count() > 0 && (await page.evaluate(() => document.querySelector('[aria-labelledby="process-title"]').getBoundingClientRect().bottom < -innerHeight)), false, 'process canvas left behind');
+    });
+    await check('the bar yields on the way down and returns on the way up', async () => {
+      await bring('#services', 0.4);
+      const y = await page.evaluate(() => scrollY);
+      await to(page, y + 240);
+      await page.waitForTimeout(700);
+      is((await page.locator('nav[aria-label="Main"]').boundingBox()).y < -40, 'still there');
+      await to(page, y + 100);
+      await page.waitForTimeout(700);
+      same(Math.round((await page.locator('nav[aria-label="Main"]').boundingBox()).y), 0, 'position');
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+  },
+
+  async history(check) {
+    const { page, context, log } = await open('/', { wait: 1400 });
+    await check('from the scene into the case study', async () => {
+      await to(page, 2300);
+      await page.waitForTimeout(1500);
+      await page.getByRole('link', { name: 'Read the case study' }).click();
+      await page.waitForURL('**/work/margin');
+      await page.waitForTimeout(1200);
+      same(await page.evaluate(() => Math.round(scrollY)), 0, 'scroll');
+      is(await page.getByRole('heading', { level: 1, name: 'MARGIN' }).isVisible(), 'no title');
+    });
+    await check('Back restores the page and the position', async () => {
+      await to(page, 3000);
+      await page.waitForTimeout(400);
+      await page.goBack();
+      await page.waitForURL(BASE + '/');
+      await page.waitForTimeout(1500);
+      const y = await page.evaluate(() => scrollY);
+      is(Math.abs(y - 2300) < 6, `at ${y}`);
+      is(await page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not back');
+      return `at ${Math.round(y)} px`;
+    });
+    await check('Forward goes back in, where it was left', async () => {
+      await page.goForward();
+      await page.waitForURL('**/work/margin');
+      await page.waitForTimeout(1200);
+      const y = await page.evaluate(() => scrollY);
+      is(Math.abs(y - 3000) < 6, `at ${y}`);
+    });
+    await check('a reload keeps the page', async () => {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(600);
+      is(await page.getByRole('heading', { level: 1, name: 'MARGIN' }).count(), 'gone');
+    });
+    await check('a service link arrives with its box ticked', async () => {
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      await page.evaluate(() => document.querySelector('#services').scrollIntoView({ behavior: 'instant' }));
+      await page.waitForTimeout(700);
+      await page.getByRole('link', { name: 'Ask about this' }).first().click();
+      await page.waitForURL('**/contact?service=websites');
+      await page.waitForTimeout(500);
+      is(await page.getByLabel('Website development').isChecked(), 'not ticked');
+    });
+    await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
+    await context.close();
+  },
+
+  async inquiry(check) {
+    const { page, context, log } = await open('/contact', { permissions: ['clipboard-read', 'clipboard-write'] });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.enable');
+    const mails = [];
+    cdp.on('Page.frameRequestedNavigation', (e) => e.url.startsWith('mailto:') && mails.push(e.url));
+    const send = page.getByRole('button', { name: /email app/ });
+    await check('an empty brief is not handed over', async () => {
+      await send.click();
+      await page.waitForTimeout(200);
+      same(mails.length, 0, 'emails');
+      same(await page.locator('[id$="-error"]').count(), 4, 'messages');
+    });
+    await check('focus goes to the first problem', async () => same(await page.evaluate(() => document.activeElement.name), 'services', 'focus'));
+    await check('messages belong to their fields', async () => {
+      for (const label of ['What are you building?', 'Your name', 'Business email']) {
+        const f = page.getByLabel(label);
+        same(await f.getAttribute('aria-invalid'), 'true', label);
+        const ids = (await f.getAttribute('aria-describedby')).split(' ');
+        is(ids.some((i) => i.endsWith('-error')), `${label} has no message`);
+      }
+    });
+    await check('a wrong address is explained', async () => {
+      await page.getByLabel('Business email').fill('robin.example.com');
+      is(await page.getByText('This address is missing an @.').isVisible(), 'no explanation');
+    });
+    await check('messages go away as problems are solved', async () => {
+      await page.getByLabel('Product animation').check({ force: true });
+      await page.getByLabel('What are you building?').fill('A pocket-size field recorder with a machined body & a single dial.\nWe launch in autumn.');
+      await page.getByLabel('Your name').fill('Robin Example');
+      await page.getByLabel('Business email').fill('robin@example.com');
+      same(await page.locator('[id$="-error"]').count(), 0, 'messages');
+    });
+    await check('the preview shows what was written', async () => {
+      await page.getByLabel('Company').fill('Example Audio');
+      await page.getByLabel('I’m not sure yet').check();
+      const t = await page.getByLabel('Preview of your brief').innerText();
+      for (const s of ['Product animation', 'a single dial.', 'Example Audio', 'Not sure yet', 'robin@example.com']) is(t.includes(s), `missing ${s}`);
+    });
+    await check('a reload does not lose the draft', async () => {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      same(await page.getByLabel('Your name').inputValue(), 'Robin Example', 'name');
+      is(await page.getByLabel('Product animation').isChecked(), 'service lost');
+    });
+    await check('the brief can be copied', async () => {
+      await page.getByRole('button', { name: 'Copy the brief' }).click();
+      await page.waitForTimeout(200);
+      const t = await page.evaluate(() => navigator.clipboard.readText());
+      is(t.startsWith('PROJECT BRIEF') && t.includes('machined body & a single dial.\nWe launch') && t.includes('Email: robin@example.com'), t.slice(0, 80));
+    });
+    await check('a double click opens one email, correctly addressed', async () => {
+      mails.length = 0;
+      await send.dblclick();
+      await page.waitForTimeout(600);
+      same(mails.length, 1, 'emails');
+      const u = new URL(mails[0]);
+      same(u.pathname, 'buildfluxwebs@gmail.com', 'address');
+      is(u.searchParams.get('subject').includes('Example Audio'), 'subject');
+      is(u.searchParams.get('body').includes('machined body & a single dial.'), 'body');
+    });
+    await check('the page does not claim to have sent anything', async () => {
+      const t = await page.getByRole('status').first().innerText();
+      is(/Nothing has been sent from this page/.test(t), t);
+      is(!/we have your brief|thank you|sent successfully/i.test(await page.locator('main').innerText()), 'claims success');
+    });
+    await check('everything written is still there afterwards', async () => same(await page.getByLabel('Your name').inputValue(), 'Robin Example', 'name'));
+    await check('nothing was transmitted', async () => {
+      same(log.posts.length, 0, 'posts');
+      same(log.hosts.size, 0, 'other hosts');
+    });
+    await check('the form works from the keyboard alone', async () => {
+      await page.evaluate(() => sessionStorage.clear());
+      await page.goto(`${BASE}/contact`, { waitUntil: 'load' });
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload({ waitUntil: 'load' });
+      await page.locator('input[name="services"]').first().focus();
+      await page.keyboard.press('Space');
+      for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+      await page.keyboard.type('A small lamp that folds flat, for people who travel.');
+      await page.keyboard.press('Tab');
+      await page.keyboard.type('Sam Sample');
+      await page.keyboard.press('Tab');
+      await page.keyboard.type('sam@example.com');
+      mails.length = 0;
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      same(mails.length, 1, 'emails');
+    });
+    await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
+    await context.close();
+  },
+
+  async keyboard(check) {
+    const { page, context } = await open('/', { wait: 1500 });
+    const focused = () => page.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.getAttribute('aria-label'));
+    await check('the first stop skips to the content', async () => {
+      await page.keyboard.press('Tab');
+      same(await focused(), 'Skip to content', 'first stop');
+      await page.waitForTimeout(300);
+      is((await page.locator(':focus').boundingBox()).y >= 0, 'not visible');
+      await page.keyboard.press('Enter');
+      is((await page.evaluate(() => location.hash)) === '#main', 'did not jump');
+    });
+    await check('focus reaches the campaign scene and brings the scroll along', async () => {
+      await page.evaluate(() => document.querySelector('a[href="/contact"]').focus());
+      await to(page, 0);
+      for (let i = 0; i < 9 && !/case study/.test(await focused()); i++) await page.keyboard.press('Tab');
+      is(/case study/.test(await focused()), `stopped at ${await focused()}`);
+      await page.waitForTimeout(1500);
+      is(await page.evaluate(() => scrollY > innerHeight), 'did not scroll');
+      is(await page.locator(':focus').isVisible(), 'focused link is hidden');
+    });
+    await check('focus is always marked', async () => {
+      await page.getByRole('link', { name: 'Services' }).first().focus();
+      await page.keyboard.press('Tab');
+      const o = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+      is(o !== 'none', 'no outline');
+    });
+    await context.close();
+  },
+
+  async phone(check) {
+    const { page, context, log } = await open('/', { size: [390, 844], touch: true, wait: 1800 });
+    await check('the menu opens, holds focus and closes', async () => {
+      await page.getByRole('button', { name: 'Menu' }).tap();
+      const d = page.getByRole('dialog', { name: 'Menu' });
+      is(await d.isVisible(), 'closed');
+      await page.waitForTimeout(700);
+      for (const l of ['Work', 'Services', 'Studio', 'Contact']) is(await d.getByRole('link', { name: l, exact: true }).isVisible(), `${l} missing`);
+      await page.keyboard.press('Escape');
+      is(!(await d.isVisible()), 'still open');
+    });
+    await check('a menu link goes there and closes the menu', async () => {
+      await page.getByRole('button', { name: 'Menu' }).tap();
+      await page.waitForTimeout(700);
+      await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Services', exact: true }).tap();
+      await page.waitForTimeout(1300);
+      same(await page.locator('dialog[open]').count(), 0, 'open dialogs');
+      is(Math.abs((await page.locator('#services').boundingBox()).y) < 140, 'not at services');
+    });
+    await check('a service opens with a tap', async () => {
+      const b = page.getByRole('button', { name: /Product animation/ });
+      await b.tap();
+      await page.waitForTimeout(300);
+      same(await b.getAttribute('aria-expanded'), 'true', 'expanded');
+    });
+    await check('the sculpture turns with a finger while the page still scrolls', async () => {
+      await to(page, 0);
+      await page.waitForTimeout(600);
+      same(await page.$eval('[data-title-stage] [class*="grab"]', (e) => getComputedStyle(e).touchAction), 'pan-y', 'touch-action');
+    });
+    await check('targets are large enough for fingers', async () => {
+      const small = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea')]
+        .filter((e) => e.checkVisibility() && !e.closest('dialog') && !e.closest('[aria-hidden="true"]') && !e.closest('[inert]'))
+        .map((e) => ({ t: (e.textContent || e.name || '').trim().slice(0, 24), r: e.getBoundingClientRect() }))
+        .filter(({ r, t }) => r.width && (r.height < 24 || r.width < 24) && !/@/.test(t)).map((x) => `${x.t} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`));
+      is(!small.length, small.join(', '));
+    });
+    await check('turning the phone keeps the page whole', async () => {
+      await to(page, 0);
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(700);
+      same(await overflow(page), 0, 'overflow');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(700);
+      same(await overflow(page), 0, 'overflow');
+    });
+    await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
+    await context.close();
+  },
+
+  async sizes(check) {
+    const { page, context, log } = await open('/', { motion: 'no-preference' });
+    for (const p of PAGES) {
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      for (const [w, h] of VIEWPORTS) {
+        await check(`${p} at ${w} × ${h}`, async () => {
+          await page.setViewportSize({ width: w, height: h });
+          await to(page, 0);
+          await page.waitForTimeout(260);
+          let worst = await overflow(page);
+          const total = await page.evaluate(() => document.documentElement.scrollHeight);
+          for (const f of [0.25, 0.5, 0.75, 1]) {
+            await to(page, (total - h) * f);
+            await page.waitForTimeout(60);
+            worst = Math.max(worst, await overflow(page));
+          }
+          same(worst, 0, 'sideways overflow');
+          // headings must fit the screen they are on
+          const cut = await page.evaluate(() => [...document.querySelectorAll('h1, h2, h3, main p')].filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).filter((e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const b = r.getBoundingClientRect();
+            return b.width > 0 && !e.closest('[data-inside], [class*="words"]') && (b.right > innerWidth + 1 || b.left < -6);
+          }).map((e) => e.textContent.slice(0, 30)));
+          is(!cut.length, `cut off: ${cut.join(' | ')}`);
+        });
+      }
+    }
+    await check('no errors', async () => is(!log.errors.length, [...new Set(log.errors)].join(' | ')));
+    await context.close();
+  },
+
+  async calm(check) {
+    const { page, context, log } = await open('/', { motion: 'reduce' });
+    await check('nothing is pinned or live', async () => {
+      same(await page.locator('[data-title-stage] canvas').count(), 0, 'canvases');
+      same(await page.$eval('[data-title-stage]', (e) => getComputedStyle(e).position), 'relative', 'position');
+    });
+    await check('both scenes, all worlds and all steps can be read', async () => {
+      for (const t of ['We make', 'A better way', 'Motion ident', 'You send a written brief', 'You receive the agreed files']) is(await page.getByText(t).first().isVisible(), `${t} hidden`);
+    });
+    await check('nothing keeps moving by itself', async () => {
+      await page.waitForTimeout(600);
+      const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length + [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
+      same(n, 0, 'running animations');
+    });
+    await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
+    await context.close();
+  },
+
+  async plain(check) {
+    const off = await open('/', { js: false, wait: 200 });
+    await check('without JavaScript the home page can be read', async () => {
+      const t = await off.page.locator('main').innerText();
+      for (const s of ['We make', 'A better way', 'MARGIN needed', 'What you can commission', 'BuildFlux is an independent']) is(t.includes(s), `missing ${s}`);
+      is(await off.page.locator('[data-title-stage] picture img').first().isVisible(), 'no still picture');
+    });
+    await off.page.goto(`${BASE}/contact`);
+    await check('without JavaScript there is still an address', async () => is(await off.page.locator('main a[href^="mailto:"]').first().isVisible(), 'none'));
+    await off.context.close();
+
+    const flat = await open('/', { wait: 1200, init: () => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest); };
+    } });
+    await check('without WebGL the still pictures take over', async () => {
+      same(await flat.page.$eval('[data-title-stage]', (e) => e.dataset.webgl), 'off', 'state');
+      is(await flat.page.locator('[data-title-stage] picture img').first().isVisible(), 'no still');
+      await flat.page.getByRole('heading', { name: 'A better way to see feedback.' }).scrollIntoViewIfNeeded();
+      is(await flat.page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene missing');
+    });
+    await check('and there are no errors', async () => is(!flat.log.errors.length, flat.log.errors.join(' | ')));
+    await flat.context.close();
+  },
+
+  async axe(check) {
+    const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
+    for (const [path, motion, scrolls] of [['/', 'no-preference', [0, 2300, 4300]], ['/', 'reduce', [0]], ['/work/margin', 'reduce', [0]], ['/contact', 'reduce', [0]], ['/nowhere', 'reduce', [0]]]) {
+      const { page, context } = await open(path, { motion, wait: 1800 });
+      await page.evaluate(source);
+      for (const y of scrolls)
+        await check(`${path} ${motion === 'reduce' ? 'without motion' : `at ${y} px`}`, async () => {
+          await to(page, y);
+          await page.waitForTimeout(1500);
+          const v = await page.evaluate(async () => {
+            const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
+            return r.violations.map((x) => `${x.id} (${x.impact}) ${x.nodes.length}× ${x.nodes[0].target.join(' ').slice(0, 90)}`);
+          });
+          is(!v.length, v.join(' ; '));
+        });
+      await context.close();
+    }
+  },
+};
+
+const chosen = Object.entries(groups).filter(([n]) => !only.length || only.includes(n));
+const queue = [...chosen];
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let g = queue.shift(); g; g = queue.shift()) {
+    const [name, fn] = g;
+    await fn(suite(name)).catch((e) => results.push({ group: name, name: 'group', ok: false, note: String(e.message).split('\n')[0] }));
+  }
+}));
+await browser.close();
+
+for (const [name] of chosen) {
+  const own = results.filter((r) => r.group === name);
+  console.log(`\n${name}: ${own.filter((r) => r.ok).length} of ${own.length}`);
+  for (const r of own.filter((x) => !x.ok)) console.log(`  ✗ ${r.name}: ${r.note}`);
+}
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed} of ${results.length} checks pass`);
+await mkdir('tests/output', { recursive: true });
+await writeFile('tests/output/e2e.json', JSON.stringify({ base: BASE, results }, null, 1));
+process.exitCode = failed ? 1 : 0;

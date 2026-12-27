@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Lost.module.css';
@@ -46,6 +47,7 @@ export function Lost() {
     const draw = (turn: number) => {
       const w = svg.clientWidth;
       const h = svg.clientHeight;
+      if (!w || !h) return;
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       compose(w, h, turn).forEach((c, i) => {
         paths[i]!.setAttribute('d', c.d);
@@ -53,9 +55,7 @@ export function Lost() {
       });
     };
     if (motion) return onTick((now) => draw(now * 0.00085));
-    const ro = new ResizeObserver(() => draw(0.5));
-    ro.observe(svg);
-    return () => ro.disconnect();
+    return onResize(svg, () => draw(0.5));
   }, [motion]);
   return (
     <svg ref={ref} className={styles.figure} viewBox="0 0 1368 420" preserveAspectRatio="none" aria-hidden="true">

@@ -82,7 +82,12 @@
   will-change: clip-path;
 }
 :global([data-motion='on']) .inside {
+  position: absolute;
+  aspect-ratio: auto;
   will-change: transform;
+}
+:global([data-motion='on']) .caption {
+  position: absolute;
 }
 /* before the script has placed them, the first world covers the rest */
 :global([data-motion='on']) .world:first-child {
@@ -133,8 +138,20 @@
 }
 
 @media (max-aspect-ratio: 95/100), (max-width: 699px) {
+  /* one below the other: the picture, then its words */
+  .world {
+    height: auto;
+  }
+  .inside {
+    position: relative;
+    aspect-ratio: 4 / 5;
+  }
   .caption {
-    width: calc(100% - 2 * var(--pad));
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 14px var(--pad) 22px;
   }
   .title > span:not(:last-child) {
     display: inline;

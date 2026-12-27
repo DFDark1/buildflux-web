@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { inquiry } from '@/content/inquiry';
 import { FIELD_ORDER, checkBrief, checkField, emptyBrief, mailOf, textOf, type Brief, type Errors, type Field } from '@/utilities/brief';
 import { Sheet } from './Sheet';
@@ -55,6 +56,26 @@ function Row({ label, hint, error, children, wide = false }: { label: string; hi
   );
 }
 
+/** What already stands in the fields: with a slow connection, writing starts before the page is alive. */
+function typed(form: HTMLFormElement): Partial<Brief> {
+  const data = new FormData(form);
+  const words = (['description', 'name', 'email', 'company', 'website', 'budget', 'timeframe', 'references'] as const)
+    .map((key) => [key, String(data.get(key) ?? '')] as const)
+    .filter(([, value]) => value);
+  return { ...Object.fromEntries(words), services: data.getAll('services').map(String) };
+}
+
+/** Reads ?service=…, which links on the services section carry. */
+function Asked({ onAsk }: { onAsk: (service: string) => void }) {
+  const asked = inquiry.fromSection[useSearchParams().get('service') ?? ''];
+  // Layout effects here and below: ordinary ones only run once the page transition is over,
+  // and by then somebody may have started to write.
+  useLayoutEffect(() => {
+    if (asked) onAsk(asked);
+  }, [asked, onAsk]);
+  return null;
+}
+
 export function Inquiry() {
   const [brief, setBrief] = useState<Brief>(emptyBrief);
   const [errors, setErrors] = useState<Errors>({});
@@ -67,18 +88,17 @@ export function Inquiry() {
   const busy = useRef(false);
 
   // A draft survives a reload and a wrong turn, in this tab only.
-  useEffect(() => {
+  useLayoutEffect(() => {
     let draft = emptyBrief;
     try {
       const saved = JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null') as Partial<Brief> | null;
       if (saved) draft = { ...emptyBrief, ...saved };
     } catch {}
-    const asked = inquiry.fromSection[new URLSearchParams(location.search).get('service') ?? ''];
-    if (asked && !draft.services.includes(asked)) draft = { ...draft, services: [...draft.services, asked] };
+    const now = typed(form.current!);
     loaded.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the draft only exists in the browser
-    setBrief(draft);
+    setBrief((b) => ({ ...draft, ...now, services: [...new Set([...draft.services, ...now.services!, ...b.services])] }));
   }, []);
+  const ask = useCallback((service: string) => setBrief((b) => (b.services.includes(service) ? b : { ...b, services: [...b.services, service] })), []);
   useEffect(() => {
     if (!loaded.current) return;
     try {
@@ -149,6 +169,9 @@ export function Inquiry() {
 
   return (
     <div className={styles.page} data-scheme="light">
+      <Suspense fallback={null}>
+        <Asked onAsk={ask} />
+      </Suspense>
       <header className={styles.head}>
         <h1 className="wide">
           {inquiry.title.map((l) => (

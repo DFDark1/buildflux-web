@@ -27,6 +27,12 @@ export function mediaFile(src: string, width: number, ext: 'avif' | 'webp') {
   return `${mediaEntry(src).base ?? `/projects/${project}`}/${name}-${width}.${ext}`;
 }
 
+/** The smallest file that is at least this wide, or the largest there is. */
+export function fileNear(src: string, width: number, ext: 'avif' | 'webp') {
+  const { widths } = mediaEntry(src);
+  return mediaFile(src, widths.find((w) => w >= width) ?? widths.at(-1)!, ext);
+}
+
 export function srcSet(src: string, ext: 'avif' | 'webp') {
   return mediaEntry(src)
     .widths.map((w) => `${mediaFile(src, w, ext)} ${w}w`)
@@ -52,7 +58,6 @@ export function Picture({
   src, alt, sizes = '100vw', first = false, className, imgClassName, style, tall, tallQuery = '(max-aspect-ratio: 86/100), (max-width: 699px)',
 }: Props) {
   const e = mediaEntry(src);
-  const mid = e.widths.find((w) => w >= 1200) ?? e.widths.at(-1)!;
   return (
     <picture className={className} style={style}>
       {tall && (
@@ -63,7 +68,7 @@ export function Picture({
       )}
       <source type="image/avif" srcSet={srcSet(src, 'avif')} sizes={sizes} />
       <img
-        src={mediaFile(src, mid, 'webp')}
+        src={fileNear(src, 1200, 'webp')}
         srcSet={srcSet(src, 'webp')}
         sizes={sizes}
         width={e.w}

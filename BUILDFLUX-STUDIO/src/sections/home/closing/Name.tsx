@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Spring, smooth, span } from '@/animations/math';
+import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { composeLine, glyphs } from '@/graphics/letterforms';
 import { useMotion } from '@/hooks/useMotion';
@@ -62,15 +63,14 @@ export function Name() {
       dirty = false;
       draw();
     };
-    const ro = new ResizeObserver(() => {
+    const settle = onResize(svg, () => {
       W = svg.clientWidth;
       H = svg.clientHeight;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       dirty = true;
       draw();
     });
-    ro.observe(svg);
-    if (!motion) return () => ro.disconnect();
+    if (!motion) return settle;
 
     const io = new IntersectionObserver(([e]) => {
       stop?.();
@@ -86,7 +86,7 @@ export function Name() {
     document.documentElement.addEventListener('pointerleave', leave);
     return () => {
       stop?.();
-      ro.disconnect();
+      settle();
       io.disconnect();
       removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);

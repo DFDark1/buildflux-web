@@ -26,6 +26,8 @@ export interface Pose {
   /** colour of the unfinished surface, linear */
   tint?: readonly [number, number, number];
   shadow?: number;
+  /** distance of the camera in object units. Closer means stronger perspective */
+  distance?: number;
   /** another surface to the right of x (CSS px), with its own shadow colour */
   split?: { x: number; shadow: Rig['shadow'] };
 }
@@ -215,7 +217,8 @@ export class RibbonRenderer {
     gl.uniform1f(p.u.uTilt!, pose.tilt);
     gl.uniform1f(p.u.uScale!, 1);
     gl.uniform3fv(p.u.uOffset!, pose.offset ?? [0, 0, 0]);
-    gl.uniform4f(p.u.uCam!, DISTANCE, DISTANCE * pose.size * k, pose.x * k, pose.y * k);
+    const away = pose.distance ?? DISTANCE;
+    gl.uniform4f(p.u.uCam!, away, away * pose.size * k, pose.x * k, pose.y * k);
     gl.uniform2f(p.u.uRes!, this.w * k, this.h * k);
   }
 
@@ -330,6 +333,7 @@ export function projectPoint(point: SurfacePoint, pose: Pose): { x: number; y: n
   const y2 = p[1] * Math.cos(pose.tilt) - z * Math.sin(pose.tilt);
   const z2 = p[1] * Math.sin(pose.tilt) + z * Math.cos(pose.tilt);
   const o = pose.offset ?? [0, 0, 0];
-  const k = (DISTANCE * pose.size) / (DISTANCE - (z2 + o[2]));
+  const away = pose.distance ?? DISTANCE;
+  const k = (away * pose.size) / (away - (z2 + o[2]));
   return { x: pose.x + (x + o[0]) * k, y: pose.y - (y2 + o[1]) * k, z: z2 };
 }

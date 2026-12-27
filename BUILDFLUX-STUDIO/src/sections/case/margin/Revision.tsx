@@ -25,6 +25,7 @@ export function Revision() {
   useEffect(() => {
     if (!motion) return;
     const el = canvas.current!;
+    const rail = track.current!;
     const ctx = el.getContext('2d')!;
     const frames: (HTMLImageElement | undefined)[] = [];
     let wanted = 0;
@@ -34,7 +35,7 @@ export function Revision() {
 
     const draw = () => {
       asked = 0;
-      const r = track.current!.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
       wanted = Math.round(span(p, 0.12, 0.88) * (COUNT - 1));
       setDone(Math.min(CHANGES.length, Math.floor(span(p, 0.2, 0.86) * CHANGES.length + 0.02)));
@@ -75,7 +76,7 @@ export function Revision() {
       io.disconnect();
       load();
     }, { rootMargin: '120% 0px' });
-    io.observe(track.current!);
+    io.observe(rail);
     addEventListener('scroll', ask, { passive: true });
     ask();
     return () => {

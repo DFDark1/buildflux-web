@@ -16,7 +16,7 @@ export function Compare({ before, after, labels }: { before: Art; after: Art; la
   const [value, setValue] = useState(50);
   const motion = useMotion();
 
-  const put = (v: number) => box.current!.style.setProperty('--at', `${v}%`);
+  const put = (v: number) => box.current?.style.setProperty('--at', `${v}%`);
 
   // the line arrives from the edge the first time the pictures are seen
   useEffect(() => {

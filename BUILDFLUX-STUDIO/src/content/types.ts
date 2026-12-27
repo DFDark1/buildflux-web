@@ -41,7 +41,8 @@ export interface Project {
   scope: string[];
   /** the project's own world: ground and text of its opening, and its typeface */
   world: { ground: string; text: string; accent: string; scheme: 'light' | 'dark'; face?: 'gothic' };
-  hero?: { wide: Art; tall: Art };
+  /** `front`: the object of the wide picture on its own. The project's name then passes behind it */
+  hero?: { wide: Art; tall: Art; front?: string };
   share?: string;
   live?: { href: string; label: string };
   meta: { title: string; description: string };

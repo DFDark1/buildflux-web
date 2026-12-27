@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { onResize } from '@/animations/resize';
 import { ArrowLink } from '@/components/ArrowLink';
 import { Picture } from '@/components/Picture';
 import { margin } from '@/content/projects/margin';
 import { pinned } from '@/content/title';
 import { useMotion } from '@/hooks/useMotion';
-import type { TitleStage } from './stage';
 import { MarginMark } from './MarginMark';
+import { drawTitle } from './prelude';
+import type { TitleStage } from './stage';
 import styles from './Title.module.css';
 
 interface Props {
@@ -28,6 +30,23 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
   const motion = useMotion();
   const [scene, setScene] = useState(false);
   const [open, setOpen] = useState(0);
+
+  // Arriving from another page the script in the markup does not run, so its work is done here.
+  useLayoutEffect(() => {
+    const el = stage.current!;
+    if (el.dataset.phase) return;
+    const moving = document.documentElement.dataset.motion === 'on';
+    el.dataset.phase = moving ? 'lines' : 'still';
+    drawTitle(el, moving ? 0 : 1);
+  }, []);
+
+  // As long as nothing is live, the still title follows the size of the window.
+  useEffect(() => {
+    const el = stage.current!;
+    return onResize(el, () => {
+      if (el.dataset.phase === 'still') drawTitle(el, 1);
+    });
+  }, []);
 
   useEffect(() => {
     if (!motion) return;
@@ -53,12 +72,15 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
         // no WebGL, or it failed: the still title and the still campaign take over
         el.dataset.webgl = 'off';
         document.documentElement.dataset.webgl = 'off';
+        el.dataset.phase = 'still';
+        drawTitle(el, 1);
       });
     return () => {
       gone = true;
       live.current?.dispose();
       live.current = null;
       delete el.dataset.webgl;
+      el.dataset.phase = 'still';
     };
   }, [motion]);
 
@@ -83,7 +105,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
         </div>
         {prelude}
 
-        <div className={styles.world} onFocusCapture={() => follow(true)}>
+        <div className={styles.world} data-scheme="dark" onFocusCapture={() => follow(true)}>
           <div ref={wall} className={styles.wall}>
             <Picture src="margin/form03-hero" tall="margin/form03-herotall" alt="" className={styles.campaign} />
           </div>
@@ -120,7 +142,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
                 type="button"
                 className={styles.pin}
                 aria-pressed={open === i}
-                aria-label={`Comment by ${c.author}: ${c.body}${c.settled ? ' Resolved.' : ''}`}
+                aria-label={`${c.settled ? 'Resolved c' : '1, c'}omment by ${c.author}: ${c.body}`}
                 onClick={() => setOpen(i)}
               >
                 {c.settled ? (

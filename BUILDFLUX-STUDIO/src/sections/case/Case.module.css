@@ -19,6 +19,9 @@
   object-fit: cover;
   object-position: 100% 50%;
 }
+.front {
+  pointer-events: none;
+}
 .name {
   position: absolute;
   left: var(--pad);
@@ -207,6 +210,9 @@
   }
   .opening[data-face='gothic'] .name {
     font-size: min(37vw, 40svh);
+  }
+  .front {
+    display: none;
   }
 }
 @media (max-width: 699px) {

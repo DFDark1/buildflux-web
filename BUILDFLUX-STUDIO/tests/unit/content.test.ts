@@ -1,0 +1,77 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { mediaEntry, mediaFile } from '@/components/Picture';
+import { process as steps } from '@/content/process';
+import { findProject, nextProject, projects, published } from '@/content/projects';
+import { reel } from '@/content/reel';
+import { services } from '@/content/services';
+import { studio } from '@/content/studio';
+import type { Block } from '@/content/types';
+import { worlds } from '@/content/worlds';
+import { place } from '@/sections/home/worlds/Worlds';
+
+const art = (b: Block): string[] => {
+  if (b.type === 'full') return [b.art.src, ...(b.tall ? [b.tall] : [])];
+  if (b.type === 'pair') return [b.left.src, b.right.src];
+  if (b.type === 'compare') return [b.before.src, b.after.src];
+  if (b.type === 'film') return [b.poster.src];
+  return [];
+};
+
+describe('projects that are not finished', () => {
+  it('VANTA and AUREL are known but not public', () => {
+    expect(projects.filter((p) => p.status !== 'published').map((p) => p.slug)).toEqual(['vanta', 'aurel']);
+    expect(findProject('vanta')).toBeUndefined();
+    expect(findProject('aurel')).toBeUndefined();
+    expect(published.map((p) => p.slug)).toEqual(['margin']);
+  });
+  it('no visible text mentions them', () => {
+    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+    const hits = files('src').filter((f) => /\.(tsx?|css|json)$/.test(f) && !/content\/projects\/(vanta|aurel|index)\.ts$/.test(f) && /\b(vanta|aurel)\b/i.test(readFileSync(f, 'utf8')));
+    expect(hits).toEqual([]);
+  });
+  it('there is no next project while there is only one', () => {
+    expect(nextProject('margin')).toBeUndefined();
+  });
+});
+
+describe('every project says what it is', () => {
+  it.each(projects.map((p) => [p.name, p] as const))('%s', (_, p) => {
+    expect(p.origin).toBe('Self-initiated concept');
+    expect(p.meta.description.length).toBeLessThanOrEqual(190);
+    expect(JSON.stringify(p)).not.toMatch(/\b(client said|testimonial|conversion rate|increased sales)\b/i);
+  });
+});
+
+describe('pictures', () => {
+  const used = [
+    ...published.flatMap((p) => [p.hero!.wide.src, p.hero!.tall.src, ...(p.hero!.front ? [p.hero!.front] : []), ...p.story!.flatMap(art)]),
+    ...services.map((s) => s.picture.src),
+    ...worlds.flatMap((w) => [w.wide, w.tall].filter((x): x is string => Boolean(x))),
+    ...steps.formats.map((f) => f.src),
+    studio.set.src,
+    reel.poster,
+    'studio/letter',
+  ];
+  it.each([...new Set(used)])('%s exists in every size and format', (src) => {
+    for (const w of mediaEntry(src).widths) for (const ext of ['avif', 'webp'] as const) expect(existsSync(path.join('public', mediaFile(src, w, ext)))).toBe(true);
+  });
+});
+
+describe('the worlds', () => {
+  it('rest at each world and move steadily between them', () => {
+    expect(place(0)).toBe(0);
+    expect(place(1)).toBe(worlds.length - 1);
+    let last = 0;
+    for (let p = 0; p <= 1.0001; p += 0.002) {
+      const x = place(p);
+      expect(x).toBeGreaterThanOrEqual(last - 1e-9);
+      expect(x - last).toBeLessThan(0.05);
+      last = x;
+    }
+    // a little past the middle of the strip nothing moves: the world just stands open
+    expect(place(1 / 3 + 0.03)).toBe(1);
+    expect(place(1 / 3 - 0.03)).toBe(1);
+  });
+});

@@ -1,6 +1,7 @@
 .section {
   background: var(--paper);
   padding: var(--section) var(--pad);
+  overflow-x: clip;
 }
 .title {
   font-size: var(--t-lede);

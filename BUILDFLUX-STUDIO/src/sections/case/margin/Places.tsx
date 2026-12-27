@@ -35,6 +35,7 @@ function Model() {
 
   useEffect(() => {
     const el = host.current!;
+    const marker = pin.current!;
     let live: RibbonRenderer | null = null;
     let stop: (() => void) | null = null;
     let gone = false;
@@ -64,8 +65,8 @@ function Model() {
         const pose = { angle, twist: clamp(s.v * 0.05, -0.4, 0.4), tilt: 0, x: W * 0.46, y: H * 0.49, size: Math.min(H * 0.178, W * 0.17) };
         live!.render(pose, COBALT);
         const p = projectPoint(POINT, pose);
-        pin.current!.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-        pin.current!.dataset.behind = p.z < 0 ? '' : 'no';
+        marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        marker.dataset.behind = p.z < 0 ? '' : 'no';
       };
       stop = onTick(draw);
       wake.current = () => (last = NaN);

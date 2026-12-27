@@ -90,6 +90,7 @@ export function Case({ project, next }: { project: Project; next?: Project }) {
         <header className={styles.opening} style={world} data-scheme={project.world.scheme} data-face={project.world.face} data-clear>
           <Picture src={project.hero!.wide.src} tall={project.hero!.tall.src} alt={project.hero!.wide.alt} first className={styles.key} />
           <h1 className={styles.name}>{project.name}</h1>
+          {project.hero!.front && <Picture src={project.hero!.front} alt="" className={`${styles.key} ${styles.front}`} />}
           <p className={styles.line}>{project.line}</p>
         </header>
         <div className={styles.facts}>

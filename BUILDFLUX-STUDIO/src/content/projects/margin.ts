@@ -15,6 +15,7 @@ export const margin: Project = {
   hero: {
     wide: { src: 'margin/form03-hero', alt: 'Seven polished steel and brass tubes swept into a numeral 3 against a cobalt wall, throwing a hard shadow.' },
     tall: { src: 'margin/form03-herotall', alt: '' },
+    front: 'margin/form03-hero-cut',
   },
   share: '/share/margin.jpg',
   live: { href: '/live/margin/index.html', label: 'Use the live product' },

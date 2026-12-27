@@ -80,7 +80,6 @@ export function Nav() {
         el.dataset.scheme = wall > innerWidth / 2 ? 'dark' : 'light';
         return;
       }
-      if (s.hasAttribute('data-title') && wall > innerWidth / 2 && r.top <= 0) first = 'dark';
     }
     first ??= second ?? 'light';
     second ??= first;
@@ -106,10 +105,11 @@ export function Nav() {
     if (!el) return;
     const y = scrollY;
     const h = el.offsetHeight;
-    const clear = y < 40 || [...document.querySelectorAll<HTMLElement>('[data-clear]')].some((s) => {
+    const pinned = document.documentElement.dataset.motion === 'on';
+    const clear = y < 40 || (pinned && [...document.querySelectorAll<HTMLElement>('[data-clear]')].some((s) => {
       const r = s.getBoundingClientRect();
       return r.top <= h && r.bottom >= innerHeight - 2;
-    });
+    }));
     if (clear) {
       delete el.dataset.away;
       delete el.dataset.solid;
