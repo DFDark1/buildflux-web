@@ -7,6 +7,10 @@
   gap: clamp(48px, 6vw, 72px) clamp(20px, 2.6vw, 44px);
   padding: 0 var(--pad);
 }
+/* the pictures of the first screen lead here */
+.list > li {
+  scroll-margin-top: calc(var(--nav) + 20px);
+}
 .picture img,
 .film img,
 .film video {

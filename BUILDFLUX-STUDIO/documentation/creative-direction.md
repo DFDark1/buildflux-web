@@ -20,9 +20,11 @@ Everything that turns, opens, lights up or changes colour is a product in a pict
 
 ## The first screen
 
-The studio's name stands on the wall, and one of its products stands in front of it. As soon as the live keyboard is there, it types the name: a key goes down, a letter lights up. Then it belongs to the visitor. It goes down with their own typing, and letters that are in the name flash on the wall.
+The studio's name across the window, "We make products move." with one sentence beside it, and below them a picture of each of the four things that can be ordered, with its name and a few words. All of it is in the window at once, on a phone as well.
 
-Without a graphics card, without motion or without JavaScript there is a picture of the same thing, with all letters lit.
+Until December 2026 the live keyboard stood in front of the name. That showed one product and the brand, and visitors had to scroll to learn what the studio does. The keyboard they can type on is now in "Work" and on VANTA's own page.
+
+There are no buttons here. Each picture leads to its service, and "Start a project" is in the bar.
 
 ## Letters
 

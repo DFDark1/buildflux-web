@@ -5,7 +5,7 @@ import type { ComponentProps, MouseEvent } from 'react';
 
 /**
  * A link inside the site. Next.js does nothing when the address is already the one of the link, so
- * "See our work" would lead to the work once and never again. In that case it goes there itself.
+ * "Work" in the bar would lead to the work once and never again. In that case it goes there itself.
  */
 export function Go({ onClick, ...rest }: ComponentProps<typeof Link>) {
   const go = (e: MouseEvent<HTMLAnchorElement>) => {

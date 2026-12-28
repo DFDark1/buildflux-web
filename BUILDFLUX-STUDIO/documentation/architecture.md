@@ -41,7 +41,11 @@ Around them:
 - `camera.ts` turns such a view into a camera for a window of any shape.
 - `keys.ts` knows which key is where on the board and which key of the visitor's keyboard belongs to it. Typing is followed, never intercepted: the page still gets every key press, and text fields are left alone.
 
-`components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest. `sections/home/hero/HeroLive.tsx` is the first screen, where the keyboard types the name. The wall with the letters is cut out where the keyboard stands, with a mask from the same renderer.
+`components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest.
+
+## The first screen
+
+`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in four proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, up to 8:5. Their texts and files come from `content/services.ts`, so a service has the same name and picture in both places.
 
 ## Motion
 

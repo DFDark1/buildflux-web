@@ -43,7 +43,7 @@ function Model() {
     const marker = pin.current!;
     let live: RibbonRenderer | null = null;
     let stop: (() => void) | null = null;
-    let settle: (() => void) | null = null;
+    let fit: (() => void) | null = null;
     let gone = false;
     let drag: { x: number; v: number; t: number } | null = null;
     let last = NaN;
@@ -54,6 +54,15 @@ function Model() {
     const begin = async () => {
       const [{ RibbonRenderer, projectPoint }, { COBALT }] = await Promise.all([import('@/graphics/ribbon/renderer'), import('@/graphics/ribbon/rigs')]);
       if (gone || live) return;
+      const rest = () => {
+        const p = projectPoint(POINT, poseIn(el.clientWidth, el.clientHeight));
+        marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+      };
+      // when the window changes, the model is drawn again. While it is not drawn, the pin moves along on its own
+      fit ??= onResize(el, () => {
+        last = NaN;
+        if (!stop) rest();
+      });
       try {
         if (!graphics()) throw new Error('no graphics card');
         live = new RibbonRenderer(el, innerWidth < 700 ? 'light' : 'high');
@@ -65,10 +74,7 @@ function Model() {
         live = null;
         // a still takes over, with the pin on the same tube
         el.dataset.webgl = 'off';
-        settle ??= onResize(el, () => {
-          const p = projectPoint(POINT, poseIn(el.clientWidth, el.clientHeight));
-          marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-        });
+        rest();
         return;
       }
       el.dataset.webgl = 'on';
@@ -89,6 +95,8 @@ function Model() {
         marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
         marker.dataset.behind = p.z < 0 ? '' : 'no';
       };
+      // a new canvas is empty, even if the model has not turned since the last one
+      last = NaN;
       awake = performance.now() + 2600;
       stop = onTick(draw);
       wake.current = () => (last = NaN);
@@ -134,7 +142,7 @@ function Model() {
       gone = true;
       io.disconnect();
       stop?.();
-      settle?.();
+      fit?.();
       live?.dispose();
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);

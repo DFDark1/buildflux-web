@@ -14,7 +14,7 @@ export function Services() {
       </Heading>
       <ul className={styles.list}>
         {services.map((s) => (
-          <li key={s.id} style={{ '--focus-at': s.picture.focus ?? '50% 50%' } as React.CSSProperties}>
+          <li key={s.id} id={s.id} style={{ '--focus-at': s.picture.focus ?? '50% 50%' } as React.CSSProperties}>
             {s.film ? <Film bare className={styles.film} src={s.film} ratio={8 / 5} poster={s.picture} /> : <Picture src={s.picture.src} alt={s.picture.alt} sizes="(max-width: 699px) 100vw, 50vw" className={styles.picture} />}
             <h3 className="wide">{s.title}</h3>
             <p>{s.text}</p>

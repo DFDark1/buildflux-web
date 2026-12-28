@@ -20,6 +20,8 @@ const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-
 
 const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
 const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
+/** what can be ordered, as it is called on the first screen and further down */
+const SERVICES = ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences'];
 
 const results = [];
 const browser = await chromium.launch({ args: GL });
@@ -177,8 +179,9 @@ const groups = {
         };
         await inside(page.getByRole('heading', { level: 1, name: 'We make products move.' }), 'the headline');
         await inside(page.getByText('We design and build interactive websites, 3D product visuals and product films.'), 'what the studio does');
-        await inside(page.locator('main header').getByRole('link', { name: 'See our work' }), 'the way to the work');
-        await inside(page.locator('main header').getByRole('link', { name: 'Start a project' }), 'the way to an order');
+        for (const t of SERVICES) await inside(page.locator('main header').getByRole('link', { name: t }), t);
+        const bar = page.getByRole('navigation', { name: 'Main' });
+        await inside(w < 860 ? bar.getByRole('button', { name: 'Menu' }) : bar.getByRole('link', { name: 'Start a project' }), 'the way to an order');
       });
     await page.setViewportSize({ width: 1440, height: 900 });
     await check('every section has a plain name, in this order', async () => {
@@ -207,81 +210,44 @@ const groups = {
     await context.close();
   },
 
+  /** The first screen: the name, what the studio does, and a picture of each of the four things it does. */
   async hero(check) {
-    const { page, context, log } = await open('/', { init: () => {
-      window.hits = [];
-      new MutationObserver((list) => list.forEach((m) => m.attributeName === 'data-hit' && 'hit' in m.target.dataset && window.hits.push(m.target.dataset.letter)))
-        .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-hit'] });
-    } });
-    const lit = () => page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] [data-letter]')].filter((p) => 'lit' in p.dataset).length);
-    await check('the live keyboard takes the place of the picture', async () => {
-      await page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
-      same(await page.locator('canvas').count(), 1, 'canvases');
+    const { page, context, log } = await open('/');
+    const spots = () => page.$$eval('main header svg, main header h1, main header p, main header li', (all) => all.filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(' '); }).join(' | '));
+    await check('nothing on it moves or jumps while the page wakes up', async () => {
+      const before = await spots();
+      await page.waitForTimeout(2500);
+      same(await spots(), before, 'positions');
+      same(await page.locator('main header canvas, main header video').count(), 0, 'live pictures');
     });
-    await check('it types the name, and then rests', async () => {
-      await until(async () => (await lit()) === 10, 'not all letters are lit');
-      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
-    });
-    await check('the visitor types on it, and letters of the name answer', async () => {
-      await page.keyboard.down('KeyF');
-      await page.keyboard.down('Shift');
-      await until(async () => (await keys(page)).held.sort().join() === 'F,LShift', 'not held');
-      await page.keyboard.up('KeyF');
-      await page.keyboard.up('Shift');
-      await until(async () => (await keys(page)).held.length === 0, 'still held');
-      const hits = await page.evaluate(() => [...new Set(window.hits)]);
-      same(hits.join(), '5', 'letters that flashed');
-    });
-    await check('keys give way under the mouse, and a click counts as typing', async () => {
-      const seen = new Set();
-      for (let x = 340; x < 1120; x += 52) {
-        await page.mouse.move(x, 395 + (x - 340) * 0.2);
-        await page.waitForTimeout(30);
-        (await keys(page)).held.forEach((k) => seen.add(k));
-      }
-      is(seen.size >= 8, `only ${[...seen].join(' ')}`);
-      same((await page.evaluate(() => window.hits.length)) > 0 && (await page.evaluate(() => [...new Set(window.hits)].join())), '5', 'hovering made letters flash');
-      await page.mouse.down();
-      await page.mouse.up();
-      await page.mouse.move(700, 880);
-      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
-    });
-    await check('the first button leads to the work', async () => {
-      await page.locator('main header').getByRole('link', { name: 'See our work' }).click();
-      await until(async () => { const b = await page.getByRole('heading', { name: 'Work', exact: true }).boundingBox(); return b.y > 60 && b.y < 500; }, 'the heading is not on screen');
-    });
+    for (const [size, scale] of [[[1815, 841], 1], [[1440, 900], 2], [[390, 844], 3]])
+      await check(`its pictures are sharp at ${size.join(' × ')}, ${scale} pixels per point`, async () => {
+        const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale });
+        const p = await c.newPage();
+        await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+        const soft = await p.$$eval('main header picture img', (all) => all.map((e) => {
+          const r = e.getBoundingClientRect();
+          const file = +e.currentSrc.match(/-(\d+)\.\w+$/)[1];
+          const [w, h] = [+e.getAttribute('width'), +e.getAttribute('height')];
+          // the picture covers its box: how many of its pixels fall on one pixel of the screen
+          return [e.currentSrc.split('/').pop(), file / (Math.max(r.width, (r.height * w) / h) * devicePixelRatio)];
+        }).filter(([, x]) => !(x >= 0.97)));
+        await c.close();
+        is(!soft.length, soft.map(([n, x]) => `${n} has ${x.toFixed(2)} of the pixels it needs`).join(', '));
+      });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
       is(!log.hosts.size, [...log.hosts].join());
     });
     await context.close();
-
-    // the still picture and the live keyboard have to look the same, or the first screen jumps
-    const { createHash } = await import('node:crypto');
-    const sharp = (await import('sharp')).default;
-    for (const [size, touch] of [[[1440, 900], false], [[1366, 657], false], [[390, 844], true]])
-      await check(`nothing jumps when the live keyboard arrives at ${size.join(' × ')}`, async () => {
-        const [still, live] = await Promise.all([open('/', { size, touch, graphics: false, wait: 1500 }), open('/', { size, touch, wait: 600 })]);
-        await live.page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
-        await live.page.waitForTimeout(2600);
-        const shots = await Promise.all([still, live].map(({ page: p }) => p.addStyleTag({ content: '[class*="_live"]{visibility:hidden!important}' }).then(() => p.screenshot())));
-        const [a, b] = await Promise.all(shots.map((x) => sharp(x).removeAlpha().resize(Math.round(size[0] / 5)).blur(1.2).raw().toBuffer()));
-        is(createHash('md5').update(a).digest('hex') !== createHash('md5').update(b).digest('hex'), 'compared a picture with itself');
-        let sum = 0;
-        for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
-        const mean = sum / a.length;
-        is(mean < 3, `mean difference ${mean.toFixed(2)} of 255`);
-        await Promise.all([still.context.close(), live.context.close()]);
-        return `mean difference ${mean.toFixed(2)} of 255`;
-      });
   },
 
   async home(check) {
     const { page, context, log } = await open('/');
     const apart = () => figure(page, /^(Take it apart|Put it together)$/);
     await check('VANTA comes apart once, when it is seen, and its button puts it together', async () => {
-      await page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
       await bring(page, '#work [class*="_figure"]');
+      await page.waitForSelector('#work [data-live] canvas', { timeout: 20_000 });
       await until(async () => (await keys(page)).t > 20.9, 'it stays closed');
       const button = page.getByRole('button', { name: 'Put it together' });
       await button.click();
@@ -294,8 +260,6 @@ const groups = {
     await check('there is one live keyboard, wherever the visitor is', async () => {
       same(await page.locator('[data-live]').count(), 1, 'live pictures');
       is(await page.locator('#work [data-live]').count(), 'it is not in the work');
-      // the first screen keeps the last picture of it
-      same(await page.locator('main header canvas').count(), 1, 'pictures left on the first screen');
       is(apart, '');
     });
     await check('it is put away when nobody looks', async () => {
@@ -303,9 +267,12 @@ const groups = {
       await page.waitForTimeout(2700);
       same(await page.evaluate(() => document.querySelector('#work [data-live]') === null || document.querySelector('#work canvas').width <= 1), true, 'still drawing');
     });
-    await check('back on the first screen it is there again', async () => {
-      await to(page, 0);
-      await until(async () => (await page.locator('main header [data-live] canvas').count()) === 1 && (await keys(page)).t === 6.75, 'not back');
+    await check('back at the work it is there again, as it was left', async () => {
+      await bring(page, '#work [class*="_figure"]');
+      await until(async () => (await page.locator('#work [data-live] canvas').count()) === 1 && (await keys(page)).t > 20.9, 'not back');
+      same(await page.locator('#work canvas').count(), 1, 'a picture of it lies on top');
+      await page.getByRole('button', { name: 'Put it together' }).click();
+      await until(async () => (await keys(page)).t < 17.3, 'its button does nothing');
     });
     await check('MARGIN shows itself in use, and can be paused', async () => {
       await bring(page, '#work [class*="_window"]');
@@ -338,7 +305,7 @@ const groups = {
     });
     await check('all four services are open to read, each with a way to ask', async () => {
       await bring(page, '#services');
-      for (const t of ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences']) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
+      for (const t of SERVICES) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
       for (const t of ['WebGL development', 'Hard-surface modeling', 'Launch films', 'Interactive product demos']) is(await page.getByText(t, { exact: true }).isVisible(), `${t} hidden`);
       same(await page.locator('#services').getByRole('link', { name: /Ask about this/ }).count(), 4, 'links');
     });
@@ -427,6 +394,20 @@ const groups = {
       await page.getByRole('button', { name: 'Turn it' }).click();
       await until(async () => a !== (await pin()), 'the pin did not move');
     });
+    await check('the pin stays on the model when the window changes', async () => {
+      // where the pin is, as a share of the model's width
+      const share = () => page.evaluate(() => { const [p, m] = ['[class*="modelPin"]', '[class*="_stage"]'].map((q) => document.querySelector(q).getBoundingClientRect()); return (p.left - m.left) / m.width; });
+      const before = await share();
+      const near = async () => Math.abs((await share()) - before) < 0.12;
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await until(near, 'the model rests, and the pin stays behind');
+      await to(page, 0);
+      await page.waitForTimeout(400);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await until(near, 'the model is out of sight, and the pin stays behind');
+      same(await overflow(page), 0, 'sideways overflow');
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await check('the comparison works from the keyboard and with the pointer', async () => {
       const line = page.getByRole('slider', { name: /Compare Version 01/ });
       await line.focus();
@@ -472,6 +453,19 @@ const groups = {
       await until(async () => (await keys(page)).held.join() === 'B', 'not held');
       await page.keyboard.up('KeyB');
       await until(async () => (await keys(page)).held.length === 0, 'still held');
+    });
+    await check('its keys give way under the mouse', async () => {
+      const box = await figure(page, 'Switch it on').boundingBox();
+      const seen = new Set();
+      for (let i = 0; i <= 24; i++) {
+        // along the board, from the upper left to the lower right
+        await page.mouse.move(box.x + box.width * (0.24 + 0.022 * i), box.y + box.height * (0.42 + 0.009 * i));
+        await page.waitForTimeout(30);
+        (await keys(page)).held.forEach((k) => seen.add(k));
+      }
+      is(seen.size >= 8, `only ${[...seen].join(' ')}`);
+      await page.mouse.move(2, 2);
+      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
     });
     await check('the switch opens when it is seen, and can be pressed', async () => {
       await bring(page, figure(page, 'Press the key'));
@@ -679,7 +673,7 @@ const groups = {
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(600);
       const stops = [];
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 28; i++) {
         await page.keyboard.press('Tab');
         await page.waitForTimeout(40);
         stops.push(await page.evaluate(() => {
@@ -693,7 +687,7 @@ const groups = {
       is(!hidden.length, `not to be seen: ${hidden.join(', ')}`);
       is(stops.every((s) => s.marked), `not marked: ${stops.filter((s) => !s.marked).map((s) => s.name).join(', ')}`);
       const names = stops.map((s) => s.name).join(' > ');
-      const order = ['See our work', 'See the project VANTA', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
+      const order = ['Interactive websites', 'Digital experiences', 'See the project VANTA', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
       is(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), names);
     });
     await context.close();
@@ -753,7 +747,16 @@ const groups = {
       }
     };
     const bar = page.getByRole('navigation', { name: 'Main' });
-    await check('"See our work" leads to the work every time', () => every(page.locator('main header').getByRole('link', { name: 'See our work' }), 'work'));
+    for (const t of SERVICES)
+      await check(`the picture "${t}" leads to that service every time`, async () => {
+        for (const time of ['first', 'second', 'third']) {
+          await to(page, 0);
+          await page.waitForTimeout(80);
+          await page.locator('main header').getByRole('link', { name: t }).click();
+          await until(async () => { const b = await page.locator('#services').getByRole('heading', { name: t }).boundingBox(); return b.y > 68 && b.y + b.height < 900; }, `the ${time} press did nothing`);
+          is((await page.locator('#services li', { has: page.getByRole('heading', { name: t }) }).boundingBox()).y >= 68, 'its picture is under the bar');
+        }
+      });
     for (const [name, id] of [['Work', 'work'], ['Services', 'services'], ['How we work', 'process'], ['Studio', 'studio']]) await check(`"${name}" in the bar works every time`, () => every(bar.getByRole('link', { name, exact: true }), id));
     await check('the name in the bar leads to the top every time', () => every(bar.getByRole('link', { name: 'BuildFlux, home' }), 'top'));
     await context.close();
@@ -771,6 +774,8 @@ const groups = {
           const large = await page.evaluate(() => {
             const seen = innerHeight - document.querySelector('nav[aria-label="Main"]').offsetHeight;
             const parts = [...document.querySelectorAll('[class*="_frame"], [class*="_box"], [class*="_window"], [class*="_phones"], figure picture, #work article, footer')].map((e) => [e.getBoundingClientRect().height, `${e.tagName} ${e.closest('article, section, figure')?.querySelector('h2, h3, figcaption')?.textContent ?? ''}`]);
+            const first = document.querySelector('main > header');
+            if (first?.offsetHeight > innerHeight + 1) parts.push([first.offsetHeight, 'the first screen']);
             const reel = document.querySelector('#reel');
             if (reel) {
               const b = ['h2', '[class*="_frame"]', 'button'].map((s) => reel.querySelector(s).getBoundingClientRect());
@@ -853,57 +858,38 @@ const groups = {
     await context.close();
   },
 
-  /** On the first screen, words stand on a picture. They must not stand on the product, or on each other. */
+  /** On the first screen nothing lies on anything else, and nothing is cut off, in windows of any shape. */
   async collisions(check) {
     const { page, context } = await open('/', { graphics: false });
-    // the invitation belongs to the live keyboard, and has to have room as well
-    await page.addStyleTag({ content: '[class*="_live"]{visibility:visible!important}' });
-    for (const [w, h] of [[2560, 1440], [1920, 1080], [1920, 940], [1536, 730], [1440, 900], [1366, 657], [1280, 800], [1024, 768], [1024, 1366], [768, 1024], [430, 932], [390, 844], [390, 664], [375, 812], [360, 640], [320, 568]]) {
+    for (const [w, h] of [[2560, 1440], [1920, 1080], [1920, 940], [1815, 841], [1536, 730], [1440, 900], [1366, 657], [1366, 560], [1280, 800], [1024, 768], [1024, 1366], [844, 390], [768, 1024], [430, 932], [390, 844], [390, 664], [375, 812], [360, 640], [320, 568]]) {
       await check(`the first screen at ${w} × ${h}`, async () => {
         await page.setViewportSize({ width: w, height: h });
         await to(page, 0);
         await page.waitForTimeout(200);
-        const found = await page.evaluate(async () => {
+        const found = await page.evaluate(() => {
           const hero = document.querySelector('main header');
-          const wall = hero.querySelector('[class*="_wall"]');
-          const { width: W, height: H } = hero.getBoundingClientRect();
-          // the mask knows where the keyboard is
-          const style = getComputedStyle(wall);
-          const img = new Image();
-          img.src = style.maskImage.match(/url\("?([^")]+)/)[1];
-          await img.decode();
-          const c = Object.assign(document.createElement('canvas'), { width: 400, height: Math.round((400 * img.height) / img.width) });
-          const g = c.getContext('2d', { willReadFrequently: true });
-          g.drawImage(img, 0, 0, c.width, c.height);
-          const a = g.getImageData(0, 0, c.width, c.height).data;
-          const still = hero.querySelector('picture img').getBoundingClientRect();
-          const [across, middle] = [still.left + still.width / 2, still.top + still.height / 2 - hero.getBoundingClientRect().top];
-          const scale = style.maskSize === 'cover' ? Math.max(W / img.width, H / img.height) : still.width / img.width;
-          const board = (x, y) => {
-            const u = Math.floor((((x - across) / scale + img.width / 2) / img.width) * c.width);
-            const v = Math.floor((((y - middle) / scale + img.height / 2) / img.height) * c.height);
-            return u >= 0 && v >= 0 && u < c.width && v < c.height && a[(v * c.width + u) * 4 + 3] < 128;
-          };
-          const lines = (e) => {
+          const whole = hero.getBoundingClientRect();
+          // the words themselves. Letters are lower than the box they stand in
+          const words = (e) => {
             const r = document.createRange();
             r.selectNodeContents(e);
-            // letters are lower than the box they stand in
             return [...r.getClientRects()].filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * 0.18, b.right, b.bottom - b.height * 0.14]);
           };
-          const texts = { headline: lines(hero.querySelector('h1')), text: lines(hero.querySelector('h1 + div p')), buttons: [...hero.querySelectorAll('h1 + div a')].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }), invitation: [...hero.querySelectorAll('[class*="_live"] span')].filter((e) => e.checkVisibility()).flatMap(lines) };
-          const name = [...hero.querySelectorAll('svg')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((b) => [b.left, b.top, b.right, b.bottom]);
-          const bad = [];
+          const box = (e) => { const b = e.getBoundingClientRect(); return [[b.left, b.top, b.right, b.bottom]]; };
+          const seen = (q) => [...hero.querySelectorAll(q)].filter((e) => e.checkVisibility());
+          const all = [['bar', box(document.querySelector('nav[aria-label="Main"]'))], ...seen('svg').map((e) => ['name', box(e)]), ['headline', words(hero.querySelector('h1'))], ['text', words(hero.querySelector('p'))],
+            ...seen('li').flatMap((li, i) => [[`picture ${i + 1}`, box(li.querySelector('picture'))], ...[...li.querySelectorAll('strong, a > span')].filter((e) => e.checkVisibility()).map((e) => [`words ${i + 1}`, words(e)])])];
           const hit = (p, q) => p[0] < q[2] - 1 && q[0] < p[2] - 1 && p[1] < q[3] - 1 && q[1] < p[3] - 1;
-          const all = Object.entries({ ...texts, name });
+          const bad = [];
           for (const [i, [n, boxes]] of all.entries()) {
             for (const [m, others] of all.slice(i + 1)) if (boxes.some((p) => others.some((q) => hit(p, q)))) bad.push(`${n} on ${m}`);
-            if (n === 'name') continue;
-            if (boxes.some(([l, t, r, b]) => { for (let x = l; x <= r; x += 4) for (let y = t; y <= b; y += 4) if (board(x, y)) return true; return false; })) bad.push(`${n} on the keyboard`);
+            if (n !== 'bar' && boxes.some((b) => b[0] < whole.left - 1 || b[2] > whole.right + 1 || b[3] > whole.bottom + 1)) bad.push(`${n} is cut off`);
           }
-          return { bad, texts: Object.values(texts).map((t) => t.length > 0).join(), board: board(W / 2, H / 2 - H * 0.04) || board(W * 0.4, H * 0.4) };
+          const low = seen('picture').map((e) => Math.round(e.getBoundingClientRect().height)).filter((x) => x < 72);
+          if (low.length) bad.push(`pictures only ${low.join(', ')} px high`);
+          return { bad, count: `${seen('svg').length} name, ${seen('picture').length} pictures, ${all.every(([, b]) => b.length > 0)}` };
         });
-        is(found.board, 'the keyboard was not found');
-        is(/^true,true,true/.test(found.texts), 'texts were not found');
+        same(found.count, '1 name, 4 pictures, true', 'found');
         is(!found.bad.length, found.bad.join(', '));
       });
     }
@@ -917,10 +903,6 @@ const groups = {
       for (const id of ['work', 'reel', 'services', 'process', 'studio']) await bring(page, `#${id}`, 250);
       const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length + [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
       same(n, 0, 'running animations');
-    });
-    await check('the name is complete', async () => {
-      await to(page, 0);
-      same(await page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length), 0, 'dark letters');
     });
     await check('the keyboard can still be taken apart', async () => {
       await page.getByRole('button', { name: 'Take it apart' }).click();
@@ -936,8 +918,7 @@ const groups = {
     await check('without JavaScript the home page can be read', async () => {
       const t = await off.page.locator('main').innerText();
       for (const s of TEXTS) is(t.includes(s), `missing ${s}`);
-      is(await off.page.locator('main header picture img').isVisible(), 'no picture');
-      same(await off.page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length), 0, 'dark letters');
+      for (const s of SERVICES) is(await off.page.locator('main header').getByRole('link', { name: s }).locator('img').isVisible(), `no picture of ${s}`);
     });
     await off.page.goto(`${BASE}/contact`);
     await check('without JavaScript there is still an address', async () => is(await off.page.locator('main a[href^="mailto:"]').first().isVisible(), 'none'));
@@ -949,10 +930,8 @@ const groups = {
     } });
     const weak = await open('/', { wait: 1200, graphics: false });
     for (const [what, { page, log }] of [['without WebGL', flat], ['on a computer without a graphics card', weak]])
-      await check(`${what} the pictures stay, and nobody is told to type`, async () => {
-        await until(() => page.evaluate(() => document.querySelectorAll('[data-shape="wide"] [data-lit]').length === 10), 'the name is not complete');
+      await check(`${what} the pictures stay`, async () => {
         same(await page.locator('[data-live]').count(), 0, 'live pictures');
-        is(!(await page.getByText('This keyboard is live 3D').first().isVisible()), 'it says that it is live');
         await page.getByRole('button', { name: 'Take it apart' }).click();
         await until(() => page.getByAltText(/^The keyboard taken apart/).evaluate((e) => +getComputedStyle(e.parentElement).opacity > 0.98), 'no picture of the inside');
         is(!log.errors.length, log.errors.join(' | '));
@@ -965,16 +944,14 @@ const groups = {
     let release;
     const held = new Promise((r) => (release = r));
     const slow = await open('/', { wait: 700, chunks: async (route) => { await held; await route.continue().catch(() => {}); } });
-    const dark = (page) => page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length);
     await check('before the scripts arrive the first screen is complete', async () => {
       is(await slow.page.getByRole('heading', { level: 1 }).isVisible(), 'no headline');
-      is(await slow.page.locator('main header picture img').evaluate((e) => e.complete && e.naturalWidth > 0), 'no picture');
-      is(await slow.page.locator('main header').getByRole('link', { name: 'See our work' }).isVisible(), 'no button');
+      is(await slow.page.locator('main header picture img').evaluateAll((all) => all.length === 4 && all.every((e) => e.complete && e.naturalWidth > 0)), 'a picture is missing');
     });
-    await check('the name does not wait for them longer than three seconds', async () => until(async () => (await dark(slow.page)) === 0, 'it stays dark'));
     await check('and when they do arrive, the keyboard comes alive', async () => {
       release();
-      await slow.page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
+      await bring(slow.page, '#work [class*="_figure"]');
+      await slow.page.waitForSelector('#work [data-live] canvas', { timeout: 20_000 });
     });
     await slow.context.close();
 

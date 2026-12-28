@@ -1,5 +1,5 @@
 .section {
-  /* close to the first screen, so that the first product is in sight as soon as "See our work" is pressed */
+  /* close to the first screen, so that the first product is in sight as soon as "Work" is pressed */
   --above: clamp(20px, 5svh, 52px);
   padding-top: calc(var(--nav) + var(--above));
 }
@@ -81,7 +81,7 @@
     gap: 28px;
     padding: 0;
   }
-  /* the first one shares the window with the heading, so that "See our work" shows all of it */
+  /* the first one shares the window with the heading, so that "Work" in the bar shows all of it */
   .section {
     --above: clamp(16px, 3svh, 36px);
   }
