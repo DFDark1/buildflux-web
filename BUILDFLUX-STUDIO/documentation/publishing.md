@@ -28,6 +28,7 @@ Any host that runs Node.js works too: `npm install && npm run build && npm start
 - [ ] Decide on the hosting plan. The account is on the free Hobby plan, which Vercel's [terms](https://vercel.com/legal/terms) (section 4) limit to personal or non-commercial use. A studio site that looks for clients probably needs the Pro plan or another host
 - [ ] Send yourself a test brief from `/contact`
 - [ ] Look at the site on real phones, and in Safari and Firefox. The numbers in [Verification](verification.md) come from an emulated phone
+- [ ] Show the home page to somebody who does not know the studio, and ask them after ten seconds what it does
 - [ ] Read the texts once more as if you were a client
 - [ ] Test the share pictures by sending the link to yourself
 - [ ] Submit `https://www.buildflux.dev/sitemap.xml` to the search engines

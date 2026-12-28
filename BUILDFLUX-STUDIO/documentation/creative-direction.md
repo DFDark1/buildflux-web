@@ -2,47 +2,46 @@
 
 ## The idea
 
-Every letter in BUILDFLUX starts with a vertical line, and the B is the only one that needs a second gesture: a curve. The straight part is what is built. The curve is what moves.
+The first version of this site opened with a sculpture that pushed the studio's own name off the page. It was confusing: 11 of its 21 screens stood still while something happened, and what can be ordered came after 11 screens. It was replaced in December 2026.
 
-So the studio's name has a place in it for somebody's product. In the opening, the curve of the B is MARGIN's steel and brass sculpture, live and in three dimensions. At the end of the page the curve is empty and vermilion, next to "Have something in mind?". That space is for the next client.
+**The products move. The page stays put.**
 
-## One motion rule
+Everything that turns, opens, lights up or changes colour is a product in a picture. The page around it scrolls like any other page, and every part of it says what it is.
 
-**Everything opens from a line. Everything else makes room.**
+## Rules
 
-- The name opens from nine lines into letters.
-- The sculpture leaves the B as a wall opens from the stem, and shoves the remaining letters off the page until they are lines again.
-- The artwork strip opens one picture and closes the others to slivers.
-- The film opens from the space between two words and pushes them apart.
-- A service opens between the two halves of its own name.
-- In "How a project moves", one line is drawn, becomes seven, turns to metal and ends as finished files.
-- VANTA's world opens as black from the line beside its name. In the black, three more lines light up: the status bars of the keyboard.
-- On the contact page the curve of the letterhead's B opens as the brief gets filled in.
-- Pages change by opening from the point that was clicked.
+- The first screen answers three questions: who is this, what do they do, where do I go.
+- Every section has a plain name: Work, Showreel, Services, How we work, Studio. One sentence beside it says what is in it.
+- Nothing is pinned, nothing slides over anything else, and nothing appears only when the visitor scrolls to the right place.
+- A product moves once, when it is seen, for less than five seconds. After that it rests until somebody presses its button. The button says what will happen: "Take it apart", "Press the key", "Cobalt".
+- The main action of a screen is a filled vermilion button. Everything else is quieter.
+- Nothing has to be opened to be read.
 
-Nothing fades up on scroll, and nothing moves only to show that it can.
+## The first screen
+
+The studio's name stands on the wall, and one of its products stands in front of it. As soon as the live keyboard is there, it types the name: a key goes down, a letter lights up. Then it belongs to the visitor. It goes down with their own typing, and letters that are in the name flash on the wall.
+
+Without a graphics card, without motion or without JavaScript there is a picture of the same thing, with all letters lit.
 
 ## Letters
 
-The wordmark is drawn in code (`src/graphics/letterforms.ts`), not set in a font: one stroke weight, any width. That is why the letters can give way without being distorted. The curve of the B stays a separate piece in every size, down to the 16 px favicon.
+The wordmark is drawn in code (`src/graphics/letterforms.ts`), not set in a font: one stroke weight, any width. The curve of the B is a separate piece in every size, down to the 16 px favicon. At the end of every page it is vermilion.
 
-Text is set in Mona Sans under the name "BF Sans", using its width axis: wide for statements, normal for reading. MARGIN keeps its own typeface, Special Gothic, wherever its world appears. VANTA speaks in Poppins and with its own drawn wordmark. All three are under the SIL Open Font License, and the licence texts are next to the files.
+Text is set in Mona Sans under the name "BF Sans", using its width axis: wide for headings, normal for reading. MARGIN keeps its own typeface, Special Gothic, where parts of its interface are shown. VANTA is set in the studio's type. The font and the buttons of its demonstration page are not used. Both families are under the SIL Open Font License, and the licence texts are next to the files.
 
 ## Colour
 
-Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` in very few places: the way to start a project, the current step, the empty curve. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA, none of them to the studio.
+Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: buttons, the numbers of the four steps, the curve at the end. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA.
 
-## Metal
+## Work
 
-The sculpture in the opening is not a video. A small renderer written for this site (about 8 KB) draws seven tubes from the same curve that MARGIN's Blender scenes use, lit by rectangular studio lights, with reflections between neighbouring tubes. It was matched against the Blender renders side by side. Devices without a graphics card get stills from the same renderer, so nobody sees a slideshow.
+Each project gets a block in its own colour, always in the same order: name, what it is, what we did, a button, and then the thing itself. VANTA comes apart. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it.
 
-## Two projects, two worlds
+Both are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. There are no client logos, quotes, numbers or awards, because there are none to show.
 
-MARGIN is loud, blue and about people talking. VANTA is black and quiet, and it answers to hands.
+## How we work
 
-- MARGIN opens the site, because its sculpture is the curve of the B. VANTA follows with the opposite: the page goes dark, three small bars light up, the light runs across the legends, and only then is there a keyboard. Its keys give way under the pointer and go down with the visitor's own typing.
-- On VANTA's own page the wordmark stands on the wall behind the keyboard and ends exactly at its edge. The film after it is the project's approved one: a switch cut open, everything taken apart, three editions. The visitor's scrolling is its time.
-- On phones the board turns until it stands as tall as the screen, instead of shrinking to its width.
+The same keyboard four times, from the same camera: a line drawing, a model in clay, the finished product, the files a customer gets. All four come from the project's own Blender scene.
 
 ## The reel
 
@@ -50,8 +49,4 @@ A line opens until the picture is black, and in the black VANTA's bars light up.
 
 ## Copy
 
-Plain sentences, written for the person who is thinking about sending a brief. MARGIN and VANTA are called self-initiated concepts wherever they appear. Every number in VANTA's case study is from the project's own documentation, including the graphics card it was measured on. There are no client logos, quotes, numbers or awards, because there are none to show.
-
-## Research
-
-Before designing, the current work of independent studios was reviewed: Obys, Malvah, RESN, Locomotive, Active Theory, Immersive Garden and others. The build environment could not open the articles themselves, so this rests on search summaries and prior knowledge, not on a fresh visual review of each site. What was taken from it are standards, not looks: one idea carried through everything, type as the main image, and real work instead of effects.
+Plain sentences, written for the person who is thinking about sending a brief. A sentence that needs to be read twice is rewritten.

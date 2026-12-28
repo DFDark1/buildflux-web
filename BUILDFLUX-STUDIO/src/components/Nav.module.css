@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   /* a trace of transparency: under a fully opaque bar Chrome 159 leaves out the wrong end of a WebGL picture */
-  background: rgb(from var(--paper) r g b / 0.996);
+  background: var(--paper-bar);
   color: var(--ink);
   font-size: var(--t-small);
   font-weight: 560;

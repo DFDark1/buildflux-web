@@ -30,7 +30,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: project.name,
-    headline: project.line,
+    headline: `${project.name}: ${project.kind.toLowerCase()}`,
     description: project.meta.description,
     creator: { '@type': 'Organization', name: site.name },
     dateCreated: String(project.year),

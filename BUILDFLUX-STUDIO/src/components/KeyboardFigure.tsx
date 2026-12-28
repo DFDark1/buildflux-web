@@ -6,7 +6,7 @@ import { Button } from '@/components/Button';
 import { Picture } from '@/components/Picture';
 import { editions, figures, moments, type MomentName } from '@/content/vanta';
 import { keyboardIn, type OnPage, type View } from '@/graphics/k75/place';
-import { FIGURES, NARROW_FIGURE } from '@/graphics/k75/views';
+import { NARROW_FIGURE, figureView } from '@/graphics/k75/views';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './KeyboardFigure.module.css';
 
@@ -33,7 +33,7 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
 
   useEffect(() => {
     if (!motion) return;
-    const view = (t: number): View => ({ t, exact: true, ...FIGURES[show][innerWidth < NARROW_FIGURE ? 'narrow' : 'wide'] });
+    const view = (t: number): View => ({ ...figureView(show, innerWidth < NARROW_FIGURE, t), exact: true });
     let t: number = waits ? m.to : m.from;
     let to = t;
     let speed = 0;
@@ -103,7 +103,7 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
   const layer = (which: string) => `${styles.picture} ${which}`;
 
   return (
-    <div className={styles.figure} data-pictures={pictures || undefined} data-fade={fade || undefined}>
+    <div className={styles.figure} data-scheme="dark" data-pictures={pictures || undefined} data-fade={fade || undefined}>
       <div ref={frame} className={styles.frame}>
         {/* where the animation begins, until the live keyboard is here */}
         {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" className={layer(styles.from!)} />}

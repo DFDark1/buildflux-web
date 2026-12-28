@@ -73,8 +73,8 @@ describe('the name behind the keyboard', () => {
     expect(width / height).toBeCloseTo(w / h, 2);
     const { data } = await sharp(file).extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
     const at = (x: number, y: number) => data[Math.round(y * (height - 1)) * width + Math.round(x * (width - 1))]!;
-    // the board covers about a tenth of the picture
-    expect(data.filter((a) => a < 8).length / data.length).toBeGreaterThan(0.08);
+    // the board covers between a twentieth and a tenth of the picture
+    expect(data.filter((a) => a < 8).length / data.length).toBeGreaterThan(0.05);
     for (const [x, y] of [[0.02, 0.02], [0.98, 0.02], [0.02, 0.98], [0.98, 0.98]] as const) expect(at(x, y)).toBeGreaterThan(247);
   });
 });

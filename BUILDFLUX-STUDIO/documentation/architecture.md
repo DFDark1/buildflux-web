@@ -1,17 +1,17 @@
 # Architecture
 
-Next.js (App Router), React, TypeScript and CSS Modules. There is no animation library and no UI kit. Besides `next`, `react` and `react-dom` the site uses `three`, for one thing: VANTA's keyboard, which was built with it. It is loaded only when the keyboard comes near the screen.
+Next.js (App Router), React, TypeScript and CSS Modules. There is no animation library and no UI kit. Besides `next`, `react` and `react-dom` the site uses `three`, for one thing: VANTA's keyboard, which was built with it. It is loaded after the page, and only by devices that can draw it.
 
 ```
 src/
   app/          routes, metadata, sitemap, error pages, the optional inquiry endpoint
   content/      all texts and project data
   sections/     the parts of the pages: home/, case/, contact/, lost/
-  components/   navigation, links, pictures, wordmark
-  graphics/     letterforms, the renderer for the sculpture (ribbon/) and VANTA's keyboard (k75/)
-  animations/   the shared frame loop, springs, pinned scenes, resizing
+  components/   navigation, buttons, pictures, films, the keyboard in a picture
+  graphics/     letterforms, VANTA's keyboard (k75/), the renderer for MARGIN's sculpture (ribbon/)
+  animations/   the shared frame loop, springs, resizing
   hooks/        useMotion (does this visitor want motion?), useMedia
-  styles/       tokens, base, page transitions
+  styles/       tokens, base
   utilities/    checking a brief and turning it into an email
 creative/       scripts and Blender scenes that made the pictures, the logo files and the reel
 tests/          unit and browser tests
@@ -20,17 +20,9 @@ public/live/margin/   the finished MARGIN website, unchanged
 
 ## Pages
 
-Every page is static HTML. Texts, pictures and the complete name are in the document before any script runs, so the site can be read without JavaScript, without WebGL and without motion. The inline script that draws the name waits for the stylesheet, so the first paint is already the right one.
+Every page is static HTML that scrolls like any other. Texts, pictures and the complete name are in the document before any script runs, so the site can be read without JavaScript, without WebGL and without motion.
 
-## The opening
-
-1. `metrics.ts` computes the layout for the window. `prelude.ts` runs as an inline script directly after the markup, so the first painted frame is already right for the screen. There is no jump later.
-2. Right after the first paint the page finds out whether the device has a graphics card (`graphics/ribbon/support.ts`).
-3. If it does, `TitleLive` loads the renderer, waits until the shaders are compiled beside the page, and `stage.ts` takes over: scroll, pointer, dragging, springs, pinned comments.
-4. If it does not, the stage shows the finished title with a rendered still, and the two scenes stand one below the other. The same happens when a device turns out to be too slow even at the lowest resolution, and when the scripts cannot be loaded.
-5. The live scene stops drawing when nothing moves, when it is off screen and in background tabs. It lowers its resolution before it drops frames.
-
-"How a project moves" and MARGIN's model work the same way, with stills from `creative/scripts/steps.mjs`.
+An inline script in the head sets `html[data-motion]` before the first paint. It follows the system setting, and turns motion off if the site's scripts cannot be loaded.
 
 ## The keyboard
 
@@ -38,27 +30,38 @@ VANTA K75 HE was finished and approved before it came to this site. Its model, l
 
 Around them:
 
-- `place.ts` gives an element on the page the live keyboard while it is on screen. It fetches the program (about 180 KB) and the model (about 330 KB) when the element comes within a window or two. Without a graphics card, or when the visitor's browser asks to save data, it does nothing and the pictures stay.
-- `stage.ts` puts the keyboard on a canvas. There is one per visit, and it moves to whichever place is on screen: the scene on the home page, the opening of the case study, the film. It draws only when something changes, lowers its resolution when a device is slow, and hands over to the pictures when that does not help.
+- `place.ts` gives an element on the page the live keyboard. It fetches the program (about 180 KB) and the model (about 330 KB) when the element comes near. Without a graphics card, or when the visitor's browser asks to save data, it does nothing and the pictures stay.
+- `stage.ts` puts the keyboard on a canvas. There is one per visit, and it goes to whichever picture shows the most of it, leaving its last frame behind. It draws only when something changes, lowers its resolution when a device is slow, and hands over to the pictures when that does not help.
+- `views.ts` holds the camera for every place. The stills are drawn with the same numbers, so nothing jumps when the live keyboard replaces a picture. After changing a number there, run `creative/scripts/vanta-assets.mjs` again.
+- `camera.ts` turns such a view into a camera for a window of any shape.
 - `keys.ts` knows which key is where on the board and which key of the visitor's keyboard belongs to it. Typing is followed, never intercepted: the page still gets every key press, and text fields are left alone.
 
-The film (`sections/case/vanta/Film.tsx`) is a function of the scroll position. The scene on the home page (`sections/home/more/Vanta.tsx`) shows its first seconds.
+`components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest. `sections/home/hero/HeroLive.tsx` is the first screen, where the keyboard types the name. The wall with the letters is cut out where the keyboard stands, with a mask from the same renderer.
 
 ## Motion
 
 - `onTick`: one animation frame loop for the whole site
-- `onTrack`: a pinned scene as a function of scroll position. All scenes use it, so scrolling back gives exactly the same pictures
 - `onResize`: ignores pages that are being taken down
-- What moves with the scroll moves by `transform` and `clip-path` only, never by layout
-- `html[data-motion]` is set before the first paint and follows the system setting. Without motion nothing is pinned, and nothing plays by itself
+- Films (`components/Film.tsx`) play while they are on screen and can be paused. Without motion they are pictures
 
 ## Navigation bar
 
-The bar is painted twice, in ink and in bone, and each copy is cut to the part of the bar that has its kind of ground underneath. Sections say what they are with `data-scheme="light"` or `"dark"`. Pinned scenes that leave room for the bar carry `data-clear`. Elsewhere it moves away while scrolling down.
+It stays at the top. On a page that begins with something marked `data-over` it has no ground of its own until that is out of sight. On the home page it marks the section on screen. Its ground is 0.4% transparent on purpose: under a fully opaque bar, Chrome 159 leaves out the wrong end of a WebGL picture.
+
+Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons take their hover colours from that.
 
 ## Pictures
 
-`<Picture src="project/name">` reads sizes and colours from `src/content/media/*.json`, which the scripts in `creative/scripts` write. AVIF first, WebP as the fallback. Pictures inside something that is still closed are fetched by `utilities/fetchNear.ts`, because browsers do not count them as near. MARGIN's artwork is not duplicated. It comes from the published MARGIN site in `public/live/margin`.
+`<Picture src="project/name">` reads sizes and colours from `src/content/media/*.json`, which the scripts in `creative/scripts` write. AVIF first, WebP as the fallback. MARGIN's artwork is not duplicated. It comes from the published MARGIN site in `public/live/margin`.
+
+| Script | What it makes |
+| --- | --- |
+| `vanta-assets.mjs` | all pictures of VANTA, from its approved renders, `creative/scenes/vanta.py` (Blender) and the live keyboard |
+| `vanta-steps.mjs` | the line drawing and the formats for "How we work" |
+| `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
+| `model.mjs` | the still of MARGIN's 3D model |
+| `share.mjs` | the pictures shown when a page is shared |
+| `brand.mjs` | logo files and favicon |
 
 ## Inquiries
 

@@ -19,28 +19,25 @@
   color: var(--ink);
   box-shadow: none;
 }
-.button[aria-pressed='true'] {
-  background: var(--bone);
-  color: var(--ink);
-  box-shadow: none;
-}
 @media (hover: hover) {
   .button {
     transition:
       background-color var(--t-quick),
       color var(--t-quick);
   }
+  /* the opposite of the ground it stands on: see [data-scheme] in base.css */
   .button:hover {
-    background: var(--bone);
-    color: var(--ink);
+    background: var(--hover-ground);
+    color: var(--hover-text);
     box-shadow: none;
   }
   .main:hover {
     background: #ff6a47;
+    color: var(--ink);
   }
 }
-/* on light ground the hover turns dark */
-[data-scheme='light'] .button:not(.main):hover {
-  background: var(--ink);
-  color: var(--bone);
+.button[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: none;
 }

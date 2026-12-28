@@ -5,7 +5,7 @@
 }
 /* on black ground the picture has no upper edge */
 .figure[data-fade] .frame {
-  mask-image: linear-gradient(transparent, #000 22%);
+  mask-image: linear-gradient(transparent, #000 10%);
 }
 .frame {
   position: relative;

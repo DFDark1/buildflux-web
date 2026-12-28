@@ -35,12 +35,11 @@ There is room for these links in the last line of the footer (`src/sections/home
 
 | Material | Source |
 | --- | --- |
-| MARGIN: identity, interface, artwork, film | the studio's own project |
+| MARGIN: identity, interface, artwork, films | the studio's own project |
 | VANTA K75 HE: product, wordmark, model, film, live keyboard | the studio's own project |
 | Further renders of the same scenes | made for this site from the scene files of MARGIN and VANTA |
 | Mona Sans, as "BF Sans" | SIL Open Font License 1.1, licence in `src/fonts` |
 | Special Gothic | SIL Open Font License 1.1, licence in `src/fonts` |
-| Poppins | SIL Open Font License 1.1, licence in `src/fonts` |
 | Next.js, React, three.js | MIT License |
 
 There are no stock photographs, no artificial testimonials and no logos of other companies.

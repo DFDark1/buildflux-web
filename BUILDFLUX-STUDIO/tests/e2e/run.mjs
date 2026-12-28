@@ -327,6 +327,11 @@ const groups = {
       await page.keyboard.press('Escape');
       await until(async () => (await page.locator('dialog[open]').count()) === 0, 'the dialog stays open');
     });
+    await check('no film runs on without a way to stop it', async () => {
+      const bad = await page.$$eval('main video[loop]', (all) => all.filter((v) => !v.closest('dialog') && ![...v.closest('section, article').querySelectorAll('button')].some((b) => /^(Pause|Play)$/.test(b.textContent))).map((v) => v.src));
+      is(!bad.length, bad.join());
+      is(await page.$$eval('main video:not([loop])', (all) => all.filter((v) => !v.closest('dialog')).every((v) => !(v.duration > 5))), 'a film without controls is longer than five seconds');
+    });
     await check('all four services are open to read, each with a way to ask', async () => {
       await bring(page, '#services');
       for (const t of ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences']) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);

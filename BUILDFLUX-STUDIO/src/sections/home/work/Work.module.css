@@ -1,5 +1,6 @@
 .section {
-  padding-top: var(--section);
+  /* close to the first screen, so that the first product is in sight as soon as "See our work" is pressed */
+  padding-top: calc(var(--nav) + clamp(20px, 5svh, 52px));
 }
 .entry {
   background: var(--ground);
@@ -11,7 +12,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 18px var(--gutter);
-  padding: 0 var(--pad) clamp(24px, 3vw, 48px);
+  padding: 0 var(--pad);
 }
 .about h3 {
   font-size: clamp(2.1rem, 4.6vw, 5.5rem);
@@ -37,7 +38,11 @@
 }
 /* the program in a window, not as a full screen: it should look like software */
 .window {
-  padding: 0 var(--pad) clamp(28px, 3.4vw, 56px);
+  padding: clamp(24px, 3vw, 48px) var(--pad) clamp(28px, 3.4vw, 56px);
+}
+.picture {
+  display: block;
+  margin-top: clamp(24px, 3vw, 48px);
 }
 .picture img {
   width: 100%;

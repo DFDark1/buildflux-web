@@ -28,11 +28,12 @@ Everything a person would want to change without touching code is in `src/conten
 | --- | --- |
 | `site.ts` | name, **inquiry email address**, titles, navigation |
 | `projects/` | one file per project: facts, colours and the whole case study |
-| `vanta.ts` | the texts and moments of the film in VANTA's case study |
-| `services.ts`, `process.ts`, `studio.ts`, `closing.ts`, `reel.ts`, `worlds.ts` | the sections of the home page |
+| `home.ts` | the first screen and the introduction to the work |
+| `services.ts`, `process.ts`, `studio.ts`, `closing.ts`, `reel.ts` | the other sections of the home page |
+| `vanta.ts` | which moments VANTA's animations show, and what their buttons say |
 | `inquiry.ts` | the services people can choose and the texts of the contact page |
 
-Colours, type sizes, spacing and motion curves are in `src/styles/tokens.css`.
+Colours, type sizes and spacing are in `src/styles/tokens.css`.
 
 MARGIN and VANTA K75 HE are public. AUREL H1 is prepared but not shown, because its pictures and films are still missing.
 [Adding a project](documentation/adding-a-project.md) explains how to publish it.
@@ -52,7 +53,7 @@ They use fictional names, send nothing, and fail if a page contacts any other ho
 
 ## Read more
 
-- [Creative direction](documentation/creative-direction.md): the idea, the letters, the motion rule
+- [Creative direction](documentation/creative-direction.md): the idea, the rule for motion, the letters
 - [Architecture](documentation/architecture.md): how the parts work and where they are
 - [Adding a project](documentation/adding-a-project.md)
 - [Publishing](documentation/publishing.md): where the site runs, how a change goes live, inquiries by server

@@ -15,10 +15,6 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
 const only = process.argv.slice(2);
 const OUT = 'documentation/captures';
 
-const WORLDS = '[aria-labelledby="worlds-title"] [data-clear]';
-const REEL = '[aria-label="Studio reel"]';
-const PROCESS = '[aria-labelledby="process-title"]';
-const REVISION = '[aria-labelledby="revision-title"]';
 const fill = async (page) => {
   await page.getByLabel('Product animation').check({ force: true });
   await page.getByLabel('Interactive 3D experience').check({ force: true });
@@ -32,58 +28,83 @@ const send = async (page) => {
   await fill(page);
   await page.getByRole('button', { name: /email app/ }).click();
 };
-const world = (name) => async (page) => page.getByRole('button', { name }).click();
-const service = (name) => async (page) => page.getByRole('button', { name }).click();
+const press = (name) => (page) => page.getByRole('button', { name, exact: true }).click();
+const figure = (n) => `[class*="_figure"] >> nth=${n}`;
 
-/** [name, what it shows, where, windows below that, preparation] */
+/** [name, what it shows, where, preparation]. Something lower than the window is put in its middle, otherwise its top at the top. */
 const HOME = [
-  ['opening', 'The opening', 'body', 0],
-  ['transition', 'The sculpture leaves the B and pushes the letters away', 'body', 0.86],
-  ['campaign', 'MARGIN, with comments on the metal', 'body', 2.5],
-  ['worlds-form', 'The work inside MARGIN: FORM / 03', WORLDS, 0.02],
-  ['worlds-mono', 'MONO', WORLDS, 0.02, world(/Show MONO/)],
-  ['worlds-offset', 'OFFSET', WORLDS, 0.02, world(/Show OFFSET/)],
-  ['reel-line', 'The reel opens between two words', REEL, 0.12],
-  ['reel-open', 'The reel, playing', REEL, 1.35],
-  ['services', 'Services', '#services', 0.12],
-  ['services-3d', 'Another service open', '#services', 0.12, service(/3D product/)],
-  ['discover', 'Process: Discover', PROCESS, 0.75],
-  ['create', 'Process: Create', PROCESS, 1.45],
-  ['refine', 'Process: Refine', PROCESS, 2.35],
-  ['deliver', 'Process: Deliver', PROCESS, 3.8],
-  ['studio', 'About the studio', '#studio', 0.22],
-  ['closing', 'The invitation at the end', 'footer', 0],
-  ['name', 'The empty curve', 'footer', 5],
+  ['1-first-screen', 'The first screen', 'main header'],
+  ['2-work', 'Work', '#work'],
+  ['3-vanta', 'VANTA K75 HE comes apart when it is seen', figure(0)],
+  ['4-margin', 'MARGIN, the application in use', '#work article >> nth=1'],
+  ['5-showreel', 'Showreel', '#reel'],
+  ['6-services', 'Services', '#services'],
+  ['7-how-we-work', 'How we work', '#process'],
+  ['8-studio', 'Studio', '#studio'],
+  ['9-end', 'The end of every page', 'footer'],
 ];
-const CASE = [
-  ['case-opening', 'Case study: opening', 'body', 0],
-  ['case-facts', 'What it is and what was done', 'body', 0.92],
-  ['case-interface', 'The interface', 'body', 2.35],
-  ['case-mark', 'The mark and its one rule', '[aria-label="The MARGIN mark"]', -0.05],
-  ['case-places', 'One comment in four places', '[aria-label="One comment in four places"]', 0.45],
-  ['case-revision', 'Forty-eight rendered steps between two versions', REVISION, 1.4],
-  ['case-compare', 'The comparison', 'figure:has(input[type="range"])', -0.02],
-  ['case-phones', 'The product on phones', '[aria-label="MARGIN on a phone"]', -0.05],
-  ['case-end', 'Use the live product', '[aria-labelledby="live-title"]', -0.05],
+const VANTA = [
+  ['vanta-1', 'VANTA K75 HE', 'main'],
+  ['vanta-2-switch', 'The switch, cut open', figure(1)],
+  ['vanta-3-inside', 'What is inside', figure(2)],
+  ['vanta-4-colours', 'Three colours', figure(3), press('Cobalt')],
+  ['vanta-5-compare', 'Blender and browser', 'figure:has(input[type="range"])'],
+];
+const MARGIN = [
+  ['margin-1', 'MARGIN', 'main'],
+  ['margin-2-try', 'The demo inside the page', '[aria-labelledby="live-title"]'],
+  ['margin-3-comment', 'One comment in four places', '[aria-label="One comment in four places"]'],
+  ['margin-4-compare', 'Two versions, one line', 'figure:has(input[type="range"])'],
+  ['margin-5-phones', 'The product on phones', '[aria-label="MARGIN on a phone"]'],
 ];
 const CONTACT = [
-  ['contact', 'Start a project', 'body', 0],
-  ['contact-brief', 'The brief writes itself on the letterhead', 'form', 0.05, fill],
-  ['contact-handover', 'After handing the brief over', '[role="status"]', -0.55, send],
+  ['contact-1', 'Start a project', 'main'],
+  ['contact-2-brief', 'The brief fills in while somebody writes', 'form', fill],
+  ['contact-3-handover', 'After the brief has gone to the email application', '[role="status"]', send],
 ];
-const LOST = [['404', 'A page that does not exist', 'body', 0]];
+const LOST = [['404', 'A page that does not exist', 'main']];
 
 const DESKTOP = { size: [1440, 900], scale: 2 };
 const PHONE = { size: [390, 844], scale: 2, touch: true };
 const SETS = [
-  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/margin': CASE, '/contact': CONTACT, '/nowhere': LOST } },
-  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'body', 0, (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/margin': CASE, '/contact': CONTACT, '/nowhere': LOST } },
-  ...[[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [430, 932], [375, 812], [320, 568]].map(([w, h]) => ({
+  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/vanta': VANTA, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
+  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'main header', (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/vanta': VANTA, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
+  ...[[1920, 1080], [1366, 657], [1024, 768], [768, 1024], [430, 932], [375, 812], [320, 568]].map(([w, h]) => ({
     folder: 'other-sizes', prefix: `${w}x${h}-`, size: [w, h], scale: w > 1400 ? 1 : 2, touch: w < 1100,
-    pages: { '/': HOME.filter(([n]) => ['opening', 'campaign', 'services', 'deliver', 'name'].includes(n)), '/work/margin': CASE.slice(0, 1), '/contact': CONTACT.slice(0, 1) },
+    pages: { '/': HOME.filter(([n]) => /^[1267]/.test(n)), '/work/vanta': VANTA.slice(0, 1), '/contact': CONTACT.slice(0, 1) },
   })),
-  { folder: 'without-motion', ...DESKTOP, scale: 1, calm: true, pages: { '/': [['opening', 'The same page for people who prefer less motion', 'body', 0], ['campaign', 'Scenes follow each other', 'body', 1], ['process', 'The process as a storyboard', PROCESS, 0.05]] } },
+  { folder: 'without-motion', ...DESKTOP, scale: 1, calm: true, pages: { '/': HOME.slice(0, 3), '/work/vanta': VANTA.slice(1, 2) } },
 ];
+
+/** The keyboard moves in rough quality here, because a processor has to draw it. The picture itself is taken in the finest. */
+const settle = async (page) => {
+  await page.waitForFunction(() => {
+    const k = window.buildfluxKeyboard;
+    // pictures instead of the live keyboard, or no keyboard on this page
+    if (!k) return document.documentElement.dataset.motion === 'off' || !document.querySelector('main [class*="_canvas"]');
+    if (!k.place) return true;
+    if (!document.querySelector('[data-live]')) return false;
+    const s = k.state;
+    return s.t === s.goal && !s.held.length && k.product.paint?.done !== false;
+  }, null, { timeout: 25_000 }).catch(() => {});
+  await page.waitForTimeout(900);
+  await page.evaluate(() => {
+    const k = window.buildfluxKeyboard;
+    if (!k?.place) return;
+    k.product.lampLimit = 99;
+    k.ratio = innerWidth > 1000 ? 2.5 : 4;
+    k.fit();
+    k.draw();
+  });
+  await page.waitForTimeout(500);
+  return () => page.evaluate(() => {
+    const k = window.buildfluxKeyboard;
+    if (!k?.place) return;
+    k.product.lampLimit = 5;
+    k.ratio = 0.3;
+    k.fit();
+  });
+};
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const jobs = SETS.flatMap((set) => Object.entries(set.pages).map(([url, views]) => ({ set, url, views: views.filter(([n]) => !only.length || only.some((o) => `${set.folder}/${set.prefix ?? ''}${n}`.includes(o))) }))).filter((j) => j.views.length);
@@ -92,25 +113,27 @@ await Promise.all(Array.from({ length: 3 }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const { set, url, views } = job;
     const context = await browser.newContext({ viewport: { width: set.size[0], height: set.size[1] }, deviceScaleFactor: set.scale, isMobile: Boolean(set.touch), hasTouch: Boolean(set.touch), reducedMotion: set.calm ? 'reduce' : 'no-preference' });
-    await context.addInitScript(() => { window.buildfluxInsist = true; });
+    await context.addInitScript(() => { window.buildfluxInsist = 'draft'; });
     const page = await context.newPage();
     await page.goto(BASE + url, { waitUntil: 'load' });
-    await page.waitForTimeout(url === '/' && !set.calm ? 6500 : 1500);
+    await page.waitForTimeout(1200);
     await mkdir(path.join(OUT, set.folder), { recursive: true });
-    for (const [name, text, selector, below, prepare] of views) {
-      const go = () => page.evaluate(([s, k]) => {
-        const e = s === 'body' ? document.body : document.querySelector(s);
-        scrollTo({ top: e.getBoundingClientRect().top + scrollY + k * innerHeight, behavior: 'instant' });
-      }, [selector, below]);
-      if (prepare && selector === '[role="status"]') await prepare(page);
-      await go().catch(() => {});
-      if (prepare && selector !== '[role="status"]') await prepare(page);
-      await page.waitForTimeout(set.calm ? 700 : 2600);
-      // nothing half open
-      await page.waitForFunction(() => !document.getAnimations().some((x) => x instanceof CSSTransition && x.playState === 'running'), null, { timeout: 9000 }).catch(() => {});
-      await page.waitForTimeout(500);
+    for (const [name, text, where, prepare] of views) {
+      if (prepare && where === '[role="status"]') await prepare(page);
+      await page.locator(where).first().evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const bar = document.querySelector('nav[aria-label="Main"]').offsetHeight;
+        const free = innerHeight - bar - r.height;
+        const top = e.matches('main, main header') ? 0 : free > 0 ? scrollY + r.top - bar - free / 2 : scrollY + r.top - (e.matches('[class*="_figure"]') ? bar : 0);
+        scrollTo({ top, behavior: 'instant' });
+      });
+      await page.waitForTimeout(700);
+      if (prepare && where !== '[role="status"]') await prepare(page);
+      await page.waitForTimeout(set.calm ? 500 : 1400);
+      const rough = await settle(page);
       const file = `${set.prefix ?? ''}${name}.webp`;
       await sharp(await page.screenshot()).webp({ quality: 80 }).toFile(path.join(OUT, set.folder, file));
+      await rough();
       (list[set.folder] ??= {})[file] = text;
     }
     await context.close();

@@ -2,6 +2,7 @@
 :root {
   /* studio */
   --paper: #f1efea;
+  --paper-bar: rgb(241 239 234 / 0.996); /* the same for the bar at the top, see Nav.module.css */
   --paper-2: #e6e3dc;
   --ink: #0c0c0d;
   --ink-2: #5e5c57;

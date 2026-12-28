@@ -17,7 +17,7 @@ interface Props {
   tall?: { src: string; poster: string; ratio: number };
   /** more buttons beside Pause */
   children?: ReactNode;
-  /** no controls of its own, for films shorter than five seconds */
+  /** no controls of its own, for films shorter than five seconds. They play once each time they come into view */
   bare?: boolean;
   /** something else is on top: rest */
   rest?: boolean;
@@ -50,17 +50,17 @@ export function Film({ src, poster, ratio, tall, children, bare = false, rest = 
         if (e!.isIntersecting && !paused && !rest) v.play().catch(() => {});
         else v.pause();
       },
-      { threshold: 0.2 },
+      { threshold: bare ? 0.6 : 0.2 },
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [near, paused, rest, phone]);
+  }, [near, paused, rest, phone, bare]);
 
   return (
     <div className={className}>
       <div ref={box} className={styles.frame} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>
         <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} />
-        {near && <video ref={video} src={phone ? tall!.src : src} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
+        {near && <video ref={video} src={phone ? tall!.src : src} muted loop={!bare} playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
       </div>
       {!bare && (near || children) && (
         <div className={styles.controls}>

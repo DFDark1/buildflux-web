@@ -36,19 +36,6 @@ function Text({ title, body, list, hint }: { title: string; body: string[]; list
 /** `first`: the visitor sees this one first, so its picture is fetched first */
 function Part({ block, project, first = false }: { block: Block; project: Project; first?: boolean }) {
   switch (block.type) {
-    case 'statement':
-      return (
-        <section className={styles.statement}>
-          <h2 className="wide">{block.text}</h2>
-          {block.body && (
-            <div>
-              {block.body.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          )}
-        </section>
-      );
     case 'text':
       return <Text {...block} />;
     case 'moment':

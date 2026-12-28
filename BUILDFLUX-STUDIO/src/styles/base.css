@@ -90,6 +90,16 @@ button {
   scroll-margin-top: 0;
 }
 
+/* what stands on light and on dark ground */
+[data-scheme='light'] {
+  --hover-ground: var(--ink);
+  --hover-text: var(--bone);
+}
+[data-scheme='dark'] {
+  --hover-ground: var(--bone);
+  --hover-text: var(--ink);
+}
+
 /* display type */
 .wide {
   font-weight: 600;

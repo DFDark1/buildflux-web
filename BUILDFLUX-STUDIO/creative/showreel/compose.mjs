@@ -161,8 +161,8 @@ if (args.includes('--cut')) {
     encode(wide, '1600:900', 21, 'public/video/reel.mp4'),
     encode(wide, '1280:720', 27, 'public/video/reel-loop.mp4'),
     encode(tall, '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
-    // the services section shows one shot of it, forth and back
-    run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(work, 'k75-open', '%03d.png'), '-filter_complex', `[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,${colour('960:540')}`, ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
+    // the services section shows one shot of it, once
+    run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(work, 'k75-open', '%03d.png'), '-vf', colour('960:540'), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
   ]);
   // what can be seen, for people who cannot see it. Each text lasts for a number of shots
   const told = [

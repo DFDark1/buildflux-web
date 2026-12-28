@@ -24,9 +24,9 @@ const wanted = (name) => !only.length || only.includes(name);
 
 // the site's own numbers
 const { outputFiles } = await esbuild.build({ stdin: { contents: "export * from './src/graphics/k75/views'; export { moments } from './src/content/vanta';", resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', alias: { '@': path.resolve('src') } });
-const { HERO_WIDE, HERO_TALL, FIGURES, moments } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
-const wide = (name, t) => [{ t, ...FIGURES[name].wide }, 1920, 1080];
-const tall = (name, t) => [{ t, ...FIGURES[name].narrow }, 1120, 1400];
+const { HERO_WIDE, HERO_TALL, figureView, moments } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
+const wide = (name, t) => [figureView(name, false, t), 1920, 1080];
+const tall = (name, t) => [figureView(name, true, t), 1120, 1400];
 
 const live = {
   home: [HERO_WIDE, 3600, 2700, { over: 1.5 }],
