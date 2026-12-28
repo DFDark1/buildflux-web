@@ -3,7 +3,7 @@
  *
  *   MARGIN=<MARGIN project> node creative/showreel/compose.mjs <render folder> [--draw [shot ...]] [--cut]
  *
- * --draw  renders the drawn shots and takes the interface moments from MARGIN's own walkthrough.
+ * --draw  renders the drawn shots and VANTA's, and takes the interface moments from MARGIN's own walkthrough.
  *         With names, those shots are rendered again.
  * --cut   joins all shots and encodes the films for the site
  * Needs Playwright with Chromium, ffmpeg, and the frames of creative/showreel/render.sh.
@@ -15,6 +15,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import esbuild from 'esbuild';
 import sharp from 'sharp';
+import { openKeyboard } from '../scripts/vanta-live.mjs';
+import { vantaShots } from './vanta-shots.mjs';
 
 const run = promisify(execFile);
 const [dir, ...args] = process.argv.slice(2);
@@ -23,31 +25,44 @@ const again = args.filter((a) => !a.startsWith('--'));
 const FPS = 24;
 
 /**
- * The edit. from: folder of numbered frames. drawn: rendered by stage.ts. at: second in the walkthrough.
+ * The edit. from: folder of numbered frames. drawn: rendered by stage.ts. k75: by VANTA's live keyboard.
+ * at: second in MARGIN's walkthrough. use: only these frames, first and last.
  * of/centre: the part of a landscape shot around this x, for the portrait film.
+ *
+ * The cuts: a line opens into black, and in the black three bars light up. The keys turn cobalt until
+ * they fill the picture, and it is MARGIN's wall. Concentric rings become the lid of a jar. The
+ * dividing line of the comparison becomes the first letter of the name, which closes into a line.
  */
 const WIDE = [
-  { from: 'letter', frames: 62, drawn: 'letter' },
-  { from: 'macro', frames: 60 },
-  { from: 'versions', frames: 48 },
-  { from: 'rings', frames: 42, drawn: 'rings' },
-  { from: 'mono', frames: 54 },
-  { from: 'offset', frames: 40 },
-  { from: 'ui-headline', at: 0.05, frames: 34 },
-  { from: 'ui-pin', at: 16.85, frames: 36 },
-  { from: 'ui-model', at: 75.1, frames: 34 },
-  { from: 'ui-line', at: 34.95, frames: 42 },
+  { from: 'line', frames: 16, drawn: 'line' },
+  { from: 'k75-light', k75: true },
+  { from: 'k75-switch', k75: true },
+  { from: 'k75-open', k75: true },
+  { from: 'k75-wave', k75: true },
+  { from: 'macro', frames: 60, use: [12, 51] },
+  { from: 'rings', frames: 42, drawn: 'rings', use: [16, 41] },
+  { from: 'mono', frames: 54, use: [0, 41] },
+  { from: 'offset', frames: 40, use: [6, 33] },
+  { from: 'ui-headline', at: 0.05, frames: 34, use: [4, 33] },
+  { from: 'ui-pin', at: 16.85, frames: 36, use: [0, 29] },
+  { from: 'ui-model', at: 75.1, frames: 34, use: [0, 25] },
+  { from: 'ui-line', at: 34.95, frames: 42, use: [6, 41] },
   { from: 'name', frames: 100, drawn: 'name' },
 ];
 const TALL = [
-  { from: 'tall-letter', frames: 62, drawn: 'letter' },
-  { from: 'tall-macro', frames: 60, of: 'macro', centre: 610 },
-  { from: 'tall-rings', frames: 42, drawn: 'rings' },
-  { from: 'tall-mono', frames: 54, of: 'mono', centre: 800 },
-  { from: 'tall-offset', frames: 40, of: 'offset', centre: 715 },
-  { from: 'tall-compare', frames: 72, drawn: 'compare' },
+  { from: 'tall-line', frames: 16, drawn: 'line' },
+  { from: 'tall-k75-light', k75: true },
+  { from: 'tall-k75-switch', k75: true },
+  { from: 'tall-k75-open', k75: true },
+  { from: 'tall-k75-wave', k75: true },
+  { from: 'tall-macro', frames: 60, of: 'macro', centre: 610, use: [12, 49] },
+  { from: 'tall-rings', frames: 42, drawn: 'rings', use: [16, 41] },
+  { from: 'tall-mono', frames: 54, of: 'mono', centre: 800, use: [0, 39] },
+  { from: 'tall-offset', frames: 40, of: 'offset', centre: 715, use: [6, 33] },
+  { from: 'tall-compare', frames: 72, drawn: 'compare', use: [8, 71] },
   { from: 'tall-name', frames: 100, drawn: 'name' },
 ];
+for (const e of [...WIDE, ...TALL]) if (e.k75) e.frames = vantaShots[e.from.replace('tall-', '')].frames;
 const pad = (n) => String(n).padStart(3, '0');
 const exists = (file) => access(file).then(() => true, () => false);
 const count = async (folder) => (await readdir(path.join(work, folder)).catch(() => [])).filter((f) => f.endsWith('.png')).length;
@@ -82,6 +97,20 @@ if (args.includes('--draw')) {
     }
   }));
   await browser.close();
+  const turns = [[WIDE, 1600, 900], [TALL, 900, 1600]].flatMap(([edit, w, h]) => edit.filter((e) => e.k75).map((e) => ({ ...e, w, h })));
+  await Promise.all([0, 1].map(async () => {
+    const k75 = await openKeyboard();
+    for (let s = turns.shift(); s; s = turns.shift()) {
+      const shot = vantaShots[s.from.replace('tall-', '')];
+      await mkdir(path.join(work, s.from), { recursive: true });
+      for (let f = 0; f < s.frames; f++) {
+        const file = path.join(work, s.from, `${pad(f)}.png`);
+        if (again.includes(s.from) || !(await exists(file))) await k75.shoot(file, shot.view(f, s.h > s.w), s.w, s.h);
+      }
+      console.log('drawn', s.from);
+    }
+    await k75.close();
+  }));
   const film = path.join(process.env.MARGIN, 'release/margin-walkthrough.mp4');
   await Promise.all(
     WIDE.filter((e) => e.at !== undefined).map(async (e) => {
@@ -116,7 +145,8 @@ if (args.includes('--cut')) {
         console.log(`${name}: ${e.from} has ${have} of ${e.frames} frames and is left out`);
         continue;
       }
-      for (let f = 0; f < e.frames; f++) await symlink(path.join(work, e.from, `${pad(f)}.png`), path.join(all, `${String(n++).padStart(4, '0')}.png`));
+      const [first, last] = e.use ?? [0, e.frames - 1];
+      for (let f = first; f <= last; f++) await symlink(path.join(work, e.from, `${pad(f)}.png`), path.join(all, `${String(n++).padStart(4, '0')}.png`));
     }
     console.log(`${name}: ${n} frames, ${(n / FPS).toFixed(1)} s`);
     return path.join(all, '%04d.png');
@@ -127,30 +157,31 @@ if (args.includes('--cut')) {
   const encode = (input, size, crf, out) =>
     run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', colour(size), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
   const [wide, tall] = [await join(WIDE, 'cut-wide'), await join(TALL, 'cut-tall')];
-  const macro = path.join(work, 'macro');
   await Promise.all([
     encode(wide, '1600:900', 21, 'public/video/reel.mp4'),
     encode(wide, '1280:720', 27, 'public/video/reel-loop.mp4'),
     encode(tall, '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
     // the services section shows one shot of it, forth and back
-    (await count('macro')) >= 60 &&
-      run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(macro, '%03d.png'), '-filter_complex', `[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,${colour('960:540')}`, ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
+    run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(work, 'k75-open', '%03d.png'), '-filter_complex', `[0]split[a][b];[b]reverse[r];[a][r]concat=n=2,${colour('960:540')}`, ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
   ]);
-  await writeFile('public/video/reel.vtt', `WEBVTT
-
-00:00.000 --> 00:02.500
-A black line. A second line beside it turns and opens into the curve of a B, made of steel and brass tubes.
-
-00:02.500 --> 00:07.000
-Close along the tubes on cobalt blue, then the whole sculpture as its light and metal change.
-
-00:07.000 --> 00:12.700
-Concentric rings. One becomes the lid of a jar in a white packaging range, then magazines with red and blue shapes.
-
-00:12.700 --> 00:18.800
-The MARGIN interface: a headline, a comment being pinned, the sculpture turned in 3D, two versions compared.
-
-00:18.800 --> 00:22.900
-The dividing line becomes the first letter of the name BUILDFLUX. It closes again into one line.
-`);
+  // what can be seen, for people who cannot see it. Each text lasts for a number of shots
+  const told = [
+    [2, 'A black line opens until everything is black. Three orange bars light up in it, then the letters of a keyboard, key after key, and then the whole keyboard: VANTA K75 HE.'],
+    [1, 'One key, cut open. It goes down, and a sensor below its magnet lights up.'],
+    [1, 'The keyboard comes apart into its layers.'],
+    [1, 'Its keys turn from white to cobalt blue, until blue fills the picture.'],
+    [1, 'Close along steel and brass tubes in front of a cobalt wall.'],
+    [3, 'Concentric rings become the lid of a jar in a white packaging range, then magazines with red and blue shapes.'],
+    [4, 'The MARGIN interface: a headline, a comment being pinned, the sculpture turned in 3D, two versions compared.'],
+    [1, 'The dividing line becomes the first letter of the name BUILDFLUX. It closes again into one line.'],
+  ];
+  const clock = (f) => `00:${(f / FPS).toFixed(3).padStart(6, '0')}`;
+  const length = (e) => (e.use ? e.use[1] - e.use[0] + 1 : e.frames);
+  let [shot, at, vtt] = [0, 0, 'WEBVTT\n'];
+  for (const [shots, text] of told) {
+    const end = at + WIDE.slice(shot, shot + shots).reduce((n, e) => n + length(e), 0);
+    vtt += `\n${clock(at)} --> ${clock(end)}\n${text}\n`;
+    [shot, at] = [shot + shots, end];
+  }
+  await writeFile('public/video/reel.vtt', vtt);
 }

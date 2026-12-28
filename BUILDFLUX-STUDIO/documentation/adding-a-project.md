@@ -1,8 +1,8 @@
 # Adding a project
 
-VANTA K75 HE and AUREL H1 already have files in `src/content/projects`, with the texts from the brief. They are not public. As long as `status` is `'awaiting assets'` there is no page, no mention and no sitemap entry.
+AUREL H1 already has a file in `src/content/projects`, with the texts from the brief. It is not public. As long as `status` is `'awaiting assets'` there is no page, no mention and no sitemap entry.
 
-These steps were tested with stand-in pictures in a separate copy of the site.
+VANTA K75 HE went through these steps in December 2026 and is a good example.
 
 ## 1. Pictures
 
@@ -21,40 +21,42 @@ Each picture is needed as AVIF and WebP in several widths, named `<name>-<width>
 }
 ```
 
-`creative/scripts/studio-assets.mjs` does the same for the studio's pictures and is a good template. Register the manifest in `src/components/Picture.tsx`:
+`creative/scripts/vanta-assets.mjs` does this for VANTA and is a good template. Register the manifest in `src/components/Picture.tsx`:
 
 ```ts
-const media = { margin, studio, vanta };
+const media = { margin, studio, vanta, aurel };
 ```
 
 ## 2. The project file
 
 ```ts
-export const vanta: Project = {
+export const aurel: Project = {
   // ...
   status: 'published',
   hero: {
-    wide: { src: 'vanta/hero', alt: 'What the picture shows, in one sentence.' },
-    tall: { src: 'vanta/hero-tall', alt: '' },
+    wide: { src: 'aurel/hero', alt: 'What the picture shows, in one sentence.' },
+    tall: { src: 'aurel/hero-tall', alt: '' },
   },
-  share: '/share/vanta.jpg',
+  share: '/share/aurel.jpg',
   story: [
     { type: 'statement', text: 'One strong sentence.', body: ['A paragraph.'] },
-    { type: 'full', art: { src: 'vanta/exploded', alt: '...' }, caption: '...' },
+    { type: 'full', art: { src: 'aurel/exploded', alt: '...' }, caption: '...' },
     { type: 'pair', left: { src: '...', alt: '...' }, right: { src: '...', alt: '...' } },
-    { type: 'film', src: '/video/vanta.mp4', poster: { src: 'vanta/film', alt: '...' }, ratio: 16 / 9 },
+    { type: 'film', src: '/video/aurel.mp4', poster: { src: 'aurel/film', alt: '...' }, ratio: 16 / 9 },
   ],
 };
 ```
 
-The blocks are `statement`, `text`, `full`, `pair`, `compare` (two versions with a line to drag), `film` and `custom`. They can be used in any order. A `custom` block is a component that only one project needs, registered in `src/sections/case/custom.tsx`. That is the place for an interactive keyboard, for example.
+The blocks are `statement`, `text`, `full`, `pair`, `compare` (two versions with a line to drag), `film` and `custom`. They can be used in any order. A `custom` block is a component that only one project needs, registered in `src/sections/case/custom.tsx`. VANTA's film is one.
 
-`live` adds a link to a working demo: `{ href: '/live/vanta/index.html', label: 'Open the experience' }`. Files in `public/live/vanta/` are served as they are.
+`live` adds a link to a working demo: `{ href: '/live/aurel/index.html', label: 'Open the experience' }`. Files in `public/live/aurel/` are served as they are.
+
+`opening` replaces the common first screen of the case study with one of the project's own, registered in the same file.
 
 ## 3. What happens by itself
 
-- the page `/work/vanta`
-- a scene on the home page, after MARGIN's: the project's world opens from a line beside its name
+- the page `/work/aurel`
+- a scene on the home page, after VANTA's: the project's world opens from a line beside its name. For a scene of its own, as VANTA has one, add a component to `src/sections/home/more/More.tsx`
 - "Next project" at the end of every case study
 - the sitemap
 
@@ -67,10 +69,10 @@ npm test        # fails if a picture is missing in any size, or a project claims
 npm run build
 ```
 
-One test expects VANTA and AUREL to be unfinished (`tests/unit/content.test.ts`, "VANTA and AUREL are known but not public"), and the browser checks expect a 404 for them. Remove those lines when the projects go public.
+Tests expect AUREL to be unfinished (`tests/unit/content.test.ts`, "projects that are not finished") and a 404 for its page (`tests/e2e/run.mjs`). Change those lines when it goes public, and add its page to `PAGES` there.
 
 The share picture can be made from the running site:
 
 ```bash
-BASE=http://localhost:3000 node creative/scripts/share.mjs <render folder> vanta
+BASE=http://localhost:3000 node creative/scripts/share.mjs <render folder> aurel
 ```

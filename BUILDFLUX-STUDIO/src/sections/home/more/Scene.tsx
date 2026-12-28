@@ -51,7 +51,7 @@ export function Scene({ project }: { project: Project }) {
               <p className={styles.origin}>{project.origin}</p>
               <p className={styles.actions}>
                 <ArrowLink href={`/work/${project.slug}`} strong>
-                  Read the case study
+                  Read the case study<span className="sr-only"> of {name}</span>
                 </ArrowLink>
                 {project.live && (
                   <ArrowLink href={project.live.href} external>

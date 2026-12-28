@@ -6,7 +6,7 @@ import { Picture } from '@/components/Picture';
 import type { Block, Project } from '@/content/types';
 import { Compare } from './Compare';
 import { Loop } from './Loop';
-import { custom } from './custom';
+import { custom, openings } from './custom';
 import styles from './Case.module.css';
 
 function Part({ block, project }: { block: Block; project: Project }) {
@@ -83,16 +83,25 @@ function Part({ block, project }: { block: Block; project: Project }) {
   }
 }
 
+function Opening({ project }: { project: Project }) {
+  const { world, hero, name, line } = project;
+  const own = { '--ground': world.ground, '--on': world.text, '--accent': world.accent } as CSSProperties;
+  return (
+    <header className={styles.opening} style={own} data-scheme={world.scheme} data-face={world.face} data-clear>
+      <Picture src={hero!.wide.src} tall={hero!.tall.src} alt={hero!.wide.alt} first className={styles.key} />
+      <h1 className={styles.name}>{name}</h1>
+      {hero!.front && <Picture src={hero!.front} alt="" className={`${styles.key} ${styles.front}`} />}
+      <p className={styles.line}>{line}</p>
+    </header>
+  );
+}
+
 export function Case({ project, next }: { project: Project; next?: Project }) {
-  const world = { '--ground': project.world.ground, '--on': project.world.text, '--accent': project.world.accent } as CSSProperties;
+  const Own = project.opening ? openings[project.opening] : undefined;
+  if (project.opening && !Own) throw new Error(`${project.slug}: no opening named "${project.opening}"`);
   return (
     <article>
-        <header className={styles.opening} style={world} data-scheme={project.world.scheme} data-face={project.world.face} data-clear>
-          <Picture src={project.hero!.wide.src} tall={project.hero!.tall.src} alt={project.hero!.wide.alt} first className={styles.key} />
-          <h1 className={styles.name}>{project.name}</h1>
-          {project.hero!.front && <Picture src={project.hero!.front} alt="" className={`${styles.key} ${styles.front}`} />}
-          <p className={styles.line}>{project.line}</p>
-        </header>
+        {Own ? <Own project={project} /> : <Opening project={project} />}
         <div className={styles.facts}>
           <p className={styles.summary}>{project.summary}</p>
           <dl>

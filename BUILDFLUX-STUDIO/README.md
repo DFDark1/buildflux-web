@@ -28,13 +28,14 @@ Everything a person would want to change without touching code is in `src/conten
 | --- | --- |
 | `site.ts` | name, **inquiry email address**, titles, navigation |
 | `projects/` | one file per project: facts, colours and the whole case study |
+| `vanta.ts` | the texts and moments of the film in VANTA's case study |
 | `services.ts`, `process.ts`, `studio.ts`, `closing.ts`, `reel.ts`, `worlds.ts` | the sections of the home page |
 | `inquiry.ts` | the services people can choose and the texts of the contact page |
 
 Colours, type sizes, spacing and motion curves are in `src/styles/tokens.css`.
 
-VANTA K75 HE and AUREL H1 are prepared but not public, because their pictures and films are still missing.
-[Adding a project](documentation/adding-a-project.md) explains how to publish them.
+MARGIN and VANTA K75 HE are public. AUREL H1 is prepared but not shown, because its pictures and films are still missing.
+[Adding a project](documentation/adding-a-project.md) explains how to publish it.
 
 ## Check it
 

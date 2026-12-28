@@ -18,6 +18,13 @@
   --cobalt-deep: #0a1cc4;
   --lime: #caff49;
 
+  /* VANTA, project 01: the legends of its keys, and the orange of Esc and Enter */
+  --k75-legend: #e5e3de;
+  --k75-quiet: #a5a6ab;
+  --k75-cap: #303136;
+  --k75-skirt: #1a1b1e;
+  --k75-ember: #f4511e;
+
   /* space */
   --pad: clamp(16px, 2.5vw, 44px);
   --gutter: clamp(12px, 1.7vw, 28px);

@@ -1,0 +1,397 @@
+/* VANTA's world: black, its own typeface, and the orange of its Esc key as the only colour */
+.opening,
+.film {
+  position: relative;
+  background: #000;
+  color: var(--k75-legend);
+  font-family: var(--font-poppins), 'Avenir Next', 'Century Gothic', Arial, sans-serif;
+  --focus: var(--k75-legend);
+}
+
+/* opening */
+.opening {
+  height: 100svh;
+  min-height: 460px;
+  overflow: clip;
+}
+.picture,
+.picture img,
+.canvas,
+.canvas canvas,
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture img {
+  object-fit: cover;
+}
+.canvas {
+  /* fingers press keys, and still scroll the page */
+  touch-action: pan-y;
+}
+.canvas:not([data-live]) canvas {
+  visibility: hidden;
+}
+.canvas[data-live] canvas {
+  animation: arrive 420ms;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.wall {
+  pointer-events: none;
+  /* same shape and place as the picture, so the letters end exactly at the edge of the board */
+  mask: var(--matte) 50% 50% / cover no-repeat;
+}
+.mark {
+  position: absolute;
+  left: var(--pad);
+  width: calc(100% - 2 * var(--pad));
+  top: calc(var(--nav) + 2.4svh);
+  height: auto;
+}
+.model,
+.claim,
+.invitation {
+  position: absolute;
+  pointer-events: none;
+}
+.model {
+  left: var(--pad);
+  bottom: clamp(18px, 3.2svh, 38px);
+  margin-left: -0.04em;
+  font-weight: 500;
+  font-size: clamp(2.75rem, min(6.4vw, 12svh), 7rem);
+  letter-spacing: -0.045em;
+  line-height: 0.8;
+}
+.claim {
+  right: var(--pad);
+  bottom: calc(clamp(18px, 3.2svh, 38px) - 0.2em);
+  font-weight: 500;
+  font-size: var(--t-lede);
+  letter-spacing: -0.022em;
+  line-height: 1.16;
+}
+.claim span {
+  display: block;
+}
+.invitation {
+  display: none;
+}
+.canvas[data-live] ~ .invitation {
+  display: block;
+  left: var(--pad);
+  bottom: calc(clamp(18px, 3.2svh, 38px) + clamp(2.75rem, min(6.4vw, 12svh), 7rem) + 0.3em);
+  color: var(--k75-quiet);
+  font-size: var(--t-small);
+}
+.invitation i {
+  font-style: normal;
+}
+.invitation span + span,
+.try span + span {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .invitation span,
+  .try span {
+    display: none;
+  }
+  .invitation span + span,
+  .try span + span {
+    display: inline;
+  }
+}
+:global([data-motion='on']) :is(.mark, .model, .claim) {
+  animation: open 1100ms var(--ease-open) 180ms both;
+}
+:global([data-motion='on']) .claim {
+  animation-delay: 520ms;
+}
+@keyframes open {
+  from {
+    clip-path: inset(-10% 101% -10% -2%);
+  }
+  to {
+    clip-path: inset(-10% -4% -10% -2%);
+  }
+}
+
+/* film: without motion or without a graphics card, pictures and texts one below the other */
+.layer,
+.live {
+  display: none;
+}
+.moment img {
+  width: 100%;
+  height: auto;
+}
+.copy {
+  padding: clamp(20px, 3vw, 44px) var(--pad) clamp(56px, 8vw, 120px);
+  max-width: 44rem;
+}
+.intro .copy {
+  padding-top: clamp(56px, 8vw, 120px);
+  padding-bottom: clamp(28px, 4vw, 60px);
+}
+.copy :is(h2, h3) {
+  margin-bottom: 0.32em;
+  font-weight: 500;
+  font-size: clamp(2.1rem, 3.7vw, 3.75rem);
+  letter-spacing: -0.026em;
+  line-height: 1.04;
+}
+.copy p {
+  max-width: 36ch;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--k75-quiet);
+}
+.copy .try {
+  margin-top: 0.7em;
+  color: var(--k75-legend);
+}
+.moments {
+  display: grid;
+}
+.moments .moment {
+  grid-area: 1 / 1;
+  transition: opacity 260ms;
+}
+.after {
+  position: absolute;
+  bottom: 0;
+}
+
+/* on wide screens the pictures keep the place the film leaves for its text */
+@media (min-width: 900px) {
+  .part:not(.intro) .pin {
+    position: relative;
+  }
+  .part:not(.intro) .moment img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .part:not(.intro) .copy {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0 var(--pad) clamp(28px, 5vw, 84px);
+    width: min(100%, 36rem);
+  }
+  .part:not(.intro) .copy p {
+    max-width: 30ch;
+  }
+}
+
+/* controls are small keycaps: a skirt, a top face, the legend in the upper left. As approved */
+.editions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  pointer-events: auto;
+}
+.cap {
+  --cap: var(--k75-cap);
+  --skirt: #1c1d20;
+  padding: 2px 4px 8px;
+  border-radius: 7px;
+  background: var(--skirt);
+  color: var(--k75-legend);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: left;
+  box-shadow:
+    0 0 0 1px #000,
+    0 6px 18px rgb(0 0 0 / 0.5);
+  -webkit-tap-highlight-color: transparent;
+}
+.cap > span {
+  display: block;
+  min-width: 84px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+.cap[data-edition='chalk'] {
+  --cap: #dad6cd;
+  --skirt: #a5a199;
+  color: #26272a;
+}
+.cap[data-edition='cobalt'] {
+  --cap: #23469f;
+  --skirt: #152a63;
+}
+.cap:active,
+.cap[aria-pressed='true'] {
+  padding: 5px 4px 5px;
+}
+.cap[aria-pressed='true'] > span {
+  box-shadow: inset 0 -3px 0 var(--k75-ember);
+}
+@media (hover: hover) {
+  .cap:hover > span {
+    background: color-mix(in srgb, var(--cap), white 8%);
+  }
+}
+
+/* film: live. One stage stays on screen for the whole length, the parts only give it that length */
+:global([data-motion='on']) .film:not([data-still]) {
+  .layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  .front {
+    z-index: 2;
+    pointer-events: none;
+  }
+  .stage,
+  .frame {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .still,
+  .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* darkens the corner behind the text where the floor of the studio is lit */
+  .shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--dark, 0);
+    background: radial-gradient(ellipse 62% 78% at 0% 88%, #000 22%, rgb(0 0 0 / 0.72) 48%, transparent 100%);
+  }
+  .part {
+    z-index: 1;
+    height: calc(var(--length) * 1svh);
+    pointer-events: none;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .moment,
+  .calm {
+    display: none;
+  }
+  .live {
+    display: block;
+  }
+  .copy {
+    position: absolute;
+    left: var(--pad);
+    bottom: clamp(92px, 15svh, 150px);
+    width: min(36ch, 31vw);
+    padding: 0;
+    opacity: 0;
+  }
+  .copy:not([data-on]) .editions {
+    pointer-events: none;
+  }
+}
+/* the light bars of the status indicator show where you are */
+.bars {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(14px, 3svh, 30px);
+  display: flex;
+  gap: 7px;
+}
+.bars button {
+  padding: 19px 0;
+  pointer-events: auto;
+}
+.bars i {
+  display: block;
+  width: clamp(34px, 3.2vw, 46px);
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #3b1a0f;
+}
+.bars i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--k75-ember);
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
+}
+.frame a {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(14px, 3svh, 30px);
+  padding: 12px 0;
+  font-size: var(--t-small);
+  color: var(--k75-quiet);
+  pointer-events: auto;
+}
+.frame a:hover {
+  color: var(--k75-legend);
+}
+
+@media (max-aspect-ratio: 86/100), (max-width: 699px) {
+  .picture img {
+    object-position: 50% 42%;
+  }
+  .wall {
+    mask: none;
+  }
+  .model {
+    font-size: clamp(2.6rem, 13vw, 6rem);
+    bottom: calc(clamp(18px, 3.2svh, 38px) + 2 * 1.16 * var(--t-lede) + 0.32em);
+  }
+  .claim {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: clamp(18px, 3.2svh, 38px);
+  }
+  .invitation i {
+    display: none;
+  }
+  .canvas[data-live] ~ .invitation {
+    left: auto;
+    right: var(--pad);
+    bottom: calc(clamp(18px, 3.2svh, 38px) + 2 * 1.16 * var(--t-lede) + 1.4em);
+  }
+  :global([data-motion='on']) .film:not([data-still]) {
+    .copy {
+      right: var(--pad);
+      width: auto;
+      bottom: 108px;
+    }
+    .shade {
+      background: linear-gradient(0deg, #000 24%, rgb(0 0 0 / 0.6) 42%, transparent 62%);
+    }
+  }
+}
+@media (max-height: 560px) {
+  :global([data-motion='on']) .film:not([data-still]) .copy {
+    bottom: 70px;
+    & :is(h2, h3) {
+      font-size: 1.75rem;
+    }
+    & p {
+      font-size: 0.9375rem;
+    }
+  }
+}

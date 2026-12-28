@@ -41,8 +41,13 @@ export interface Project {
   scope: string[];
   /** the project's own world: ground and text of its opening, and its typeface */
   world: { ground: string; text: string; accent: string; scheme: 'light' | 'dark'; face?: 'gothic' };
-  /** `front`: the object of the wide picture on its own. The project's name then passes behind it */
-  hero?: { wide: Art; tall: Art; front?: string };
+  /**
+   * `front`: the object of the wide picture on its own. The project's name then passes behind it.
+   * `matte`: for an opening of its own, everything but the object, as a mask in public/projects.
+   */
+  hero?: { wide: Art; tall: Art; front?: string; matte?: string };
+  /** a first screen that only this project has, registered in sections/case/custom.tsx */
+  opening?: string;
   share?: string;
   live?: { href: string; label: string };
   meta: { title: string; description: string };

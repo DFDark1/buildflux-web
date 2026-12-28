@@ -12,6 +12,7 @@ This is a description of what the site does, for the person who writes or checks
 | Contact form | works in the visitor's browser. Nothing is sent to the studio's server. On request it opens an email in the visitor's own application |
 | Stored on the visitor's device | the unfinished brief, in `sessionStorage` under `buildflux-brief`, until the tab is closed. In the MARGIN demonstration under `/live/margin/`: comments and approvals people make there, in `localStorage` under `margin-demo`, until they reset the demo or clear their browser |
 | Read from the visitor's device | whether it asks for less motion or less data, and the name of its graphics driver, to choose between live 3D and pictures. None of it leaves the browser |
+| Typing | while VANTA's keyboard is on screen, its keys move with the keys the visitor presses. Nothing about them is kept or sent, and text fields are left out |
 | Server logs | whatever the hosting company, Vercel, records by itself, usually IP address, time and page |
 
 The people, comments and companies in the MARGIN demonstration are invented. Nothing that visitors enter there leaves their device.
@@ -35,9 +36,11 @@ There is room for these links in the last line of the footer (`src/sections/home
 | Material | Source |
 | --- | --- |
 | MARGIN: identity, interface, artwork, film | the studio's own project |
-| Further renders of the same scenes | made for this site from MARGIN's scene files |
+| VANTA K75 HE: product, wordmark, model, film, live keyboard | the studio's own project |
+| Further renders of the same scenes | made for this site from the scene files of MARGIN and VANTA |
 | Mona Sans, as "BF Sans" | SIL Open Font License 1.1, licence in `src/fonts` |
 | Special Gothic | SIL Open Font License 1.1, licence in `src/fonts` |
-| Next.js, React | MIT License |
+| Poppins | SIL Open Font License 1.1, licence in `src/fonts` |
+| Next.js, React, three.js | MIT License |
 
 There are no stock photographs, no artificial testimonials and no logos of other companies.

@@ -16,7 +16,6 @@ import { LETTER, LINE } from '../../src/sections/home/title/metrics';
 const tall = innerHeight > innerWidth;
 const W = tall ? 900 : 1600;
 const H = tall ? 1600 : 900;
-const RAD = Math.PI / 180;
 const PAPER_BG = '#f1efea';
 const INK = '#0c0c0d';
 
@@ -40,15 +39,8 @@ const metal = (pose: Pose | null) => {
 
 /** the single line the film starts and ends with */
 const FIRST = tall ? { x: 146, y: 380, w: 84, h: 840 } : { x: 568, y: 130, w: 64, h: 640 };
-/** gap between the stem and the curve */
-const GAP = FIRST.w * 0.3;
 /** the name at the end */
 const NAME = tall ? { x: 96, y: 316, w: 708, h: 968, s: 50, g: 15 } : { x: 212, y: 156, w: 1176, h: 588, s: 56, g: 17 };
-/**
- * The part of a landscape picture that the portrait film shows: x of its centre, in landscape pixels.
- * Must agree with the crops in compose.mjs.
- */
-const CROP = { macro: 610, mono: 800 };
 /** where the dividing line of the comparison stands in the last frame before the name */
 const LINE_AT = tall ? 262 : 447;
 /** the two versions, for the portrait film */
@@ -59,30 +51,15 @@ const sizeOf = (h: number) => (h * 1.045) / 4.777;
 const middleOf = (y: number, h: number) => y + h / 2 + (2.245 - 4.777 / 2) * sizeOf(h);
 
 const shots: Record<string, (f: number, n: number) => void> = {
-  /** a line; a second line beside it opens into the B; the camera closes in to where the macro begins */
-  letter(f, n) {
+  /** the first line opens until there is nothing but black, and VANTA begins in it */
+  line(f, n) {
     ground(PAPER_BG);
-    const size = sizeOf(FIRST.h);
-    const cy = middleOf(FIRST.y, FIRST.h);
-    const enter = smoother(span(f, 5, 18));
-    const open = inOut(span(f, 12, 40));
-    const push = inOut(span(f, 36, n - 1));
-    const angle = mix(LINE + 0.5, LETTER, open) + mix(0, -36 * RAD - LETTER, push);
-    const ext = extentAt(angle);
-    // the macro starts here: 135 mm lens, 7 units away, looking at (-1.02, .92)
-    const unit = (135 / 36) * (1600 / 7);
-    const end = { size: unit * zoom, x: W / 2 + (1.02 * unit + (tall ? 800 - CROP.macro : 0)) * zoom, y: H / 2 + 0.92 * unit * zoom };
-    const s = Math.exp(mix(Math.log(size), Math.log(end.size), push));
-    const k = s / size; // everything on the wall grows with the camera
-    const from = { x: FIRST.x + FIRST.w + GAP - ext.min * size, y: cy };
-    const p = (k - 1) / (end.size / size - 1);
-    const x = mix(from.x, end.x, p);
-    const y = mix(from.y, end.y, p);
-    flat.fillStyle = INK;
-    const lx = x + (FIRST.x - from.x) * k;
-    const ly = y + (FIRST.y - from.y) * k;
-    flat.fillRect(lx, ly, FIRST.w * k, FIRST.h * k);
-    metal(enter > 0 ? { angle, twist: (1 - open) * 0.35 * enter, tilt: 0, x, y, size: s, distance: mix(17, 7, push), grow: Math.max(0.01, enter), shadow: smooth(span(f, 20, 40)) * (1 - 0.4 * push) } : null);
+    metal(null);
+    const open = inOut(span(f, 3, n - 1));
+    const x = mix(FIRST.x, 0, open);
+    const y = mix(FIRST.y, 0, open);
+    flat.fillStyle = `rgb(${mix(12, 0, open)} ${mix(12, 0, open)} ${mix(13, 0, open)})`;
+    flat.fillRect(x, y, mix(FIRST.x + FIRST.w, W, open) - x, mix(FIRST.y + FIRST.h, H, open) - y);
   },
 
   /** seven tubes become seven rings; the last ring lands where the lid of the jar will be */

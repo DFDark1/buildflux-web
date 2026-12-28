@@ -10,10 +10,11 @@ const week = 'public, max-age=604800, stale-while-revalidate=2592000';
  * The page may only load things from its own address: no trackers, fonts or scripts from elsewhere.
  * Whatever is added later (analytics, a form service) has to be allowed here on purpose.
  * Inline scripts are allowed because the pages are static and Next.js writes some into them.
+ * 'wasm-unsafe-eval' allows WebAssembly, and only that: the decoder of VANTA's model is written in it.
  */
 const policy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self' data:",

@@ -21,14 +21,14 @@ export const services: Service[] = [
     title: ['3D product', 'visualization'],
     text: 'Photorealistic product imagery built around the details that make a product distinctive.',
     capabilities: ['Hard-surface modeling', 'Product rendering', 'Material development', 'Product variations', 'Studio lighting'],
-    picture: { src: 'studio/mono-cap', alt: 'Rendered close view of a black jar lid and a white bottle with MONO lettering in low sunlight.', focus: '50% 62%' },
+    picture: { src: 'vanta/macro', alt: 'Rendered close view of an orange Esc key among black keys. The fine grain of the plastic is visible.', focus: '50% 38%' },
   },
   {
     id: 'animation',
     title: ['Product', 'animation'],
     text: 'Cinematic motion that reveals how products look, move and work.',
     capabilities: ['Product commercials', 'Exploded-view animations', 'Mechanical demonstrations', 'Launch films', 'Social media product sequences'],
-    picture: { src: 'studio/reel', alt: 'A frame from a product film: steel and brass tubes close up.' },
+    picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '66% 50%' },
     film: '/video/service-animation.mp4',
   },
   {

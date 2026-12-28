@@ -1,6 +1,6 @@
 # Architecture
 
-Next.js (App Router), React, TypeScript and CSS Modules. There is no animation library, 3D library or UI kit: at runtime the site depends on `next`, `react` and `react-dom` only.
+Next.js (App Router), React, TypeScript and CSS Modules. There is no animation library and no UI kit. Besides `next`, `react` and `react-dom` the site uses `three`, for one thing: VANTA's keyboard, which was built with it. It is loaded only when the keyboard comes near the screen.
 
 ```
 src/
@@ -8,7 +8,7 @@ src/
   content/      all texts and project data
   sections/     the parts of the pages: home/, case/, contact/, lost/
   components/   navigation, links, pictures, wordmark
-  graphics/     letterforms and the renderer for the sculpture
+  graphics/     letterforms, the renderer for the sculpture (ribbon/) and VANTA's keyboard (k75/)
   animations/   the shared frame loop, springs, pinned scenes, resizing
   hooks/        useMotion (does this visitor want motion?), useMedia
   styles/       tokens, base, page transitions
@@ -32,6 +32,18 @@ Every page is static HTML. Texts, pictures and the complete name are in the docu
 
 "How a project moves" and MARGIN's model work the same way, with stills from `creative/scripts/steps.mjs`.
 
+## The keyboard
+
+VANTA K75 HE was finished and approved before it came to this site. Its model, light and choreography are used unchanged: `product.js`, `timeline.js`, `shaders.js` and `scene.json` in `src/graphics/k75`, and the model in `public/projects/vanta/live`, are byte-for-byte copies from `VANTA-K75/web-test`. A unit test compares them. When the project changes, copy the files again.
+
+Around them:
+
+- `place.ts` gives an element on the page the live keyboard while it is on screen. It fetches the program (about 180 KB) and the model (about 330 KB) when the element comes within a window or two. Without a graphics card, or when the visitor's browser asks to save data, it does nothing and the pictures stay.
+- `stage.ts` puts the keyboard on a canvas. There is one per visit, and it moves to whichever place is on screen: the scene on the home page, the opening of the case study, the film. It draws only when something changes, lowers its resolution when a device is slow, and hands over to the pictures when that does not help.
+- `keys.ts` knows which key is where on the board and which key of the visitor's keyboard belongs to it. Typing is followed, never intercepted: the page still gets every key press, and text fields are left alone.
+
+The film (`sections/case/vanta/Film.tsx`) is a function of the scroll position. The scene on the home page (`sections/home/more/Vanta.tsx`) shows its first seconds.
+
 ## Motion
 
 - `onTick`: one animation frame loop for the whole site
@@ -54,4 +66,4 @@ The bar is painted twice, in ink and in bone, and each copy is cut to the part o
 
 ## Security
 
-`next.config.ts` sends a Content-Security-Policy that allows the site's own address only. Analytics, embedded videos or an external form service have to be added there on purpose.
+`next.config.ts` sends a Content-Security-Policy that allows the site's own address only. It also allows WebAssembly (`'wasm-unsafe-eval'`), because the decoder of VANTA's model is written in it. Analytics, embedded videos or an external form service have to be added there on purpose.

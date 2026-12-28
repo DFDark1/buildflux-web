@@ -19,7 +19,7 @@ const only = process.argv.slice(2);
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
-const PAGES = ['/', '/work/margin', '/contact'];
+const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
 
 const results = [];
 const browser = await chromium.launch({ args: GL });
@@ -78,18 +78,18 @@ const groups = {
   async routes(check) {
     const get = (p, o) => fetch(BASE + p, { redirect: 'manual', ...o });
     for (const p of PAGES) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
-    for (const p of ['/work/vanta', '/work/aurel', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
+    for (const p of ['/work/aurel', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
     await check('/work leads to the work', async () => {
       const r = await get('/work');
       is([307, 308].includes(r.status) && r.headers.get('location').endsWith('/#work'), `went to ${r.headers.get('location')}`);
     });
     await check('the live MARGIN build is served', async () => same((await get('/live/margin/index.html')).status, 200, 'status'));
     await check('unfinished projects are not mentioned anywhere public', async () => {
-      for (const p of [...PAGES, '/sitemap.xml']) is(!/vanta|aurel/i.test(await (await get(p)).text()), `found on ${p}`);
+      for (const p of [...PAGES, '/sitemap.xml']) is(!/aurel/i.test(await (await get(p)).text()), `found on ${p}`);
     });
     await check('sitemap lists the public pages', async () => {
       const x = await (await get('/sitemap.xml')).text();
-      same((x.match(/<loc>/g) ?? []).length, 3, 'entries');
+      same((x.match(/<loc>/g) ?? []).length, PAGES.length, 'entries');
     });
     await check('search engines stay out until the site has its domain, then they get the sitemap', async () => {
       const [robots, sitemap, home] = await Promise.all(['/robots.txt', '/sitemap.xml', '/'].map(async (p) => (await get(p)).text()));
@@ -208,7 +208,7 @@ const groups = {
     await check('jumping to #work lands in the scene', async () => {
       await to(page, 0);
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
-      await until(() => page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not visible');
+      await until(() => page.getByRole('link', { name: 'Read the case study of MARGIN' }).isVisible(), 'scene not visible');
     });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
@@ -304,7 +304,7 @@ const groups = {
       // where the page really is when it is left: Playwright may scroll a little to reach the link
       await page.exposeFunction('leaving', (y) => (left = y));
       await page.evaluate(() => addEventListener('click', () => window.leaving(scrollY), { capture: true, once: true }));
-      await page.getByRole('link', { name: 'Read the case study' }).click();
+      await page.getByRole('link', { name: 'Read the case study of MARGIN' }).click();
       await page.waitForURL('**/work/margin');
       await page.waitForTimeout(1200);
       same(await page.evaluate(() => Math.round(scrollY)), 0, 'scroll');
@@ -318,7 +318,7 @@ const groups = {
       await page.waitForTimeout(1500);
       const y = await page.evaluate(() => scrollY);
       is(left > 2000 && Math.abs(y - left) < 3, `left at ${left}, came back to ${y}`);
-      is(await page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene not back');
+      is(await page.getByRole('link', { name: 'Read the case study of MARGIN' }).isVisible(), 'scene not back');
       return `at ${Math.round(y)} px`;
     });
     await check('Forward goes back in, where it was left', async () => {
@@ -394,6 +394,173 @@ const groups = {
       is(!log.hosts.size, [...log.hosts].join());
     });
     await context.close();
+  },
+
+  /** The keyboard: its scene on the home page, its case study, and the hands of the visitor. */
+  async vanta(check) {
+    const { page, context, log } = await open('/');
+    const state = () => page.evaluate(() => window.buildfluxKeyboard?.state);
+    const held = async () => (await state()).held.sort().join();
+    const down = async (sel, windows) => page.evaluate(([q, v]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY + v * innerHeight, behavior: 'instant' }), [sel, windows]);
+    /** the second of the film that is shown once the camera has arrived */
+    const second = async () => {
+      await page.waitForTimeout(120);
+      await until(async () => {
+        const s = await state();
+        return s && Math.abs(s.t - s.goal) < 0.004;
+      }, 'the film does not come to rest');
+      return (await state()).t;
+    };
+    const SCENE = '[aria-labelledby="project-vanta"]';
+    const words = () => page.locator(`${SCENE} [data-on]`).count();
+
+    await check('nothing of the keyboard is loaded at the top of the home page', async () => {
+      same(await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /k75\.glb|ltc\.bin/.test(r.name)).length), 0, 'files');
+    });
+    await check('the light comes on with the scroll, and goes out again', async () => {
+      await down(SCENE, 1);
+      await page.waitForSelector(`${SCENE} [data-live]`, { timeout: 20_000 });
+      const early = await second();
+      same(await words(), 0, 'words before the light');
+      await down(SCENE, 3);
+      const late = await second();
+      is(early > 1 && early < 3.5 && late > 6.7, `seconds ${early} and ${late}`);
+      await until(async () => (await words()) > 0, 'the words do not appear');
+      await down(SCENE, 1);
+      is(Math.abs((await second()) - early) < 0.02, 'not the same moment on the way back');
+      await down(SCENE, 3.2);
+      await second();
+    });
+    await check('keys go down with typing and come up again', async () => {
+      await page.keyboard.down('KeyB');
+      await page.keyboard.down('Shift');
+      await until(async () => (await held()) === 'B,LShift', 'not held');
+      await page.keyboard.up('KeyB');
+      await page.keyboard.up('Shift');
+      await until(async () => (await held()) === '', 'still held');
+    });
+    await check('keys give way under the mouse', async () => {
+      const seen = new Set();
+      for (let x = 260; x < 1200; x += 60) {
+        await page.mouse.move(x, 180 + (x - 260) * 0.27);
+        await page.waitForTimeout(30);
+        seen.add(await held());
+      }
+      seen.delete('');
+      is(seen.size >= 9, `only ${[...seen].join(' ')}`);
+      await page.mouse.move(700, 880);
+      await until(async () => (await held()) === '', 'a key stays down');
+    });
+    await check('the case study opens with the live keyboard, and there is only one', async () => {
+      await page.getByRole('link', { name: 'Read the case study of VANTA' }).click();
+      await page.waitForURL('**/work/vanta');
+      await page.waitForSelector('header [data-live] canvas', { timeout: 20_000 });
+      same(await page.locator('canvas').count(), 1, 'canvases');
+      same(await page.getByRole('heading', { level: 1 }).innerText().then((t) => t.replace(/\s+/g, ' ').trim()), 'VANTA K75 HE', 'name');
+      is(await page.getByText('Self-initiated concept, 2026').isVisible(), 'not called a concept');
+    });
+    const FILM = '[aria-labelledby="film-title"]';
+    const text = (t) => page.getByRole('heading', { name: t }).evaluate((e) => +getComputedStyle(e.parentElement).opacity);
+    await check('scrolling is the time of the film, there and back', async () => {
+      await down(FILM, 0);
+      const seconds = [];
+      for (const v of [0.05, 3, 6.6, 10, 6.6, 0.05]) {
+        await down(FILM, v);
+        seconds.push(await second());
+      }
+      const [a, b, c, d, e, f] = seconds;
+      is(a < 7 && b > 11 && c > 19 && c < 22 && d > 26, `seconds ${seconds.map((x) => x.toFixed(1))}`);
+      is(Math.abs(c - e) < 0.02 && Math.abs(a - f) < 0.02, 'not the same moments on the way back');
+    });
+    await check('each scene shows its own text', async () => {
+      for (const [bar, title] of [['Scene 1, Magnetic switch', 'Nothing touches.'], ['Scene 2, Inside', 'Eleven layers, eight screws.'], ['Scene 3, Editions', 'Three editions.']]) {
+        await page.getByRole('button', { name: bar }).click();
+        await until(async () => (await text(title)) > 0.98, `${title} stays hidden`);
+        const others = await Promise.all(['Now take it apart.', 'Nothing touches.', 'Eleven layers, eight screws.', 'Three editions.'].filter((t) => t !== title).map(text));
+        is(Math.max(...others) === 0, `another text next to ${title}`);
+      }
+    });
+    await check('the cut switch goes down with K and with the pointer', async () => {
+      await page.getByRole('button', { name: 'Scene 1, Magnetic switch' }).click();
+      await until(async () => (await text('Nothing touches.')) > 0.98, 'not there');
+      await second();
+      await page.keyboard.down('KeyK');
+      await until(async () => (await held()) === 'K', 'K does nothing');
+      await page.keyboard.up('KeyK');
+      await until(async () => (await held()) === '', 'K stays down');
+      await page.mouse.move(1000, 500);
+      await page.waitForTimeout(80);
+      same(await held(), '', 'held without a click');
+      await page.mouse.down();
+      await until(async () => (await held()) === 'K', 'a click does nothing');
+      await page.mouse.up();
+      await until(async () => (await held()) === '', 'stays down');
+    });
+    await check('an edition can be chosen from the keyboard, and Tab brings the film along', async () => {
+      await page.getByRole('button', { name: 'Cobalt' }).focus();
+      await until(async () => (await text('Three editions.')) > 0.98, 'the film stays where it was');
+      await page.keyboard.press('Enter');
+      await until(async () => (await state()).edition === 2 && (await page.getByRole('button', { name: 'Cobalt' }).getAttribute('aria-pressed')) === 'true', 'not cobalt');
+    });
+    await check('the film can be skipped, and does not cover what follows', async () => {
+      await page.getByRole('link', { name: 'Skip the film' }).click();
+      await page.waitForTimeout(500);
+      const top = await page.evaluate(() => {
+        const h = [...document.querySelectorAll('h2')].find((e) => e.textContent === 'Complete on the inside').getBoundingClientRect();
+        const hit = document.elementFromPoint(h.left + 20, h.top + 10);
+        return [h.top > 0 && h.top < innerHeight, hit?.textContent.startsWith('Complete')];
+      });
+      same(top.join(), 'true,true', 'next section on screen, not covered');
+    });
+    await check('typing on another page is left alone', async () => {
+      await page.getByRole('link', { name: /Start a project/ }).last().click();
+      await page.waitForURL('**/contact');
+      await page.waitForTimeout(1500);
+      await page.getByLabel('Your name').pressSequentially('Robin');
+      same(await page.getByLabel('Your name').inputValue(), 'Robin', 'name');
+      same(await held(), '', 'keys held');
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+
+    const phone = await open('/work/vanta', { size: [390, 844], touch: true });
+    await check('on a phone a finger presses a key, and the page still scrolls', async () => {
+      await phone.page.waitForSelector('header [data-live]', { timeout: 20_000 });
+      is(await phone.page.getByText('Tap a key.').isVisible(), 'no invitation');
+      const keys = () => phone.page.evaluate(() => window.buildfluxKeyboard.state.held.join());
+      const cdp = await phone.context.newCDPSession(phone.page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 270, y: 440 }] });
+      await until(async () => (await keys()) !== '', 'nothing goes down');
+      for (let y = 430; y > 200; y -= 20) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 270, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await until(async () => (await keys()) === '', 'a key stays down');
+      is((await phone.page.evaluate(() => scrollY)) > 60, 'the page did not move');
+    });
+    await phone.context.close();
+
+    for (const [what, how] of [['without motion', { motion: 'reduce' }], ['without a graphics card', { graphics: false, wait: 1200 }], ['without JavaScript', { js: false, wait: 300 }]]) {
+      const plain = await open('/work/vanta', how);
+      await check(`${what} there are pictures and all texts, one below the other`, async () => {
+        same(await plain.page.locator('canvas').count(), 0, 'canvases');
+        // without scripts nobody has said yet whether there is a graphics card, so the words wait in their pinned places
+        if (how.js === false) return is((await plain.page.locator(FILM).innerText()).includes('Eleven layers'), 'texts missing');
+        let last = -1;
+        for (const t of ['Now take it apart.', 'Nothing touches.', 'Eleven layers, eight screws.', 'Three editions.']) {
+          const h = plain.page.getByRole('heading', { name: t });
+          is(await h.isVisible(), `${t} hidden`);
+          const { y } = await h.boundingBox();
+          is(y > last, `${t} out of order`);
+          last = y;
+        }
+        await plain.page.getByRole('button', { name: 'Chalk' }).click();
+        await until(async () => plain.page.getByAltText('The keyboard in the Chalk edition.').isVisible(), 'no picture of Chalk');
+        is(!plain.log.errors.length, plain.log.errors.join(' | '));
+      });
+      await plain.context.close();
+    }
   },
 
   async inquiry(check) {
@@ -617,11 +784,17 @@ const groups = {
         await page.waitForTimeout(2300);
         // as wide as the words are, as high as their line
         const box = (selector, words = true) => page.evaluate(([q, t]) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
-          const r = document.createRange();
-          r.selectNodeContents(e);
           const outer = e.getBoundingClientRect();
-          const inner = t ? r.getBoundingClientRect() : outer;
-          return [inner.left, outer.top, inner.right, outer.bottom].map(Math.round);
+          if (!t) return [outer.left, outer.top, outer.right, outer.bottom].map(Math.round);
+          // only words that can be seen, not the ones for screen readers
+          const rects = [];
+          const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('.sr-only') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+          for (let n = words.nextNode(); n; n = words.nextNode()) {
+            const r = document.createRange();
+            r.selectNodeContents(n);
+            rects.push(...r.getClientRects());
+          }
+          return [Math.min(...rects.map((r) => r.left)), outer.top, Math.max(...rects.map((r) => r.right)), outer.bottom].map(Math.round);
         }), [selector, words]);
         const apart = (a, b, what) => {
           for (const x of a) for (const y of b) is(x[2] <= y[0] || y[2] <= x[0] || x[3] <= y[1] || y[3] <= x[1], `${what}: ${x} and ${y}`);
@@ -632,6 +805,15 @@ const groups = {
         apart(links, hint, 'links and hint');
         apart(pins, name, 'pin and project name');
         apart(pins, line, 'pin and headline');
+        const V = '[aria-labelledby="project-vanta"]';
+        await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight - 40, behavior: 'instant' }); }, V);
+        await page.waitForFunction((q) => document.querySelector(`${q} [data-live]`) && document.querySelector(`${q} [data-on]`), V, { timeout: 15_000 });
+        await page.waitForTimeout(1500);
+        const [project, invite, claim, link] = await Promise.all([box(`${V} [data-on] > p:first-of-type`), box(`${V} [data-on] > p:last-of-type`), box(`${V} h2 > span:not(.sr-only)`), box(`${V} [data-on] a`)]);
+        same([project, invite, claim, link].map((x) => x.length).join(), '1,1,2,1', 'project, invitation, claim, link');
+        apart(project, [...invite, ...claim], 'name of the project');
+        apart(link, [...invite, ...claim], 'link');
+        apart(invite, claim, 'invitation and claim');
         await page.evaluate(() => { const r = document.querySelector('[aria-labelledby="process-title"] > div').getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight - 40, behavior: 'instant' }); });
         await page.waitForFunction(() => document.querySelector('[aria-labelledby="process-title"] [data-words][data-on] h3')?.textContent === 'Deliver', null, { timeout: 10_000 });
         await page.locator('[aria-labelledby="process-title"] [data-words][data-on] h3').waitFor();
@@ -653,7 +835,7 @@ const groups = {
       same(await page.$eval('[data-title-stage]', (e) => getComputedStyle(e).position), 'relative', 'position');
     });
     await check('both scenes, all worlds and all steps can be read', async () => {
-      for (const t of ['We make', 'A better way', 'Motion ident', 'You send a written brief', 'You receive the agreed files']) is(await page.getByText(t).first().isVisible(), `${t} hidden`);
+      for (const t of ['We make', 'A better way', 'Motion ident', 'Eighty-two keys.', 'You send a written brief', 'You receive the agreed files']) is(await page.getByText(t).first().isVisible(), `${t} hidden`);
     });
     await check('nothing keeps moving by itself', async () => {
       await page.waitForTimeout(600);
@@ -668,7 +850,7 @@ const groups = {
     const off = await open('/', { js: false, wait: 200 });
     await check('without JavaScript the home page can be read', async () => {
       const t = await off.page.locator('main').innerText();
-      for (const s of ['We make', 'A better way', 'MARGIN needed', 'What you can commission', 'BuildFlux is an independent']) is(t.includes(s), `missing ${s}`);
+      for (const s of ['We make', 'A better way', 'Eighty-two keys.', 'MARGIN needed', 'What you can commission', 'BuildFlux is an independent']) is(t.includes(s), `missing ${s}`);
       is(await off.page.locator('[data-title-stage] picture img').first().isVisible(), 'no still picture');
     });
     await off.page.goto(`${BASE}/contact`);
@@ -683,7 +865,7 @@ const groups = {
       same(await flat.page.$eval('[data-title-stage]', (e) => e.dataset.webgl), 'off', 'state');
       is(await flat.page.locator('[data-title-stage] picture img').first().isVisible(), 'no still');
       await flat.page.getByRole('heading', { name: 'A better way to see feedback.' }).scrollIntoViewIfNeeded();
-      is(await flat.page.getByRole('link', { name: 'Read the case study' }).isVisible(), 'scene missing');
+      is(await flat.page.getByRole('link', { name: 'Read the case study of MARGIN' }).isVisible(), 'scene missing');
     });
     await check('and there are no errors', async () => is(!flat.log.errors.length, flat.log.errors.join(' | ')));
     await flat.context.close();
@@ -726,14 +908,14 @@ const groups = {
       same(await broken.page.$eval('[data-title-stage]', (e) => e.dataset.phase), 'still', 'phase');
       const [a, b] = await Promise.all(['We make', 'A better way'].map(async (t) => broken.page.getByText(t).first().boundingBox()));
       is(b.y > a.y + a.height, 'scenes overlap');
-      for (const t of ['MARGIN needed', 'You send a written brief', 'BuildFlux is an independent']) is(await broken.page.getByText(t).first().isVisible(), `${t} hidden`);
+      for (const t of ['MARGIN needed', 'Eighty-two keys.', 'You send a written brief', 'BuildFlux is an independent']) is(await broken.page.getByText(t).first().isVisible(), `${t} hidden`);
     });
     await broken.context.close();
   },
 
   async axe(check) {
     const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-    for (const [path, motion, scrolls] of [['/', 'no-preference', [0, 2300, 4300]], ['/', 'reduce', [0]], ['/work/margin', 'reduce', [0]], ['/contact', 'reduce', [0]], ['/nowhere', 'reduce', [0]]]) {
+    for (const [path, motion, scrolls] of [['/', 'no-preference', [0, 2300, 4300]], ['/', 'reduce', [0]], ['/work/vanta', 'no-preference', [0, 5200, 9000, 13400]], ['/work/vanta', 'reduce', [0]], ['/work/margin', 'reduce', [0]], ['/contact', 'reduce', [0]], ['/nowhere', 'reduce', [0]]]) {
       const { page, context } = await open(path, { motion, wait: 1800 });
       await page.evaluate(source);
       for (const y of scrolls)

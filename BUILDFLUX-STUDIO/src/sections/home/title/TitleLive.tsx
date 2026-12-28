@@ -143,7 +143,7 @@ export function TitleLive({ children, name, still, prelude, vars }: Props) {
               <p>{margin.summary}</p>
               <p className={styles.actions}>
                 <ArrowLink href={`/work/${margin.slug}`} strong>
-                  Read the case study
+                  Read the case study<span className="sr-only"> of {margin.name}</span>
                 </ArrowLink>
                 <ArrowLink href={margin.live!.href} external>
                   {margin.live!.label}
