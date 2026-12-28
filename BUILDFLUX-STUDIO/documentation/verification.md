@@ -7,39 +7,42 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 122 of 122 pass |
-| Browser checks (`npm run test:e2e`) | 278 of 278 pass |
-| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (six positions, and without motion), all project pages, the contact page and the 404 page |
+| Unit tests (`npm test`) | 137 of 137 pass |
+| Browser checks (`npm run test:e2e`) | 450 of 450 pass |
+| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (seven positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 28 December 2026 all browser checks were repeated against www.buildflux.dev and pass there too. Vercel reports no errors |
+| The published site | on 28 December 2026 all browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
 | Group | Checks | |
 | --- | --- | --- |
-| routes | 13 | pages, 404, redirects, titles, share pictures, sitemap, robots, links between them |
+| routes | 24 | pages, 404, redirects, titles, share pictures, sitemap, robots, links between them |
 | links | 2 | every link on every page leads somewhere |
 | clear | 12 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, nothing pinned, how far down the services are |
 | hero | 2 | nothing on the first screen moves while the page wakes up |
-| home | 12 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and its player, services, steps, the marked section in the bar |
+| home | 14 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and its player, services with what one gets, what we did for each project, the questions, steps, the marked section in the bar |
+| services | 11 | the page of each service, its first picture, the way to a brief with the right box ticked, and back from the projects |
+| portfolio | 7 | every link from `/portfolio` stays inside, and no page there names an address, has a form or offers one, on the page or in its source. It stays out of search engines |
+| configurator | 10 | "Make your own": links that open the right version, drag and click, views, taking it apart, the saved picture, only with the keyboard, nonsense in the address, on a phone |
 | history | 7 | into a project, Back and Forward with scroll position, reload, the way back to the work, a service link into the form |
 | margin | 6 | model, its pin in windows of any size, comparison by keyboard and pointer, the demo inside the page |
-| vanta | 14 | the four animations and their buttons, typing, mouse, touch, pictures without motion, graphics card or JavaScript |
+| vanta | 14 | the animations and their buttons, typing, mouse, touch, pictures without motion, graphics card or JavaScript |
 | inquiry | 14 | see below |
 | keyboard | 2 | skip link, reading order, visible focus that is never under the bar |
 | phone | 6 | menu, films cut for the phone, touch targets of 44 px, turning the phone |
 | again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
-| whole | 32 | every part of the home page and of all projects fits the window, at eight computer sizes |
-| sharp | 20 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
-| bar | 14 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
-| reach | 12 | every link and button can be hit in its middle and near its edges, on every page |
-| sizes | 46 | nine screen sizes on five pages: no sideways overflow, nothing cut off |
+| whole | 64 | every part of the home page and of all projects fits the window, at eight computer sizes |
+| sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
+| bar | 24 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
+| reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
+| sizes | 91 | nine screen sizes on ten pages: no sideways overflow, nothing cut off |
 | collisions | 19 | nothing on the first screen lies on anything else or is cut off, at nineteen window sizes |
 | calm | 3 | less motion: nothing live, nothing moving, everything readable |
 | plain | 4 | no JavaScript, no WebGL, no graphics card |
-| loading | 13 | nothing jumps when the pictures arrive, slow scripts, scripts that never arrive |
-| axe | 15 | accessibility rules |
+| loading | 21 | nothing jumps when the pictures arrive, slow scripts, scripts that never arrive |
+| axe | 21 | accessibility rules |
 
 ### Inquiry
 
@@ -81,10 +84,10 @@ This is the question that ended the first version of the site. Both versions, me
 
 | | First version | This one |
 | --- | --- | --- |
-| Length of the home page | 21 screens | 9 screens |
+| Length of the home page | 21 screens | 10 screens |
 | Screens on which the page stands still while something happens | 11 | 0 |
 | Until the first project is named and described | 2.5 screens | 1.3 screens |
-| Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.1 screens |
+| Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.4 screens |
 | Headings that name their section | few | all |
 
 These are counts, not proof. **Nobody outside has been asked yet.** Ten seconds with somebody who does not know the studio will say more than this table.
@@ -109,6 +112,14 @@ What this round changed, among other things:
 | It was easy to miss what MARGIN is | the line that says it is larger and in MARGIN's lime |
 | A short film looped without a way to stop it | it plays once |
 | The logo on the brief looked broken until the form was filled in | the preview says what it is, with the complete logo |
+| On many screens a black gap stood between the name and the headline, and the pictures below were small | the pictures and the name take that height |
+| Beside each project most of a column was empty | it says what we did |
+| The showreel began as a black box, almost a whole screen of it on a phone, and AUREL was missing | it begins with AUREL's volume wheel |
+| The services were a list of terms | each says what one gets and what we need, and has a page of its own |
+| Nobody said what happens after a brief, what it costs or why the brands are invented | "What happens next" and "Good to know" |
+| Project pages ended without a way on for somebody who wants the same | they name the services they are an example of |
+| From an address with a query, links to a place on the same page changed the address and stayed where they were | `Go.tsx` goes there itself |
+| Straight from above, the letters on the Tab key sank into the key | letters are drawn a tenth of a millimetre higher |
 
 ## Not checked
 
@@ -120,7 +131,8 @@ What this round changed, among other things:
 
 ## Known limits
 
-- AUREL H1 has photographs only. There is no film of it and no version for the browser, so its part of the site does not move.
+- AUREL H1 has photographs only. In the showreel the camera moves over them. There is no film of it and no version for the browser.
+- The colours in "Make your own" beyond the three finishes were chosen by eye for this site. They are not part of the approved product.
 - All three projects are the studio's own concepts, and the site says so. There is no work for clients to show yet.
 - `/api/inquiry` has no rate limit of its own. Add one at the host before switching to server delivery.
 - There is no legal notice and no privacy page. See [Privacy and legal](privacy-and-legal.md).

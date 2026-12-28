@@ -25,13 +25,20 @@ Any host that runs Node.js works too: `npm install && npm run build && npm start
 ## Still to do
 
 - [ ] Legal notice and privacy text, see [Privacy and legal](privacy-and-legal.md)
-- [ ] Decide on the hosting plan. The account is on the free Hobby plan, which Vercel's [terms](https://vercel.com/legal/terms) (section 4) limit to personal or non-commercial use. A studio site that looks for clients probably needs the Pro plan or another host
+- [ ] Decide on the hosting plan. The account is on the free Hobby plan, which Vercel's [terms](https://vercel.com/legal/terms) (section 4) limit to personal or non-commercial use. A studio site that looks for clients probably needs the Pro plan or another host. Settle this before the first client
+- [ ] Read the promises on `/contact` ("What happens next") and under "Good to know" on the home page, and change what does not hold
 - [ ] Send yourself a test brief from `/contact`
 - [ ] Look at the site on real phones, and in Safari and Firefox. The numbers in [Verification](verification.md) come from an emulated phone
 - [ ] Show the home page to somebody who does not know the studio, and ask them after ten seconds what it does
 - [ ] Read the texts once more as if you were a client
 - [ ] Test the share pictures by sending the link to yourself
 - [ ] Submit `https://www.buildflux.dev/sitemap.xml` to the search engines
+
+## Links for marketplaces
+
+Give marketplaces such as Upwork `https://www.buildflux.dev/portfolio` or a page below it, never the home page. These pages have no contact details, which such platforms do not allow before there is a contract. The rest of the site does have them, so ask the platform's support if you want to be certain that this is enough for them.
+
+`https://www.buildflux.dev/portfolio/vanta#make-your-own` leads straight to the configurator.
 
 ## Inquiries
 
