@@ -1,0 +1,184 @@
+{
+ "checks": [
+  {
+   "check": "file reopens in this Blender",
+   "ok": true,
+   "info": "5.3.1, 210 MB"
+  },
+  {
+   "check": "no external files needed",
+   "ok": true,
+   "info": "all materials procedural"
+  },
+  {
+   "check": "seven photo scenes with camera, light and pose",
+   "ok": true,
+   "info": "7"
+  },
+  {
+   "check": "no keyframes yet",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "every product part hangs on the root",
+   "ok": true,
+   "info": "81 parts"
+  },
+  {
+   "check": "scene scale is metric, 1 unit = 1 m",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "swivel right moves cup, yoke and pivots, nothing left",
+   "ok": true,
+   "info": "38"
+  },
+  {
+   "check": "swivel left moves cup, yoke and pivots, nothing right",
+   "ok": true,
+   "info": "34"
+  },
+  {
+   "check": "tilt right moves the cup but not its yoke",
+   "ok": true,
+   "info": "36"
+  },
+  {
+   "check": "tilt left moves the cup but not its yoke",
+   "ok": true,
+   "info": "32"
+  },
+  {
+   "check": "slider travel right about 25 mm",
+   "ok": true,
+   "info": "26.9 mm chord at the hinge"
+  },
+  {
+   "check": "crown turns alone",
+   "ok": true,
+   "info": "{'VolumeCrown'}"
+  },
+  {
+   "check": "Key_Play travels alone",
+   "ok": true,
+   "info": "0.45 mm"
+  },
+  {
+   "check": "Key_Power travels alone",
+   "ok": true,
+   "info": "0.45 mm"
+  },
+  {
+   "check": "Key_NoiseCancel travels alone",
+   "ok": true,
+   "info": "0.45 mm"
+  },
+  {
+   "check": "cushion lifts off as one assembly",
+   "ok": true,
+   "info": "['Cushion_Backing_R', 'Cushion_Binding_R', 'Cushion_Foam_R', 'Cushion_Leather_R', 'Cushion_Stitches_R']"
+  },
+  {
+   "check": "exploded layers travel along the cup axis only",
+   "ok": true,
+   "info": "largest deviation 0.0000 mm"
+  },
+  {
+   "check": "default assembled state returns exactly",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "tilt axes are level and parallel",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "overall height about 195 mm",
+   "ok": true,
+   "info": "198.8 mm"
+  },
+  {
+   "check": "overall width about 170 mm",
+   "ok": true,
+   "info": "169.7 mm"
+  },
+  {
+   "check": "ear cup 104 x 84 mm",
+   "ok": true,
+   "info": "104.2 x 84.2 mm"
+  },
+  {
+   "check": "ear cup depth about 52 mm",
+   "ok": true,
+   "info": "53.2 mm"
+  },
+  {
+   "check": "cushion 21-25 mm",
+   "ok": true,
+   "info": "22.3 mm"
+  },
+  {
+   "check": "driver 40 mm",
+   "ok": true,
+   "info": "40.0 mm"
+  },
+  {
+   "check": "headband 30-36 mm wide",
+   "ok": true,
+   "info": "34.0 mm"
+  },
+  {
+   "check": "crown 10-13 mm",
+   "ok": true,
+   "info": "11.3 mm"
+  },
+  {
+   "check": "side view: woven band stays behind the bow at rest",
+   "ok": true,
+   "info": "1.90 mm inside, band 26.6 mm wide"
+  },
+  {
+   "check": "side view: woven band stays behind the bow when worn",
+   "ok": true,
+   "info": "0.57 mm inside, band 26.6 mm wide"
+  },
+  {
+   "check": "all microphone holes are open to the bottom",
+   "ok": true,
+   "info": "18 of 18 open"
+  },
+  {
+   "check": "all meshes valid",
+   "ok": true,
+   "info": "ok"
+  },
+  {
+   "check": "surface normals agree with the faces",
+   "ok": true,
+   "info": "ok"
+  },
+  {
+   "check": "no zero-area faces",
+   "ok": true,
+   "info": "ok"
+  },
+  {
+   "check": "no faint shading seams on smooth surfaces",
+   "ok": true,
+   "info": "ok"
+  }
+ ],
+ "stats": {
+  "parts": 81,
+  "helpers": 47,
+  "polygons_in_scene": 4537328,
+  "unique_polygons": 4536376,
+  "threads": 16840,
+  "thread_points": 726668,
+  "materials": 48,
+  "drivers": 53
+ }
+}

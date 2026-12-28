@@ -1,0 +1,44 @@
+{
+ "01_Hero": {
+  "code": "ff7e7f55a3e5",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 18:09",
+  "minutes": 7.5
+ },
+ "02_FrontSilhouette": {
+  "code": "aafe2f1ddb10",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 16:25",
+  "minutes": 4.8
+ },
+ "03_SideProfile": {
+  "code": "ae94a3e0dcbc",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 17:22",
+  "minutes": 6.6
+ },
+ "04_LeatherMacro": {
+  "code": "c5861e50b45c",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 17:37",
+  "minutes": 15.4
+ },
+ "05_MechanicalMacro": {
+  "code": "3262804a6691",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 17:48",
+  "minutes": 11.2
+ },
+ "06_TravelPosition": {
+  "code": "aa9b8925ba32",
+  "master": "4e79a447063b836b",
+  "finished": "2026-12-28 18:25",
+  "minutes": 6.6
+ },
+ "07_ExplodedAssembly": {
+  "code": "a23aafcb9155",
+  "master": "c5f51912716f91d3",
+  "finished": "2026-12-28 18:01",
+  "minutes": 6.1
+ }
+}
