@@ -76,9 +76,13 @@ function suite(group) {
 const is = (value, message) => {
   if (!value) throw new Error(message);
 };
-/** Asks again until the answer is yes. This machine can be busy, and a visitor would not mind 200 ms either. */
+/**
+ * Asks again until the answer is yes. This machine can be busy, and a visitor would not mind 200 ms
+ * either. The live scenes are drawn by the processor here, so an animation of five seconds can take
+ * three times as long as on a graphics card.
+ */
 const until = async (ask, message) => {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 130; i++) {
     if (await ask()) return;
     await new Promise((r) => setTimeout(r, 120));
   }
@@ -714,7 +718,7 @@ const groups = {
     await check('films are cut for the phone', async () => {
       for (const [where, file] of [['#work [class*="_window"]', 'margin-app-tall.mp4'], ['#reel [class*="_film"]', 'reel-loop-tall.mp4']]) {
         await bring(page, where);
-        await until(() => page.evaluate(([q, f]) => document.querySelector(`${q} video`)?.src.endsWith(f), [where, file]), `${file} is not used`);
+        await until(() => page.evaluate(([q, f]) => document.querySelector(`${q} video`)?.src.split('?')[0].endsWith(f), [where, file]), `${file} is not used`);
       }
     });
     await check('targets are large enough for fingers', async () => {

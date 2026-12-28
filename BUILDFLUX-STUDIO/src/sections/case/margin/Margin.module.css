@@ -253,13 +253,15 @@
   margin-bottom: clamp(32px, 4vw, 72px);
 }
 .liveHead h2 {
-  font-size: var(--t-giant);
-  font-size: clamp(3.1rem, 10vw, 12rem);
+  font-size: clamp(3rem, 7.4vw, 8.5rem);
+  line-height: 0.88;
 }
 .liveHead p {
-  font-size: var(--t-body);
   max-width: 25em;
-  margin-bottom: 8px;
+  margin-bottom: 18px;
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
 }
 .window {
   position: relative;

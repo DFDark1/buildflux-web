@@ -84,9 +84,12 @@ const settle = async (page) => {
     if (!k) return document.documentElement.dataset.motion === 'off' || !document.querySelector('main [class*="_canvas"]');
     if (!k.place) return true;
     if (!document.querySelector('[data-live]')) return false;
+    // the same moment as half a second ago: the animation is over
     const s = k.state;
-    return s.t === s.goal && !s.held.length && k.product.paint?.done !== false;
-  }, null, { timeout: 25_000 }).catch(() => {});
+    const before = window.lastMoment;
+    window.lastMoment = s.t;
+    return s.t === before && s.t === s.goal && !s.held.length && k.product.paint?.done !== false;
+  }, null, { timeout: 25_000, polling: 500 }).catch(() => {});
   await page.waitForTimeout(900);
   await page.evaluate(() => {
     const k = window.buildfluxKeyboard;

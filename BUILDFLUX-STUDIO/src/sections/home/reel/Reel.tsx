@@ -42,7 +42,7 @@ export function Reel() {
       </Film>
       <dialog ref={player} className={styles.player} aria-label={reel.title} onClose={close}>
         <video ref={film} src={open ? reel.film : undefined} controls playsInline poster={open ? fileNear(reel.poster, 1200, 'webp') : undefined}>
-          <track kind="captions" src="/video/reel.vtt" srcLang="en" label="Description" />
+          <track kind="captions" src={reel.description} srcLang="en" label="Description" />
         </video>
         <Button onClick={() => player.current?.close()}>Close</Button>
       </dialog>

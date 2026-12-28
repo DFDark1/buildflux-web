@@ -9,7 +9,6 @@
   padding: clamp(110px, 15vw, 250px) var(--pad) clamp(80px, 11vw, 190px);
 }
 .line {
-  font-size: var(--t-giant);
   font-size: clamp(3.1rem, 11.3vw, 14rem);
   line-height: 0.86;
   margin-left: -0.05em;

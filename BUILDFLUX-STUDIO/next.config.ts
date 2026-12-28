@@ -3,8 +3,11 @@ import type { NextConfig } from 'next';
 
 /** For files with a hash in their name. */
 const forever = 'public, max-age=31536000, immutable';
-/** For files that keep their name when they are replaced: a new version arrives within a week. */
-const week = 'public, max-age=604800, stale-while-revalidate=2592000';
+/**
+ * For files that keep their name when they are replaced. After ten minutes a browser asks for a new
+ * version, and shows the one it has in the meantime. So a change is there on the second visit at the latest.
+ */
+const soon = 'public, max-age=600, stale-while-revalidate=604800';
 
 /**
  * The page may only load things from its own address: no trackers, fonts or scripts from elsewhere.
@@ -51,7 +54,7 @@ const config: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
-      ...['/projects/:path*', '/video/:path*', '/branding/:path*', '/live/margin/artwork/:path*'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: week }] })),
+      ...['/projects/:path*', '/video/:path*', '/branding/:path*', '/live/margin/artwork/:path*'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: soon }] })),
       { source: '/live/margin/assets/:path*', headers: [{ key: 'Cache-Control', value: forever }] },
     ];
   },

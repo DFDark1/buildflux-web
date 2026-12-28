@@ -34,7 +34,7 @@ export const services: Service[] = [
     text: 'Films that show how a product looks, moves and works inside.',
     capabilities: ['Product commercials', 'Exploded-view animations', 'Mechanical demonstrations', 'Launch films', 'Social media product sequences'],
     picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '72% 50%' },
-    film: '/video/service-animation.mp4',
+    film: '/video/service-animation.mp4?v=2',
   },
   {
     id: 'digital',

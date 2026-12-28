@@ -12,8 +12,6 @@ export const site = {
   title: 'BuildFlux — Interactive Websites, 3D & Motion',
   description:
     'Independent creative studio crafting interactive websites, cinematic product animations and photorealistic 3D experiences.',
-  headline: 'We make products move.',
-  intro: 'An independent creative studio building interactive websites, 3D experiences and product films.',
 } as const;
 
 export const navigation = [
