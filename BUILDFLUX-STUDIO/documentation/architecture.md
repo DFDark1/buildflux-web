@@ -55,7 +55,7 @@ Around them:
 
 ## Navigation bar
 
-It stays at the top. On a page that begins with something marked `data-over` it has no ground of its own until that is out of sight. On the home page it marks the section on screen. Its ground is 0.4% transparent on purpose: under a fully opaque bar, Chrome 159 leaves out the wrong end of a WebGL picture.
+It stays at the top and always has a ground of its own, so nothing is read through it. On the home page, which begins dark (`data-over`), the ground is dark or light like the section behind it. On all other pages it is paper. On the home page it also marks the section on screen. Its ground is 0.4% transparent on purpose: under a fully opaque bar, Chrome 159 leaves out the wrong end of a WebGL picture.
 
 Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons take their hover colours from that.
 

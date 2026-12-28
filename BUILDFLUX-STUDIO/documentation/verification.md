@@ -8,7 +8,7 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | --- | --- |
 | Type check, lint | clean |
 | Unit tests (`npm test`) | 122 of 122 pass |
-| Browser checks (`npm run test:e2e`) | 263 of 263 pass |
+| Browser checks (`npm run test:e2e`) | 278 of 278 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (six positions, and without motion), all project pages, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
@@ -28,9 +28,10 @@ What the browser checks cover:
 | inquiry | 14 | see below |
 | keyboard | 2 | skip link, reading order, visible focus that is never under the bar |
 | phone | 6 | menu, films cut for the phone, touch targets of 44 px, turning the phone |
-| again | 9 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
+| again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
 | whole | 32 | every part of the home page and of all projects fits the window, at eight computer sizes |
 | sharp | 20 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
+| bar | 14 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
 | reach | 12 | every link and button can be hit in its middle and near its edges, on every page |
 | sizes | 46 | nine screen sizes on five pages: no sideways overflow, nothing cut off |
 | collisions | 19 | nothing on the first screen lies on anything else or is cut off, at nineteen window sizes |
@@ -102,6 +103,9 @@ What this round changed, among other things:
 | The pin on MARGIN's model stayed behind when the window changed | it moves along, whether the model is drawn or not |
 | On project pages at 1440 × 900 pictures were loaded too small and looked soft | the browser is told their real size |
 | On phones a page jumped when a picture in upright format arrived | its place has the right shape from the start |
+| Over the first screen the bar had no ground, and pictures slid through its words | it always has one, dark or light like the section behind it |
+| "Work" was a white strip between two dark sections, and one word that explained little | a taller dark band, "Our work", with an arrow that leads to the first project |
+| It was easy to miss what MARGIN is | the line that says it is larger and in MARGIN's lime |
 | A short film looped without a way to stop it | it plays once |
 | The logo on the brief looked broken until the form was filled in | the preview says what it is, with the complete logo |
 

@@ -11,7 +11,7 @@ export const margin: Project = {
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Brand identity', 'Interface design', 'Product demonstration', '3D artwork', 'Motion', 'Frontend development'],
-  world: { ground: '#1a2df0', text: '#ffffff', scheme: 'dark' },
+  world: { ground: '#1a2df0', text: '#ffffff', scheme: 'dark', accent: '#caff49' },
   hero: {
     wide: { src: 'margin/ui-hero', alt: 'The MARGIN website: the headline “Feedback belongs on the work” across a cobalt picture of a steel sculpture.' },
     tall: { src: 'margin/ui-mobile-hero', alt: '' },

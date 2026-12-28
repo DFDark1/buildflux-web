@@ -4,6 +4,7 @@
   left: var(--pad);
   top: 10px;
   padding: 10px 16px;
+  border-radius: var(--round);
   background: var(--ink);
   color: var(--bone);
   transform: translateY(-200%);
@@ -27,10 +28,13 @@
   font-weight: 560;
   font-stretch: 104%;
   letter-spacing: -0.01em;
+  transition:
+    background-color 160ms,
+    color 160ms;
 }
-/* over a dark first screen, from the first paint on */
-:global(html:has([data-over])) .bar:not([data-solid]) {
-  background: none;
+/* a page that begins dark has a dark bar from the first paint on. The first screen has the same colour, so there it is not seen */
+:global(html:has([data-over])) .bar:not([data-ground='light']) {
+  background: var(--night-bar);
   color: var(--bone);
   --focus: var(--bone);
 }

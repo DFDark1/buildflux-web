@@ -126,6 +126,7 @@
 .place img {
   width: 100%;
   height: auto;
+  border-radius: var(--round-picture);
 }
 .place figcaption,
 .model figcaption {
@@ -168,6 +169,7 @@
   cursor: grab;
   touch-action: pan-y;
   overflow: hidden;
+  border-radius: var(--round-picture);
   position: relative;
 }
 .stage:active {
@@ -268,6 +270,8 @@
   aspect-ratio: 16 / 10;
   max-height: calc(var(--view) - 28px);
   width: 100%;
+  overflow: clip;
+  border-radius: var(--round-picture);
   background: #f6f6f3;
 }
 .window iframe {

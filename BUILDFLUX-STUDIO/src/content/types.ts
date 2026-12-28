@@ -37,7 +37,8 @@ export interface Project {
   year: number;
   scope: string[];
   /** the project's colours, for its place on the home page and the link to it */
-  world: { ground: string; text: string; scheme: 'light' | 'dark' };
+  /** `accent`: what the product is stands out in this colour, for products that a picture alone does not explain */
+  world: { ground: string; text: string; scheme: 'light' | 'dark'; accent?: string };
   /** a picture for landscape and one for portrait screens */
   hero?: { wide: Art; tall: Art };
   /** what the project page shows first, right below the facts */

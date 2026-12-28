@@ -9,8 +9,9 @@ import { Wordmark } from './Wordmark';
 import styles from './Nav.module.css';
 
 /**
- * The bar stays where it is on every page. Over a dark first screen (data-over) it has no ground of
- * its own, everywhere else it stands on paper. On the home page it marks the section on screen.
+ * The bar stays where it is on every page, and always has a ground of its own, so nothing is read
+ * through it. On the home page, which begins dark (data-over), the ground is dark or light like the
+ * section behind it, and the bar marks the section on screen. On the other pages it is paper.
  */
 export function Nav() {
   const bar = useRef<HTMLElement>(null);
@@ -29,8 +30,11 @@ export function Nav() {
     const look = () => {
       frame = 0;
       const h = el.offsetHeight;
-      const first = document.querySelector('[data-over]')?.getBoundingClientRect();
-      el.toggleAttribute('data-solid', !first || first.bottom < h + 1);
+      const behind = [...document.querySelectorAll<HTMLElement>('main > [data-scheme], #work > [data-scheme], footer[data-scheme]')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.top <= h / 2 && r.bottom > h / 2;
+      });
+      el.dataset.ground = document.querySelector('[data-over]') ? (behind.at(-1)?.dataset.scheme ?? 'dark') : 'light';
       // the last section whose beginning has passed the upper third of the window
       const names = navigation.map((n) => n.href.split('#')[1]).filter(Boolean) as string[];
       const passed = names.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.4);

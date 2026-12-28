@@ -1,9 +1,56 @@
 .section {
-  /* close to the first screen, so that the first product is in sight as soon as "Work" is pressed */
-  --above: clamp(20px, 5svh, 52px);
-  padding-top: calc(var(--nav) + var(--above));
+  background: var(--night-2);
+  color: var(--bone);
+  --focus: var(--bone);
+}
+/* dark like the first screen above it and the first project below it, and a little lighter than both */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px var(--gutter);
+  align-items: end;
+  padding: calc(var(--nav) + clamp(36px, 8svh, 88px)) var(--pad) clamp(40px, 8svh, 88px);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  font-size: clamp(3.4rem, 8.4vw, 8.5rem);
+}
+.title h2 {
+  line-height: 0.88;
+  white-space: nowrap;
+}
+/* as high as the capital letters beside it */
+.down {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--vermilion);
+}
+.down svg {
+  height: 0.74em;
+  width: auto;
+}
+@media (hover: hover) {
+  .down svg {
+    transition: translate 200ms;
+  }
+  .down:hover svg {
+    translate: 0 0.08em;
+  }
+}
+.intro p {
+  max-width: 27em;
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
 }
 .entry {
+  /* the arrow leads here */
+  scroll-margin-top: var(--nav);
   background: var(--ground);
   color: var(--on);
   --focus: var(--on);
@@ -24,6 +71,16 @@
   font-size: var(--t-lead);
   line-height: 1.25;
   opacity: 0.82;
+}
+.entry[data-accent] h3 + p {
+  margin-top: 0.42em;
+  color: var(--accent);
+  opacity: 1;
+  font-size: clamp(1.5rem, 1.9vw, 2.125rem);
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
 }
 .about > div:last-child > p {
   max-width: 28em;
@@ -63,6 +120,7 @@
   height: auto;
 }
 @media (max-width: 859px) {
+  .intro,
   .about {
     grid-template-columns: 1fr;
   }
@@ -97,16 +155,6 @@
     justify-content: space-between;
     gap: 28px;
     padding: 0;
-  }
-  /* the first one shares the window with the heading, so that "Work" in the bar shows all of it */
-  .section {
-    --above: clamp(16px, 3svh, 36px);
-  }
-  .section > :first-child {
-    padding-bottom: clamp(16px, 2.6svh, 28px);
-  }
-  .entry:nth-of-type(1) {
-    --most: max(400px, calc(var(--view) - 2 * var(--edge) - var(--above) - clamp(3rem, 7.4vw, 5rem) - 28px));
   }
   .window {
     --most: calc(var(--view) - 2 * var(--edge) - 66px);

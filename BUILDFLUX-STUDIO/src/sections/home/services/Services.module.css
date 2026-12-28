@@ -19,6 +19,7 @@
   aspect-ratio: 8 / 5;
   object-fit: cover;
   object-position: var(--focus-at);
+  border-radius: var(--round-picture);
 }
 .list h3 {
   margin-top: 0.62em;

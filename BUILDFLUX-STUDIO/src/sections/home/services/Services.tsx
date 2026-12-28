@@ -9,7 +9,7 @@ import styles from './Services.module.css';
 export function Services() {
   return (
     <section id="services" className={styles.section} data-scheme="light" aria-labelledby="services-title">
-      <Heading id="services-title" title={servicesIntro.title}>
+      <Heading id="services-title" title={servicesIntro.title} strong>
         {servicesIntro.text}
       </Heading>
       <ul className={styles.list}>

@@ -7,6 +7,8 @@
   --ink: #0c0c0d;
   --ink-2: #5e5c57;
   --night: #0c0c0d;
+  --night-bar: rgb(12 12 13 / 0.996);
+  --night-2: #17171a; /* a band between two dark sections */
   --bone: #f1efea;
   --bone-2: #a5a29b;
   --vermilion: #ff4d24;
@@ -27,6 +29,10 @@
   /* on a computer: the column of words beside a product, and the space between */
   --words: clamp(17rem, 21vw, 21.5rem);
   --between: clamp(28px, 3.2vw, 60px);
+
+  /* corners: a little round, never enough to become a shape of its own. What touches the edge of the window stays straight */
+  --round: 8px; /* buttons, fields, labels */
+  --round-picture: clamp(10px, 0.9vw, 14px); /* pictures, films, panels */
 
   /* type: BF Sans moves along its width axis. Wide speaks, normal reads. */
   --sans: var(--font-latin), var(--font-latin2), var(--font-sans), 'Helvetica Neue', Arial, sans-serif;

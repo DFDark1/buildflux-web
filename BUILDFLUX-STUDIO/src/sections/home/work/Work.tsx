@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties } from 'react';
 import { ButtonLink } from '@/components/Button';
 import { Film } from '@/components/Film';
-import { Heading } from '@/components/Heading';
+import { Go } from '@/components/Go';
 import { KeyboardFigure } from '@/components/KeyboardFigure';
 import { Picture } from '@/components/Picture';
 import { work } from '@/content/home';
@@ -28,10 +28,20 @@ const SHOWN: Record<string, ComponentType> = {
 /** Every project in its own colours, always in the same order: name, what it is, what we did, and then the thing itself. */
 export function Work() {
   return (
-    <section id="work" className={styles.section} data-scheme="light" aria-labelledby="work-title">
-      <Heading id="work-title" title={work.title}>
-        {work.text}
-      </Heading>
+    <section id="work" className={styles.section} data-scheme="dark" aria-labelledby="work-title">
+      <div className={styles.intro}>
+        <div className={styles.title}>
+          <h2 id="work-title" className="wide">
+            {work.title}
+          </h2>
+          <Go href={`/#project-${published[0]!.slug}`} className={styles.down} aria-label={`Down to the first project, ${published[0]!.name}`}>
+            <svg viewBox="0 0 24 28" aria-hidden="true">
+              <path d="M12 0v24M2 14l10 10 10-10" fill="none" stroke="currentColor" strokeWidth="5" />
+            </svg>
+          </Go>
+        </div>
+        <p>{work.text}</p>
+      </div>
       {published.map((p) => (
         <Entry key={p.slug} project={p} />
       ))}
@@ -42,7 +52,7 @@ export function Work() {
 function Entry({ project: p }: { project: Project }) {
   const Shown = SHOWN[p.slug];
   return (
-    <article className={styles.entry} data-scheme={p.world.scheme} style={{ '--ground': p.world.ground, '--on': p.world.text } as CSSProperties} aria-labelledby={`work-${p.slug}`}>
+    <article id={`project-${p.slug}`} className={styles.entry} data-scheme={p.world.scheme} data-accent={p.world.accent ? '' : undefined} style={{ '--ground': p.world.ground, '--on': p.world.text, '--accent': p.world.accent } as CSSProperties} aria-labelledby={`work-${p.slug}`}>
       <div className={styles.about}>
         <div>
           <h3 id={`work-${p.slug}`} className="wide">

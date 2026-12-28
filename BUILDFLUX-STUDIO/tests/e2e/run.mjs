@@ -184,7 +184,7 @@ const groups = {
     await page.setViewportSize({ width: 1440, height: 900 });
     await check('every section has a plain name, in this order', async () => {
       const names = await page.$$eval('main h2', (h) => h.map((e) => e.textContent));
-      same(names.join(), 'Work,Showreel,Services,How we work,Studio', 'headings');
+      same(names.join(), 'Our work,Showreel,Services,How we work,Studio', 'headings');
     });
     await check('the work begins right after the first screen, and what can be ordered within six more', async () => {
       const at = await page.evaluate(() => ['work', 'services'].map((id) => document.getElementById(id).getBoundingClientRect().top + scrollY).concat(document.documentElement.scrollHeight).map((y) => +(y / innerHeight).toFixed(1)));
@@ -192,7 +192,7 @@ const groups = {
       return `services after ${at[1]} screens, end after ${at[2]}`;
     });
     await check('every project says that it is an own concept', async () => {
-      is(await page.getByText('Our own concept projects. The brands are invented.').isVisible(), 'not said at the work');
+      is(await page.getByText(/^Our own concept projects.*The brands are invented\./).isVisible(), 'not said at the work');
       for (const [, p] of PROJECTS) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         is(await page.getByText('Self-initiated concept project, 2026. The brand and the product are invented.').isVisible(), `not said on ${p}`);
@@ -354,7 +354,7 @@ const groups = {
       await to(page, 0);
       await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Work' }).click();
       await page.waitForURL('**/#work');
-      await until(async () => { const b = await page.getByRole('heading', { name: 'Work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
+      await until(async () => { const b = await page.getByRole('heading', { name: 'Our work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
     });
     await check('a service link arrives with its box ticked', async () => {
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -659,7 +659,7 @@ const groups = {
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(600);
       const stops = [];
-      for (let i = 0; i < 29; i++) {
+      for (let i = 0; i < 30; i++) {
         await page.keyboard.press('Tab');
         await page.waitForTimeout(40);
         stops.push(await page.evaluate(() => {
@@ -673,7 +673,7 @@ const groups = {
       is(!hidden.length, `not to be seen: ${hidden.join(', ')}`);
       is(stops.every((s) => s.marked), `not marked: ${stops.filter((s) => !s.marked).map((s) => s.name).join(', ')}`);
       const names = stops.map((s) => s.name).join(' > ');
-      const order = ['Interactive websites', 'Digital experiences', 'See the project VANTA', 'See the project AUREL', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
+      const order = ['Interactive websites', 'Digital experiences', 'Down to the first project', 'See the project VANTA', 'See the project AUREL', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
       is(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), names);
     });
     await context.close();
@@ -733,6 +733,14 @@ const groups = {
       }
     };
     const bar = page.getByRole('navigation', { name: 'Main' });
+    await check('the arrow beside "Our work" leads to the first project every time, whole in the window', async () => {
+      for (const time of ['first', 'second', 'third']) {
+        await to(page, 0);
+        await page.waitForTimeout(80);
+        await page.getByRole('link', { name: /^Down to the first project/ }).click();
+        await until(async () => { const b = await page.locator('#work article').first().boundingBox(); return Math.abs(b.y - 68) < 2 && b.y + b.height <= 900; }, `the ${time} press did nothing`);
+      }
+    });
     for (const t of SERVICES)
       await check(`the picture "${t}" leads to that service every time`, async () => {
         for (const time of ['first', 'second', 'third']) {
@@ -801,6 +809,43 @@ const groups = {
           });
           is(!soft.length, soft.join(', '));
         });
+      await context.close();
+    }
+  },
+
+  /** Nothing is ever read through the bar at the top, wherever the page is. */
+  async bar(check) {
+    for (const [w, h] of [[1815, 841], [390, 844]]) {
+      const { page, context } = await open('/', { size: [w, h], motion: 'reduce' });
+      for (const p of [...PAGES, '/nowhere'])
+        await check(`the bar has a ground, and can be read, all the way down ${p} at ${w} × ${h}`, async () => {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          await page.addStyleTag({ content: 'nav[aria-label="Main"]{transition:none!important}' });
+          const bad = await page.evaluate(async () => {
+            const bar = document.querySelector('nav[aria-label="Main"]');
+            const parse = (c) => c.match(/[\d.]+/g).map(Number);
+            const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+            const found = [];
+            for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 137) {
+              scrollTo({ top: y, behavior: 'instant' });
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const { backgroundColor, color } = getComputedStyle(bar);
+              const [ground, text] = [parse(backgroundColor), parse(color)];
+              const [a, b] = [light(ground), light(text)].sort((x, z) => z - x);
+              if ((ground[3] ?? 1) < 0.99) found.push(`${y}: ground ${backgroundColor}`);
+              else if ((a + 0.05) / (b + 0.05) < 7) found.push(`${y}: ${color} on ${backgroundColor}`);
+            }
+            return found;
+          });
+          is(!bad.length, `${bad.length} places, first ${bad[0]}`);
+        });
+      await check(`on the home page the bar goes with the section behind it at ${w} × ${h}`, async () => {
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        for (const [id, ground] of [['work', 'dark'], ['project-aurel', 'light'], ['project-margin', 'dark'], ['services', 'light']]) {
+          await page.evaluate((i) => scrollTo({ top: document.getElementById(i).getBoundingClientRect().top + scrollY + 10, behavior: 'instant' }), id);
+          await until(async () => (await page.locator('nav[aria-label="Main"]').getAttribute('data-ground')) === ground, `not ${ground} at ${id}`);
+        }
+      });
       await context.close();
     }
   },

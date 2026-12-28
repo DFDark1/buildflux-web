@@ -10,6 +10,7 @@
 .grid img {
   width: 100%;
   height: auto;
+  border-radius: var(--round-picture);
 }
 .grid figcaption {
   padding-top: 12px;

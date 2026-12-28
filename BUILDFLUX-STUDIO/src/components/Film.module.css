@@ -8,6 +8,7 @@
   position: relative;
   aspect-ratio: var(--ratio);
   overflow: clip;
+  border-radius: var(--round-picture);
   background: var(--night);
 }
 .frame img,

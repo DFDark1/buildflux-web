@@ -5,6 +5,6 @@ export const hero = {
 } as const;
 
 export const work = {
-  title: 'Work',
-  text: 'Our own concept projects. The brands are invented. The design, the 3D and the code are real.',
+  title: 'Our work',
+  text: 'Our own concept projects, made to show what we can do for you. The brands are invented. The design, the 3D and the code are real.',
 } as const;

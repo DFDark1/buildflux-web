@@ -115,10 +115,16 @@
 .hint {
   font-weight: 580;
 }
+/* on small screens these go from edge to edge */
+.full,
+.pair {
+  --round-picture: 0px;
+}
 .full img,
 .pair img {
   width: 100%;
   height: auto;
+  border-radius: var(--round-picture);
 }
 .full figcaption,
 .pair figcaption {
@@ -166,6 +172,7 @@
   .full,
   .pair {
     --wide: min(100% - 2 * var(--pad), calc(var(--most) * var(--ratio)));
+    --round-picture: clamp(10px, 0.9vw, 14px);
   }
   .full > *,
   .pair {
