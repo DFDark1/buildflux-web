@@ -29,7 +29,7 @@ const wide = (name, t) => [{ t, ...FIGURES[name].wide }, 1920, 1080];
 const tall = (name, t) => [{ t, ...FIGURES[name].narrow }, 1120, 1400];
 
 const live = {
-  home: [HERO_WIDE, 2880, 2160],
+  home: [HERO_WIDE, 3600, 2700, { over: 1.5 }],
   'home-tall': [HERO_TALL, 2400, 2790],
   'home-matte': [HERO_WIDE, 2560, 1920, { alone: true }],
   'home-tall-matte': [HERO_TALL, 1204, 1400, { alone: true }],
@@ -58,7 +58,7 @@ const final = (n) => path.join(project, 'renders/final', `${n}.png`);
 const fromLive = (name, widths) => [`${stills}/live-${name}.png`, widths];
 //            picture                     widths                       part of the picture: x, y, w, h
 const pictures = {
-  home: fromLive('home', [640, 960, 1440, 1920, 2880]),
+  home: fromLive('home', [640, 960, 1440, 1920, 2880, 3600]),
   'home-tall': fromLive('home-tall', [600, 1000, 1600, 2400]),
   ...Object.fromEntries(['from-light', 'from-switch', 'from-inside', 'from-colours', 'obsidian', 'chalk', 'cobalt'].map((n) => [n, fromLive(n, [640, 1200, 1920])])),
   ...Object.fromEntries(['from-light-tall', 'from-switch-tall', 'from-inside-tall', 'from-colours-tall'].map((n) => [n, fromLive(n, [480, 1120])])),

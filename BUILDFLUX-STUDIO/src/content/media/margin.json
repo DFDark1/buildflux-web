@@ -1,42 +1,4 @@
 {
- "form03-hero": {
-  "w": 2600,
-  "h": 1300,
-  "widths": [
-   480,
-   800,
-   1200,
-   1800,
-   2600
-  ],
-  "color": "#2c3ed8",
-  "base": "/live/margin/artwork"
- },
- "form03-hero-v1": {
-  "w": 2600,
-  "h": 1300,
-  "widths": [
-   480,
-   800,
-   1200,
-   1800,
-   2600
-  ],
-  "color": "#2338e1",
-  "base": "/live/margin/artwork"
- },
- "form03-herotall": {
-  "w": 1600,
-  "h": 2000,
-  "widths": [
-   480,
-   800,
-   1200,
-   1600
-  ],
-  "color": "#283bd3",
-  "base": "/live/margin/artwork"
- },
  "form03-landscape-v1": {
   "w": 2700,
   "h": 1800,
@@ -88,18 +50,6 @@
   "color": "#4148ac",
   "base": "/live/margin/artwork"
  },
- "form03-portrait-v1": {
-  "w": 1600,
-  "h": 2000,
-  "widths": [
-   480,
-   800,
-   1200,
-   1600
-  ],
-  "color": "#273bdc",
-  "base": "/live/margin/artwork"
- },
  "form03-portrait-v2": {
   "w": 1600,
   "h": 2000,
@@ -110,68 +60,6 @@
    1600
   ],
   "color": "#3140cb",
-  "base": "/live/margin/artwork"
- },
- "form03-square": {
-  "w": 1300,
-  "h": 1300,
-  "widths": [
-   480,
-   800,
-   1200,
-   1300
-  ],
-  "color": "#2a3bce",
-  "base": "/live/margin/artwork"
- },
- "mono-range-v1": {
-  "w": 1400,
-  "h": 1750,
-  "widths": [
-   480,
-   800,
-   1200,
-   1400
-  ],
-  "color": "#afafae",
-  "base": "/live/margin/artwork"
- },
- "mono-range-v2": {
-  "w": 1400,
-  "h": 1750,
-  "widths": [
-   480,
-   800,
-   1200,
-   1400
-  ],
-  "color": "#bebbb8",
-  "base": "/live/margin/artwork"
- },
- "offset-issues-v1": {
-  "w": 2000,
-  "h": 1333,
-  "widths": [
-   480,
-   800,
-   1200,
-   1800,
-   2000
-  ],
-  "color": "#aaa4b6",
-  "base": "/live/margin/artwork"
- },
- "offset-issues-v2": {
-  "w": 2000,
-  "h": 1333,
-  "widths": [
-   480,
-   800,
-   1200,
-   1800,
-   2000
-  ],
-  "color": "#aaa4b6",
   "base": "/live/margin/artwork"
  },
  "offset-poster-v2": {
@@ -267,16 +155,6 @@
    780
   ],
   "color": "#f8f8f8"
- },
- "form03-hero-cut": {
-  "w": 2600,
-  "h": 1300,
-  "widths": [
-   1200,
-   1800,
-   2600
-  ],
-  "alpha": true
  },
  "app-board": {
   "w": 1712,

@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { onResize } from '@/animations/resize';
 import { keyboardIn, type View } from '@/graphics/k75/place';
-import { HERO_TALL, HERO_WIDE, heroWidth } from '@/graphics/k75/views';
+import { HERO_TALL, heroWide } from '@/graphics/k75/views';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Hero.module.css';
 
@@ -13,10 +13,7 @@ const PACE = 125;
 const DOWN = 90;
 
 /** the same switch as in the stylesheet */
-const look = (el: HTMLElement): View => {
-  if (matchMedia('(max-aspect-ratio: 86/100), (max-width: 699px)').matches) return HERO_TALL;
-  return { ...HERO_WIDE, zoom: HERO_WIDE.zoom * heroWidth(el.clientWidth / el.clientHeight) };
-};
+const look = (el: HTMLElement): View => (matchMedia('(max-aspect-ratio: 86/100), (max-width: 699px)').matches ? HERO_TALL : heroWide(el.clientWidth / el.clientHeight));
 
 /**
  * As soon as the live keyboard is there it types the studio's name, and every letter lights up on

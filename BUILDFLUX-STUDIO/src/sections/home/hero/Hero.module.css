@@ -1,6 +1,8 @@
 .hero {
-  /* heroWidth() in graphics/k75/views.ts is the same rule for the live keyboard */
-  --still: max(100%, min(125%, 222cqh), 133.4cqh);
+  /* heroWide() in graphics/k75/views.ts has the same three rules for the live keyboard */
+  --still: max(114%, min(143%, 254cqh), 141.5cqh);
+  --drop: min(3cqh, max(0cqh, 13.4cqh - 6.7cqw));
+  --aside: min(6cqw, max(0cqw, 36cqw - 54cqh));
   container-type: size;
   position: relative;
   height: 100svh;
@@ -21,8 +23,8 @@
 }
 .picture img {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: calc(50% + var(--aside));
+  top: calc(50% + var(--drop));
   width: var(--still);
   max-width: none;
   height: auto;
@@ -44,7 +46,7 @@
 /* the name on the wall, cut out where the keyboard stands in front of it */
 .wall {
   pointer-events: none;
-  mask: url('/projects/vanta/home-matte.webp') 50% 50% / var(--still) auto no-repeat;
+  mask: url('/projects/vanta/home-matte.webp') calc(50% + var(--aside)) calc(50% + var(--drop)) / var(--still) auto no-repeat;
 }
 .wall svg {
   position: absolute;
@@ -159,6 +161,7 @@
   }
   .wall {
     mask-image: url('/projects/vanta/home-tall-matte.webp');
+    mask-position: 50% 50%;
     mask-size: cover;
   }
   .picture img {

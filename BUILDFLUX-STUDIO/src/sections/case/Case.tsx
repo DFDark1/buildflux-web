@@ -33,7 +33,8 @@ function Text({ title, body, list, hint }: { title: string; body: string[]; list
   );
 }
 
-function Part({ block, project }: { block: Block; project: Project }) {
+/** `first`: the visitor sees this one first, so its picture is fetched first */
+function Part({ block, project, first = false }: { block: Block; project: Project; first?: boolean }) {
   switch (block.type) {
     case 'statement':
       return (
@@ -62,7 +63,7 @@ function Part({ block, project }: { block: Block; project: Project }) {
     case 'full':
       return (
         <figure className={styles.full}>
-          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} />
+          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );
@@ -130,7 +131,7 @@ export function Case({ project, next }: { project: Project; next?: Project }) {
         </div>
       </header>
       <div className={styles.first} data-scheme="light">
-        {first ? <Part block={first} project={project} /> : <Picture src={hero!.wide.src} tall={hero!.tall.src} alt={hero!.wide.alt} first className={styles.picture} />}
+        {first ? <Part block={first} project={project} first /> : <Picture src={hero!.wide.src} tall={hero!.tall.src} alt={hero!.wide.alt} first className={styles.picture} />}
       </div>
       <div className={styles.story} data-scheme="light">
         {project.story!.map((b, i) => (

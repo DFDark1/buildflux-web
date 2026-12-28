@@ -18,7 +18,7 @@ const SHOWN: Record<string, ComponentType> = {
       src="/video/margin-app.mp4"
       ratio={1712 / 944}
       tall={{ src: '/video/margin-app-tall.mp4', poster: 'margin/app-board-tall', ratio: 1 }}
-      poster={{ src: 'margin/app-board', alt: 'The MARGIN application: a board with four pieces of design work, each with its review status, and a list of projects on the left.' }}
+      poster={{ src: 'margin/app-board', alt: 'The MARGIN application: a cobalt picture with two numbered pins on it, the comments that belong to them on the right and a list of projects on the left.' }}
     />
   ),
 };

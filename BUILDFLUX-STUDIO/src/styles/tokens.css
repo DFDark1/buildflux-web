@@ -6,7 +6,6 @@
   --ink: #0c0c0d;
   --ink-2: #5e5c57;
   --night: #0c0c0d;
-  --night-2: #1a1a1c;
   --bone: #f1efea;
   --bone-2: #a5a29b;
   --vermilion: #ff4d24;
@@ -14,8 +13,6 @@
 
   /* MARGIN, project 03 */
   --cobalt: #1a2df0;
-  --cobalt-light: #5a63fb;
-  --cobalt-deep: #0a1cc4;
   --lime: #caff49;
 
   /* space */
@@ -35,7 +32,5 @@
 
   /* motion: the products move, the page stays put */
   --ease-open: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-give: cubic-bezier(0.65, 0, 0.15, 1);
   --t-quick: 180ms;
-  --t-open: 900ms;
 }

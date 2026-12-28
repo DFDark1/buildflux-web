@@ -10,8 +10,11 @@ import { composeTitle, glyphs } from '../../src/graphics/letterforms';
 import { extentAt } from '../../src/graphics/ribbon/path';
 import { RibbonRenderer, type Pose } from '../../src/graphics/ribbon/renderer';
 import { PAPER } from '../../src/graphics/ribbon/rigs';
-import { drawStudio08 } from '../../src/graphics/studio08';
-import { LETTER, LINE } from '../../src/sections/home/title/metrics';
+import { drawStudio08 } from './studio08';
+
+/** the sculpture completes the B at the first angle, and is almost a line at the second */
+const LETTER = (14 * Math.PI) / 180;
+const LINE = (65 * Math.PI) / 180;
 
 const tall = innerHeight > innerWidth;
 const W = tall ? 900 : 1600;

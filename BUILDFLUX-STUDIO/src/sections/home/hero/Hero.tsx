@@ -25,7 +25,7 @@ export function Hero() {
     <header className={styles.hero} data-over data-scheme="dark">
       <Picture
         src="vanta/home"
-        sizes="125vw"
+        sizes="143vw"
         tall="vanta/home-tall"
         tallSizes="(min-resolution: 2.5dppx) 60svh, 86svh"
         alt="The VANTA K75 HE keyboard, one of our projects, in front of the name BUILDFLUX in large letters. Its Esc and Enter keys are orange."

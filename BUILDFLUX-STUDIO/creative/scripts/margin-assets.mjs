@@ -22,10 +22,13 @@ await mkdir('src/content/media', { recursive: true });
 await rm(live, { recursive: true, force: true });
 await cp(dist, live, { recursive: true });
 
-const manifest = {};
+// keeps what creative/scripts/margin-app.mjs has added
+const manifest = JSON.parse(await readFile('src/content/media/margin.json', 'utf8').catch(() => '{}'));
+/** the pieces of MARGIN's artwork that the site shows itself */
+const SHOWN = ['form03-landscape-v1', 'form03-landscape-v2', 'form03-loop', 'form03-macro', 'form03-portrait-v2', 'offset-poster-v2'];
 const art = JSON.parse(await readFile(path.join(from, 'src/data/artwork.json'), 'utf8'));
 for (const [name, a] of Object.entries(art)) {
-  if (name.endsWith('normals')) continue;
+  if (!SHOWN.includes(name)) continue;
   manifest[name] = { w: a.w, h: a.h, widths: a.widths, color: a.color, base: '/live/margin/artwork' };
 }
 

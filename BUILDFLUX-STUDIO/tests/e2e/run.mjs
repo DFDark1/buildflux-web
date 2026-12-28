@@ -826,10 +826,11 @@ const groups = {
           g.drawImage(img, 0, 0, c.width, c.height);
           const a = g.getImageData(0, 0, c.width, c.height).data;
           const still = hero.querySelector('picture img').getBoundingClientRect();
+          const [across, middle] = [still.left + still.width / 2, still.top + still.height / 2 - hero.getBoundingClientRect().top];
           const scale = style.maskSize === 'cover' ? Math.max(W / img.width, H / img.height) : still.width / img.width;
           const board = (x, y) => {
-            const u = Math.floor((((x - W / 2) / scale + img.width / 2) / img.width) * c.width);
-            const v = Math.floor((((y - H / 2) / scale + img.height / 2) / img.height) * c.height);
+            const u = Math.floor((((x - across) / scale + img.width / 2) / img.width) * c.width);
+            const v = Math.floor((((y - middle) / scale + img.height / 2) / img.height) * c.height);
             return u >= 0 && v >= 0 && u < c.width && v < c.height && a[(v * c.width + u) * 4 + 3] < 128;
           };
           const lines = (e) => {

@@ -1,11 +1,11 @@
 /**
  * Loading and responsiveness of a running production build, measured in Chromium.
  *
- *   BASE=http://localhost:3000 node tests/perf/measure.mjs [runs]
+ *   BASE=http://localhost:3000 node tests/perf/measure.mjs [runs] [desktop | phone]
  *
  * "phone" emulates a mid-range phone on a slow mobile network the way Lighthouse does: processor
  * four times slower, 1.6 Mbit/s, 150 ms round trip. It is an emulation and not a real phone.
- * A machine without a graphics card gets stills instead of the live sculpture, and that is what is
+ * A machine without a graphics card gets pictures instead of the live keyboard, and that is what is
  * measured when this runs on one. LIVE=1 insists on the live scenes. The processor then draws them,
  * which takes far longer than a graphics card, so only layout shift and script time mean something.
  */
@@ -43,7 +43,7 @@ const observe = () => {
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rows = [];
-for (const [device, d] of Object.entries(DEVICES)) {
+for (const [device, d] of Object.entries(DEVICES).filter(([name]) => !process.argv[3] || process.argv[3] === name)) {
   for (const path of PAGES) {
     const runs = [];
     for (let i = 0; i < RUNS; i++) {
@@ -69,10 +69,9 @@ for (const [device, d] of Object.entries(DEVICES)) {
         await page.waitForTimeout(90);
       }
       if (path === '/') {
-        await page.locator('#services').scrollIntoViewIfNeeded();
-        await page.getByRole('button', { name: /3D product/ }).click();
+        await page.getByRole('button', { name: /^(Take it apart|Put it together)$/ }).click();
         await page.waitForTimeout(250);
-        await page.getByRole('button', { name: /Digital/ }).click();
+        await page.locator('#reel').getByRole('button', { name: 'Pause' }).click();
       } else if (path === '/contact') {
         await page.getByLabel('Product animation').check({ force: true });
         await page.getByLabel('Your name').pressSequentially('Robin Example', { delay: 25 });
@@ -96,4 +95,4 @@ for (const [device, d] of Object.entries(DEVICES)) {
 await browser.close();
 console.table(rows);
 await mkdir('tests/output', { recursive: true });
-await writeFile('tests/output/perf.json', JSON.stringify(rows, null, 1));
+await writeFile(`tests/output/perf${process.argv[3] ? `-${process.argv[3]}` : ''}.json`, JSON.stringify(rows, null, 1));

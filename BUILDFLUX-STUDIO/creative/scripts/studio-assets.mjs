@@ -15,10 +15,7 @@ const file = 'src/content/media/studio.json';
 const manifest = JSON.parse(await readFile(file, 'utf8').catch(() => '{}'));
 
 const stills = {
-  'mono-label': 'stills/label-0.png',
   'mono-cap': 'stills/cap-0.png',
-  'offset-stack': 'stills/stack-0.png',
-  'mono-range': 'stills/mono-1.png',
   set: 'stills/set.png',
   reel: 'macro/034.png',
 };

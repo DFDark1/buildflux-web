@@ -340,7 +340,6 @@
   .stage {
     min-height: 108vw;
   }
-  .revisionHead,
   .liveHead {
     grid-template-columns: 1fr;
   }

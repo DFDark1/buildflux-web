@@ -1,5 +1,6 @@
 /**
- * What one animation frame costs the main thread while scrolling, section by section.
+ * What one animation frame costs the main thread: scrolling through each part of the site, and each
+ * of the keyboard's animations.
  *
  *   BASE=http://localhost:3000 node tests/perf/frames.mjs [scene ...]
  *
@@ -12,47 +13,68 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = process.env.BASE ?? 'http://localhost:3000';
 const STEPS = 90;
+/** [page, name, what is scrolled through, or the button that starts an animation] */
 const SCENES = [
-  ['/', 'opening to campaign', '[data-title]'],
-  ['/', 'picture strip', '[aria-labelledby="worlds-title"]'],
-  ['/', 'keyboard lights up', '[aria-labelledby="project-vanta"]'],
-  ['/', 'reel', '[aria-label="Studio reel"]'],
-  ['/', 'services', '#services'],
-  ['/', 'process', '[aria-labelledby="process-title"]'],
-  ['/', 'studio and closing', '#studio'],
-  ['/work/vanta', 'keyboard film', '[aria-labelledby="film-title"]'],
-  ['/work/margin', 'revision', '[aria-labelledby="revision-title"]'],
+  ['/', 'first screen', { scroll: 'main header' }],
+  ['/', 'work', { scroll: '#work' }],
+  ['/', 'showreel', { scroll: '#reel' }],
+  ['/', 'services', { scroll: '#services' }],
+  ['/', 'how we work and studio', { scroll: '#process' }],
+  ['/', 'the end', { scroll: 'footer' }],
+  ['/work/vanta', 'light, playing', { press: 'Switch it on' }],
+  ['/work/vanta', 'switch, playing', { press: 'Play again' }],
+  ['/work/vanta', 'taken apart, playing', { press: 'Put it together' }],
+  ['/work/vanta', 'colour wave, playing', { press: 'Chalk' }],
+  ['/work/margin', 'whole page', { scroll: 'article' }],
 ];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rows = [];
 const only = process.argv.slice(2);
-for (const [path, name, selector] of SCENES.filter((s) => !only.length || only.some((o) => s[1].includes(o)))) {
+for (const [path, name, { scroll, press }] of SCENES.filter((x) => !only.length || only.some((o) => x[1].includes(o)))) {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await page.addInitScript(() => { window.buildfluxInsist = 'draft'; });
   await page.goto(BASE + path, { waitUntil: 'load' });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   const read = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-  const [from, to] = await page.evaluate((s) => {
-    const r = document.querySelector(s).getBoundingClientRect();
-    return [r.top + scrollY - innerHeight * 0.3, r.bottom + scrollY - innerHeight];
-  }, selector);
-  await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), from);
-  await page.waitForTimeout(1800);
-  const a = await read();
-  // one step per frame, like a wheel
-  await page.evaluate(([y0, y1, n]) => new Promise((done) => {
-    let i = 0;
-    const step = () => {
-      scrollTo({ top: y0 + ((y1 - y0) * i) / n, behavior: 'instant' });
-      if (++i > n) done();
-      else requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }), [from, to, STEPS]);
+  let a;
+  let frames;
+  if (scroll) {
+    const [from, to] = await page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return [Math.max(0, r.top + scrollY - innerHeight * 0.5), r.bottom + scrollY - innerHeight * 0.5];
+    }, scroll);
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), from);
+    await page.waitForTimeout(2600);
+    a = await read();
+    // one step per frame, like a wheel
+    frames = await page.evaluate(([y0, y1, n]) => new Promise((done) => {
+      let i = 0;
+      const step = () => {
+        scrollTo({ top: y0 + ((y1 - y0) * i) / n, behavior: 'instant' });
+        if (++i > n) done(n);
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), [from, to, STEPS]);
+  } else {
+    const button = page.getByRole('button', { name: press, exact: true });
+    const place = page.locator('[class*="_figure"]').nth({ 'Switch it on': 0, 'Play again': 1, 'Put it together': 2, Chalk: 3 }[press]);
+    await place.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }));
+    await page.waitForTimeout(6000);
+    await button.click();
+    await page.waitForTimeout(300);
+    a = await read();
+    frames = await page.evaluate(() => new Promise((done) => {
+      let n = 0;
+      const end = performance.now() + 1500;
+      const step = (t) => (t > end ? done(n) : (n++, requestAnimationFrame(step)));
+      requestAnimationFrame(step);
+    }));
+  }
   const b = await read();
-  const per = (k) => +(((b[k] - a[k]) * 1000) / STEPS).toFixed(2);
-  rows.push({ scene: name, 'script ms': per('ScriptDuration'), 'style ms': per('RecalcStyleDuration'), 'layout ms': per('LayoutDuration') });
+  const per = (k) => +(((b[k] - a[k]) * 1000) / frames).toFixed(2);
+  rows.push({ scene: `${path} ${name}`, 'script ms': per('ScriptDuration'), 'style ms': per('RecalcStyleDuration'), 'layout ms': per('LayoutDuration') });
   await page.context().close();
 }
 await browser.close();
