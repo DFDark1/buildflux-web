@@ -204,6 +204,9 @@
 }
 /* in lower windows one line after the other would be too high, and in very low ones the words need all of it */
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 819px) {
+  .about {
+    gap: 16px;
+  }
   .scope {
     line-height: 1.4;
   }

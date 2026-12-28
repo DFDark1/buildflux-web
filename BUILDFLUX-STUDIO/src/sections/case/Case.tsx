@@ -11,7 +11,7 @@ import styles from './Case.module.css';
 
 /** Every project page begins the same way: where you are, the name, what it is and what was done. Then the thing itself. */
 export function Case({ project, next, place = WEBSITE }: { project: Project; next?: Project; place?: Place }) {
-  const { name, kind, summary, origin, year, scope, live, first, hero, shows } = project;
+  const { name, kind, summary, origin, year, scope, live, also, first, hero, shows } = project;
   return (
     <article>
       <header className={styles.head} data-scheme="light">
@@ -23,6 +23,11 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
         <div className={styles.facts}>
           <div>
             <p>{summary}</p>
+            {also && (
+              <ButtonLink main href={`${place.project(project.slug)}#${also.place}`}>
+                {also.label}
+              </ButtonLink>
+            )}
             {live && (
               <ButtonLink main external href={live.href}>
                 {live.label}

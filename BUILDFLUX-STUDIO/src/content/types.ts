@@ -1,5 +1,5 @@
 import type { ServiceId } from './services';
-import type { MomentName } from './vanta';
+import type { FilmMoment } from './vanta';
 
 /** A picture from a media manifest: "project/name". */
 export interface Art {
@@ -19,7 +19,7 @@ export type Block =
   | { type: 'compare'; before: Art; after: Art; labels: [string, string] }
   | { type: 'film'; src: string; poster: Art; ratio: number; caption?: string }
   /** one of VANTA's animations, with what it shows */
-  | { type: 'moment'; show: MomentName; title: string; body: string[]; hint?: string }
+  | { type: 'moment'; show: FilmMoment; title: string; body: string[]; hint?: string }
   | { type: 'custom'; id: string };
 
 export interface Project {
@@ -49,6 +49,8 @@ export interface Project {
   first?: Block;
   share?: string;
   live?: { href: string; label: string };
+  /** something on the project's own page that is worth going to directly */
+  also?: { place: string; label: string };
   meta: { title: string; description: string };
   story?: Block[];
 }

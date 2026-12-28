@@ -1,4 +1,5 @@
 import { graphics } from '@/graphics/ribbon/support';
+import type { Look } from './looks';
 import type { Keyboard, Place } from './stage';
 
 /** What a place on the page wants to see. Everything but `t` changes the film's own camera. */
@@ -32,6 +33,10 @@ export interface OnPage {
   want(view: View): void;
   /** 0 Obsidian, 1 Chalk, 2 Cobalt */
   repaint(edition: number): void;
+  /** colours of its own instead of an edition */
+  wear(look: Look): void;
+  /** the picture as a file, this many pixels wide, or nothing if the live keyboard is not here */
+  photo(width: number): Promise<Blob | null>;
   /** presses or releases a key of the board, by its name in the model */
   strike(id: string, down: boolean): void;
   stop(): void;
@@ -45,7 +50,11 @@ interface Options {
   onKey?: (id: string) => void;
   /** too slow, or it could not be loaded: the pictures stay */
   onGone?: () => void;
+  /** the visitor drags: by how many pixels since the last call. Without this, a drag plays across the keys */
+  onDrag?: (dx: number, dy: number) => void;
 }
+/** from this many pixels on it is a drag, and no longer a press of a key */
+const DRAG = 6;
 
 /**
  * Gives an element the live keyboard while it is the one that can be seen best. The program and the
@@ -53,7 +62,7 @@ interface Options {
  * without a graphics card and for visitors who want to save data, the pictures below stay.
  * `data-live` on the element says which it is.
  */
-export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', onLive, onKey, onGone }: Options = {}): OnPage | null {
+export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', onLive, onKey, onGone, onDrag }: Options = {}): OnPage | null {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (connection?.saveData || !graphics()) return null;
   let keyboard: Keyboard | undefined;
@@ -86,12 +95,31 @@ export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', on
   close.observe(el);
   seen.observe(el);
 
-  const down = (e: PointerEvent) => here() && keyboard?.touch(`pointer ${e.pointerId}`, e);
+  const press = (e: PointerEvent) => here() && keyboard?.touch(`pointer ${e.pointerId}`, e);
+  let grip: { id: number; x: number; y: number; dragging: boolean } | undefined;
+  const down = (e: PointerEvent) => {
+    if (onDrag && here()) grip = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+    press(e);
+  };
   const move = (e: PointerEvent) => {
-    if (e.buttons) down(e);
+    if (grip?.id === e.pointerId) {
+      const [dx, dy] = [e.clientX - grip.x, e.clientY - grip.y];
+      if (!grip.dragging) {
+        if (Math.hypot(dx, dy) < DRAG) return;
+        grip.dragging = true;
+        el.setPointerCapture(e.pointerId);
+        keyboard?.touch('mouse over');
+        keyboard?.touch(`pointer ${e.pointerId}`);
+      }
+      [grip.x, grip.y] = [e.clientX, e.clientY];
+      onDrag!(dx, dy);
+    } else if (e.buttons) press(e);
     else if (e.pointerType === 'mouse' && here()) keyboard?.touch('mouse over', e);
   };
-  const up = (e: PointerEvent) => keyboard?.touch(`pointer ${e.pointerId}`);
+  const up = (e: PointerEvent) => {
+    if (grip?.id === e.pointerId) grip = undefined;
+    keyboard?.touch(`pointer ${e.pointerId}`);
+  };
   const leave = () => keyboard?.touch('mouse over');
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);
@@ -118,6 +146,8 @@ export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', on
   return {
     want: (v) => (place.view = v),
     repaint: (edition) => (place.edition = edition),
+    wear: (look) => (place.look = look),
+    photo: async (width) => (here() && keyboard ? keyboard.photo(width) : null),
     strike: (id, down) => keyboard?.strike(id, down),
     stop,
   };

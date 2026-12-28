@@ -51,6 +51,8 @@ Around them:
 - `camera.ts` turns such a view into a camera for a window of any shape.
 - `keys.ts` knows which key is where on the board and which key of the visitor's keyboard belongs to it. Typing is followed, never intercepted: the page still gets every key press, and text fields are left alone.
 
+**Make your own.** `sections/case/vanta/Configurator.tsx` lets visitors choose the case, the keys and the accents, turn the board and open it. `looks.ts` holds the colours: the three finishes of the product come from `scene.json`, the others were made for this site. The model knows three colourways. A look of its own is written over Chalk or Cobalt, whichever is not on screen, and the keyboard changes to it with its own wave. The files of the project stay as they are, and the next picture on the page gets the original colours back. `turnedView` in `views.ts` moves the camera back as far as the board needs from any side. A version is part of the address (`?k75=navy-sand-lime`), so it can be sent to somebody. To add a colour, add a line to `parts` in `looks.ts`: buttons, words, address and the number of versions follow.
+
 `components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest.
 
 ## The first screen

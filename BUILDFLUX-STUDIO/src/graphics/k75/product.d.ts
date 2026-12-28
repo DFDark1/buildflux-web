@@ -18,6 +18,8 @@ export class Product {
   readonly held: Uint8Array;
   readonly paint: { from: number; to: number; t: number; done: boolean } | null;
   lampLimit: number;
+  /** nine painted materials in three colourways, and the brightness of the picture */
+  readonly u: { uWays: { value: Float32Array }; uGain: { value: number } };
   load(): Promise<this>;
   /** moves everything to second t of the film */
   set(t: number): Cam;

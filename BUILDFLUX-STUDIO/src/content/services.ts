@@ -43,20 +43,20 @@ export const services: Service[] = [
     title: 'Interactive websites',
     short: 'Websites that move and react',
     text: 'High-end websites that combine good design, motion and real-time interaction.',
-    capabilities: ['Product landing pages', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
+    capabilities: ['Product landing pages', '3D product configurators', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
     get: 'A finished website that works on phones and computers, with its code.',
     need: 'Your texts, your logo, and your product as a CAD file, as photos or as an idea.',
     picture: { src: 'margin/ui-hero', alt: 'The MARGIN website: a headline set across a cobalt picture of a steel sculpture.', focus: '50% 12%' },
     card: { src: 'margin/ui-hero-square', focus: '0% 0%' },
     page: {
-      intro: 'A website where people can turn your product, open it and choose its colour, instead of only looking at it.',
-      first: { type: 'moment', show: 'colours', title: '', body: [] },
+      intro: 'A website where people can turn your product, open it and put together their own version, instead of only looking at it.',
+      first: { type: 'custom', id: 'vanta/configurator' },
       story: [
         {
           type: 'text',
           title: 'Not a video',
           body: [
-            'The keyboard above is drawn live by your browser. That is why it can change its colour, come apart and type along with you.',
+            'The keyboard above is drawn live by your browser. That is why you can turn it, open it, put it together in 180 versions and even type on it.',
             'The same works for a lamp, a bike or a coffee machine: whatever people would like to hold in their hands before they buy it.',
           ],
           link: { label: 'See the whole project', project: 'vanta' },
@@ -85,8 +85,8 @@ export const services: Service[] = [
       ],
     },
     meta: {
-      title: 'Interactive 3D product websites',
-      description: 'Websites where people can turn a product, open it and choose its colour, live in the browser. Designed and built by BuildFlux with three.js, WebGL and React.',
+      title: 'Interactive 3D websites and product configurators',
+      description: 'Websites where people can turn a product, open it and put together their own version, live in the browser. Built by BuildFlux with three.js, WebGL and React.',
     },
   },
   {

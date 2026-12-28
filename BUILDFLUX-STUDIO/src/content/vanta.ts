@@ -9,12 +9,14 @@ export const moments = {
   colours: { from: 26.95, to: 26.95, seconds: 0 },
 } as const;
 export type MomentName = keyof typeof moments;
+/** the ones that move by themselves. The colours are the visitor's: see Configurator.tsx */
+export type FilmMoment = Exclude<MomentName, 'colours'>;
 
 /** The three colours, in the order of the model. */
 export const editions = [
-  { name: 'Obsidian', picture: 'vanta/obsidian' },
-  { name: 'Chalk', picture: 'vanta/chalk' },
-  { name: 'Cobalt', picture: 'vanta/cobalt' },
+  { name: 'Obsidian', picture: 'vanta/obsidian', swatch: '#29292d' },
+  { name: 'Chalk', picture: 'vanta/chalk', swatch: '#d2cdc4' },
+  { name: 'Cobalt', picture: 'vanta/cobalt', swatch: '#1f3f90' },
 ] as const;
 
 export const figures = {
@@ -26,4 +28,19 @@ export const figures = {
   },
   inside: { alt: 'The keyboard taken apart. Its layers float above each other: keycaps, switches, case, plate, foam, circuit board, lower case, screws and feet.', open: 'Take it apart', close: 'Put it together' },
   colours: { alt: 'The keyboard in the edition' },
+} as const;
+
+/** Make your own: the words around the colours, which are in graphics/k75/looks.ts. */
+export const configurator = {
+  parts: { body: 'Case', keys: 'Keys', accents: 'Accent keys' },
+  views: { front: 'Front', above: 'Top', behind: 'Back' },
+  open: 'Take it apart',
+  close: 'Put it together',
+  turn: 'Drag to turn it',
+  yours: 'Your version',
+  save: 'Save the picture',
+  link: 'Copy the link',
+  copied: 'Link copied',
+  /** where there is no live 3D */
+  finished: 'Colour',
 } as const;

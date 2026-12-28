@@ -4,6 +4,7 @@ import { Live } from './margin/Live';
 import { MarkSheet } from './margin/MarkSheet';
 import { Phones } from './margin/Phones';
 import { Places } from './margin/Places';
+import { Configurator } from './vanta/Configurator';
 import { LiveKeyboard } from './vanta/LiveKeyboard';
 import styles from './Case.module.css';
 
@@ -14,5 +15,6 @@ export const custom: Record<string, ComponentType> = {
   'margin/phones': Phones,
   'margin/live': Live,
   'vanta/live': LiveKeyboard,
+  'vanta/configurator': Configurator,
   'studio/reel': () => <ReelFilm className={styles.film} />,
 };

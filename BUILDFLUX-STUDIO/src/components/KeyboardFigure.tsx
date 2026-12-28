@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { onTick } from '@/animations/ticker';
 import { Button } from '@/components/Button';
 import { Picture } from '@/components/Picture';
-import { editions, figures, moments, type MomentName } from '@/content/vanta';
+import { figures, moments, type FilmMoment } from '@/content/vanta';
 import { keyboardIn, type OnPage, type View } from '@/graphics/k75/place';
 import { NARROW_FIGURE, figureView } from '@/graphics/k75/views';
 import { useMotion } from '@/hooks/useMotion';
@@ -19,7 +19,7 @@ const COVER = `${PHONE} 222vw, 100vw`;
  * stays at its end. The buttons play it again, or take it back. The page itself does not move.
  * Without motion or a graphics card there are rendered pictures instead.
  */
-export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** begin black at the top, on black ground */ fade?: boolean }) {
+export function KeyboardFigure({ show, fade = false }: { show: FilmMoment; /** begin black at the top, on black ground */ fade?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const keyboard = useRef<OnPage | null>(null);
@@ -28,7 +28,6 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
   /** pictures instead of live 3D */
   const [still, setStill] = useState(false);
   const [open, setOpen] = useState(false);
-  const [edition, setEdition] = useState(0);
   const m = moments[show];
   /** the first picture of a page is never dark: its animation waits for the button */
   const waits = show === 'light';
@@ -96,12 +95,8 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
   }, [motion, show, m, waits]);
 
   const pictures = !motion || still;
-  const paint = (i: number) => {
-    setEdition(i);
-    keyboard.current?.repaint(i);
-  };
   const press = (down: boolean) => keyboard.current?.strike('K', down);
-  const alt = show === 'colours' ? `${figures.colours.alt} ${editions[edition]!.name}.` : figures[show].alt;
+  const alt = figures[show].alt;
   const layer = (which: string) => `${styles.picture} ${which}`;
 
   return (
@@ -110,14 +105,10 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
         {/* where the animation begins, until the live keyboard is here */}
         {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" className={layer(styles.from!)} />}
         {/* and what it is about, where there is no live keyboard */}
-        {show === 'colours' ? (
-          editions.map((e, i) => <Picture key={e.name} src={e.picture} alt={i === edition ? alt : ''} sizes={COVER} className={layer(styles.to!)} style={{ opacity: i === edition ? 1 : 0 }} />)
-        ) : (
-          <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} sizes={COVER} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
-        )}
+        <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} sizes={COVER} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
         <div ref={host} className={styles.canvas} role="img" aria-label={alt} />
       </div>
-      <div className={styles.controls} role="group" aria-label={show === 'colours' ? 'Colour of the keyboard' : undefined}>
+      <div className={styles.controls}>
         {show === 'light' && !pictures && <Button onClick={() => go.current(true, true)}>{figures.light.play}</Button>}
         {show === 'inside' && <Button onClick={() => (pictures ? setOpen(!open) : go.current(!open))}>{open ? figures.inside.close : figures.inside.open}</Button>}
         {show === 'switch' && !pictures && (
@@ -137,12 +128,6 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
             <Button onClick={() => go.current(true, true)}>{figures.switch.play}</Button>
           </>
         )}
-        {show === 'colours' &&
-          editions.map((e, i) => (
-            <Button key={e.name} aria-pressed={edition === i} onClick={() => paint(i)}>
-              {e.name}
-            </Button>
-          ))}
       </div>
     </div>
   );

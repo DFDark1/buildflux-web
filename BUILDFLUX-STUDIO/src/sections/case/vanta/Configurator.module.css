@@ -1,0 +1,214 @@
+/* also when the address leads here, see :target in base.css */
+.configurator,
+.configurator:target {
+  scroll-margin-top: var(--nav);
+}
+.configurator {
+  background: #000;
+  color: var(--bone);
+  --focus: var(--bone);
+}
+/* always 16:9 on computers and 4:5 on phones, like the pictures that stand in for it */
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+}
+.before,
+.before img,
+.finished,
+.finished img,
+.canvas,
+.canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.before img,
+.finished img {
+  object-fit: cover;
+}
+.finished {
+  display: none;
+  transition: opacity 260ms;
+}
+.canvas,
+.views,
+.panel,
+.stills {
+  display: none;
+}
+.canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.canvas:active {
+  cursor: grabbing;
+}
+.views {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(14px, 2vw, 28px);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.views p {
+  width: 100%;
+  font-size: var(--t-small);
+  color: #b9b6ae;
+}
+.views button:not([aria-pressed='true'], :hover) {
+  background: var(--night);
+}
+.panel,
+.stills {
+  padding: 22px var(--pad) 40px;
+}
+
+/* live 3D, or pictures of the finished versions. Decided before the first paint, except where a device turns out to be too slow */
+:global([data-motion='on']) .configurator:not([data-pictures]) {
+  .canvas {
+    display: block;
+  }
+  .views {
+    display: flex;
+  }
+  .panel {
+    display: grid;
+    gap: 20px;
+  }
+}
+:global([data-motion='off']) .configurator,
+.configurator[data-pictures] {
+  .before {
+    display: none;
+  }
+  .finished,
+  .stills {
+    display: block;
+  }
+}
+
+.part legend {
+  display: flex;
+  gap: 0.6em;
+  font-size: var(--t-body);
+  font-weight: 620;
+  font-stretch: 106%;
+  line-height: 1.3;
+}
+.part legend span {
+  font-weight: 450;
+  font-stretch: 100%;
+  color: #b9b6ae;
+}
+.part > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+/* a colour is as large as a key */
+.part label {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--round);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  cursor: pointer;
+}
+.part label[data-none] {
+  background: linear-gradient(to top left, transparent calc(50% - 1px), #b9b6ae calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.part label:has(:checked) {
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 5.5px var(--bone);
+}
+.part label:has(:focus-visible) {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 6px;
+}
+.part input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.yours {
+  padding-top: 18px;
+  border-top: 1px solid #3a3a3d;
+}
+.yours h3 {
+  font-size: var(--t-body);
+  font-weight: 620;
+  font-stretch: 106%;
+}
+.yours p {
+  margin-top: 2px;
+  max-width: 24em;
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: #d3d0c8;
+}
+.yours > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 699px) {
+  .frame {
+    aspect-ratio: 4 / 5;
+    max-height: 72svh;
+    width: 100%;
+  }
+  .finished img {
+    object-position: 62% 50%;
+  }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .yours {
+    grid-column: 1 / -1;
+  }
+}
+/* on a computer the choices stand beside the keyboard, and all of it is in the window */
+@media (min-width: 1000px) {
+  .configurator {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 44px);
+    padding: 0 var(--pad);
+  }
+  .frame {
+    --sides: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    width: min(100%, calc(var(--most, 82svh) * 16 / 9));
+    margin-inline: auto;
+    mask-image: var(--sides), linear-gradient(transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect;
+  }
+  /* the near corner of the board is on the left */
+  .views {
+    left: auto;
+    right: 9%;
+    justify-content: flex-end;
+  }
+  .views p {
+    text-align: right;
+  }
+  .panel,
+  .stills {
+    padding: 28px 0;
+  }
+}

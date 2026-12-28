@@ -11,8 +11,9 @@ export const vanta: Project = {
   summary: 'A keyboard we designed ourselves, to show how a product can explain itself on a website: you can type on it, look inside it and change its colour.',
   origin: 'Self-initiated concept project',
   year: 2026,
-  scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Animation', 'Real-time 3D'],
+  scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Animation', 'Real-time 3D', 'Configurator'],
   shows: ['animation', 'websites', 'visualization'],
+  also: { place: 'make-your-own', label: 'Make your own' },
   world: { ground: '#000000', text: '#f1efea', scheme: 'dark' },
   hero: {
     wide: { src: 'vanta/hero', alt: 'A compact black keyboard with a bright line of light along its front edge. Esc and Enter are orange, and three small orange bars glow beside the arrow keys.' },
@@ -45,11 +46,14 @@ export const vanta: Project = {
       ],
     },
     {
-      type: 'moment',
-      show: 'colours',
-      title: 'Three colours',
-      body: ['Obsidian, Chalk and Cobalt. The new colour runs across the board as a wave: every key goes down in one colour and comes up in the next.'],
+      type: 'text',
+      title: 'Make your own',
+      body: [
+        'Choose the case, the keys and the accents. The new colour runs across the board as a wave: every key goes down in one colour and comes up in the next.',
+        'In a shop, every choice could have its price, and the last button could ask for an offer. Here there is nothing to buy, because the keyboard is a concept.',
+      ],
     },
+    { type: 'custom', id: 'vanta/configurator' },
     {
       type: 'text',
       title: 'How we made it look real',

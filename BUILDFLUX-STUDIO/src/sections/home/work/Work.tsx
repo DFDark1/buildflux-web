@@ -74,6 +74,12 @@ function Entry({ project: p, place }: { project: Project; place: Place }) {
             <ButtonLink main href={place.project(p.slug)}>
               See the project<span className="sr-only"> {p.name}</span>
             </ButtonLink>
+            {p.also && (
+              <ButtonLink href={`${place.project(p.slug)}#${p.also.place}`}>
+                {p.also.label}
+                <span className="sr-only"> {p.name}</span>
+              </ButtonLink>
+            )}
             {p.live && (
               <ButtonLink external href={p.live.href}>
                 {p.live.label}

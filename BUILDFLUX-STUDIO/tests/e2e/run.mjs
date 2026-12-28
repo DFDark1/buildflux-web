@@ -278,6 +278,7 @@ const groups = {
     await check('every project opens from its button', async () => {
       for (const [name, path] of PROJECTS) same(await page.getByRole('link', { name: `See the project ${name}` }).getAttribute('href'), path, name);
       is(/index\.html$/.test(await page.locator('#work').getByRole('link', { name: /Try the demo/ }).getAttribute('href')), 'no demo');
+      same(await page.locator('#work').getByRole('link', { name: /^Make your own/ }).getAttribute('href'), '/work/vanta#make-your-own', 'configurator');
     });
     await check('the showreel plays, pauses and opens large', async () => {
       await bring(page, '#reel video, #reel picture');
@@ -411,8 +412,8 @@ const groups = {
     await check('the first example of two of them is the live keyboard, and it works', async () => {
       await page.goto(`${BASE}/services/interactive-websites`, { waitUntil: 'load' });
       await page.waitForSelector('main [data-live] canvas', { timeout: 20_000 });
-      await page.getByRole('button', { name: 'Cobalt' }).click();
-      await until(async () => (await keys(page)).edition === 2, 'the colour does not change');
+      await page.getByRole('radio', { name: 'Cobalt' }).check({ force: true });
+      await until(async () => (await keys(page)).worn === 'graphite-cobalt-orange', 'the colour does not change');
       await page.goto(`${BASE}/services/product-animation`, { waitUntil: 'load' });
       await until(async () => (await keys(page))?.t === 21, 'it does not come apart');
     });
@@ -446,7 +447,7 @@ const groups = {
         await page.waitForTimeout(300);
         const text = await page.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label], [title], [alt]')].map((e) => ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a)).join(' ')).join(' '));
         is(!REACHED.test(text), `${p}: ${text.match(REACHED)?.[0]} on the page`);
-        if (p.startsWith('/portfolio')) same(await page.locator('form, input:not([type="range"]), textarea').count(), 0, `fields on ${p}`);
+        if (p.startsWith('/portfolio')) same(await page.locator('form, input:not([type="range"], [type="radio"]), textarea').count(), 0, `fields on ${p}`);
         for (const href of await page.$$eval('a[href], iframe[src]', (all) => all.map((a) => a.href ?? a.src))) {
           const u = new URL(href);
           is(u.origin === new URL(BASE).origin && /^\/(portfolio(\/|$)|live\/margin\/)/.test(u.pathname), `${p} leads to ${href}`);
@@ -616,26 +617,25 @@ const groups = {
       await until(async () => (await time()) === 13.4, 'it does not arrive again');
     });
     await check('it comes apart, and goes together again', async () => {
-      await bring(page, figure(page, /^(Take it apart|Put it together)$/));
+      const apart = page.locator('[class*="_figure"]', { has: page.getByRole('button', { name: /^(Take it apart|Put it together)$/ }) }).first();
+      await bring(page, apart);
       await until(async () => (await time()) === 21, 'it stays closed');
-      await page.getByRole('button', { name: 'Put it together' }).click();
+      await apart.getByRole('button', { name: 'Put it together' }).click();
       await until(async () => (await time()) === 17.2, 'it stays open');
     });
-    await check('it changes its colour, also when two are chosen quickly', async () => {
-      await bring(page, figure(page, 'Obsidian'));
+    const own = page.locator('#make-your-own');
+    await check('it takes the chosen colours, also when they are chosen quickly', async () => {
+      await bring(page, '#make-your-own');
       await until(async () => (await time()) === 26.95, 'not there');
-      const pressed = () => page.locator('[aria-pressed="true"]').allInnerTexts();
-      same((await pressed()).join(), 'Obsidian', 'chosen');
-      await page.getByRole('button', { name: 'Chalk' }).click();
-      await page.getByRole('button', { name: 'Cobalt' }).click();
-      same((await pressed()).join(), 'Cobalt', 'chosen');
-      await until(async () => (await keys(page)).edition === 2, 'not cobalt in the end');
+      for (const name of ['Navy', 'Sand', 'Lime']) await own.getByRole('radio', { name, exact: true }).check({ force: true });
+      await until(async () => (await keys(page)).worn === 'navy-sand-lime', 'not what was chosen last');
+      is(/^Navy case, sand keys, lime accents\./.test(await own.getByRole('status').innerText()), 'it is not said what was chosen');
     });
     await check('every picture keeps its own colour, and shows what it showed before', async () => {
-      await bring(page, figure(page, 'Take it apart'));
-      await until(async () => (await keys(page)).t === 17.2 && (await keys(page)).edition === 0, 'the closed keyboard is not black');
-      await bring(page, figure(page, 'Obsidian'));
-      await until(async () => (await keys(page)).t === 26.95 && (await keys(page)).edition === 2, 'the chosen colour is gone');
+      await bring(page, page.locator('[class*="_figure"]', { has: page.getByRole('button', { name: /^(Take it apart|Put it together)$/ }) }).first());
+      await until(async () => (await keys(page)).t === 17.2 && (await keys(page)).worn === 0, 'the closed keyboard is not black');
+      await bring(page, '#make-your-own');
+      await until(async () => (await keys(page)).t === 26.95 && (await keys(page)).worn === 'navy-sand-lime', 'the chosen colours are gone');
       is((await page.locator('[data-live]').count()) === 1, 'more than one live keyboard');
     });
     await check('typing on another page is left alone', async () => {
@@ -676,16 +676,118 @@ const groups = {
       await check(`${what} there are pictures of all of it`, async () => {
         const p = plain.page;
         same(await p.locator('canvas').count(), 0, 'canvases');
-        for (const alt of [/^The whole keyboard on a dark floor/, /^One switch of the keyboard, cut open/, 'The keyboard in the edition Obsidian.']) is(await p.getByAltText(alt).first().isVisible(), `${alt} is missing`);
+        for (const alt of [/^The whole keyboard on a dark floor/, /^One switch of the keyboard, cut open/, 'The keyboard in the edition Obsidian.']) same(await p.getByAltText(alt).filter({ visible: true }).count(), 1, `${alt}`);
         if (how.js === false) return;
         await p.getByRole('button', { name: 'Take it apart' }).click();
         await until(() => p.getByAltText(/^The keyboard taken apart/).evaluate((e) => +getComputedStyle(e.parentElement).opacity > 0.98), 'no picture of the inside');
-        await p.getByRole('button', { name: 'Chalk' }).click();
+        await p.getByRole('radio', { name: 'Chalk' }).check({ force: true });
+        same(await p.locator('#make-your-own').getByRole('radio').filter({ visible: true }).count(), 3, 'colours to choose from');
         await until(() => p.getByAltText('The keyboard in the edition Chalk.').evaluate((e) => +getComputedStyle(e.parentElement).opacity > 0.98), 'no picture of Chalk');
         is(!plain.log.errors.length, plain.log.errors.join(' | '));
       });
       await plain.context.close();
     }
+  },
+
+  /** Make your own: what a shop with a configurator needs to do. */
+  async configurator(check) {
+    const { page, context, log } = await open('/work/vanta?k75=silver-cobalt-red#make-your-own', { permissions: ['clipboard-read', 'clipboard-write'] });
+    const own = page.locator('#make-your-own');
+    const state = () => keys(page);
+    const chosen = () => own.locator('input:checked').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.value).join('-'));
+    await check('a link opens the version it was made for', async () => {
+      await page.waitForSelector('#make-your-own [data-live] canvas', { timeout: 20_000 });
+      same(await chosen(), 'silver-cobalt-red', 'chosen');
+      await until(async () => (await state()).worn === 'silver-cobalt-red', 'not in these colours');
+    });
+    await check('the link that is copied is the one for the version on screen', async () => {
+      await own.getByRole('radio', { name: 'Plum' }).check({ force: true });
+      await own.getByRole('button', { name: 'Copy the link' }).click();
+      await until(() => own.getByRole('button', { name: 'Link copied' }).isVisible(), 'no answer');
+      const u = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+      same(u.pathname + u.search + u.hash, '/work/vanta?k75=silver-plum-red#make-your-own', 'link');
+    });
+    await check('it can be used from the keyboard alone', async () => {
+      await own.getByRole('radio', { name: 'Silver' }).focus();
+      await page.keyboard.press('ArrowRight');
+      same(await chosen(), 'navy-plum-red', 'chosen');
+      await until(async () => (await state()).worn === 'navy-plum-red', 'the keyboard does not follow');
+    });
+    await check('a drag turns it, and a click presses a key', async () => {
+      await page.waitForTimeout(500);
+      await until(async () => { const a = (await state()).view.az; await page.waitForTimeout(400); return a === (await state()).view.az; }, 'it does not rest');
+      const before = (await state()).view.az;
+      const box = await own.locator('[class*="_canvas"]').boundingBox();
+      const [x, y] = [box.x + box.width * 0.5, box.y + box.height * 0.5];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await until(async () => (await state()).held.length === 1, 'no key goes down');
+      for (let i = 1; i <= 10; i++) await page.mouse.move(x - 12 * i, y);
+      await until(async () => (await state()).held.length === 0, 'the key stays down');
+      await page.mouse.up();
+      await until(async () => (await state()).view.az > before + 35, 'it does not turn');
+      same(await own.locator('[aria-pressed="true"]').count(), 0, 'views that are marked');
+    });
+    await check('the button at the top of the page leads to it, and stays on this page', async () => {
+      await to(page, 0);
+      await page.locator('article header').getByRole('link', { name: 'Make your own' }).click();
+      await until(() => page.evaluate(() => Math.abs(document.querySelector('#make-your-own').getBoundingClientRect().top - 68) < 2), 'not there');
+      same(await chosen(), 'navy-plum-red', 'chosen');
+    });
+    await check('its views lead there, and it opens in the chosen colours', async () => {
+      await own.getByRole('button', { name: 'Top' }).click();
+      await until(async () => (await state()).view.el > 30.5, 'not from above');
+      await own.getByRole('button', { name: 'Front' }).click();
+      await until(async () => Math.abs((await state()).view.el) < 0.1, 'not from the front');
+      await own.getByRole('button', { name: 'Take it apart' }).click();
+      await until(async () => (await state()).t === 21, 'it stays closed');
+      same((await state()).worn, 'navy-plum-red', 'colours');
+      await own.getByRole('button', { name: 'Put it together' }).click();
+      await until(async () => (await state()).t === 26.95, 'it stays open');
+    });
+    await check('the picture can be saved, larger than on the screen', async () => {
+      const download = page.waitForEvent('download');
+      await own.getByRole('button', { name: 'Save the picture' }).click();
+      const file = await download;
+      same(file.suggestedFilename(), 'vanta-k75-navy-plum-red.jpg', 'name');
+      const bytes = await readFile(await file.path());
+      // the size stands in the frame header of a JPEG
+      let i = 2;
+      while (!(bytes[i + 1] >= 0xc0 && bytes[i + 1] <= 0xc2)) i += 2 + bytes.readUInt16BE(i + 2);
+      same(bytes.readUInt16BE(i + 7), 2400, 'width');
+      is(bytes.length > 60_000, `only ${bytes.length} bytes`);
+    });
+    await check('nonsense in the address does no harm', async () => {
+      await page.goto(`${BASE}/work/vanta?k75=%3Cscript%3E-sand-x#make-your-own`, { waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      same(await chosen(), 'graphite-sand-orange', 'chosen');
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+    const phone = await open('/services/interactive-websites', { size: [390, 844], touch: true });
+    await check('on a phone a finger turns it, and the page still scrolls', async () => {
+      const p = phone.page;
+      await bring(p, '#make-your-own');
+      await p.waitForSelector('#make-your-own [data-live] canvas', { timeout: 20_000 });
+      await until(async () => { const a = (await keys(p)).view.az; await p.waitForTimeout(400); return a === (await keys(p)).view.az; }, 'it does not rest');
+      const box = await p.locator('#make-your-own [class*="_canvas"]').boundingBox();
+      const cdp = await phone.context.newCDPSession(p);
+      const touch = async (dx, dy) => {
+        const [x, y] = [box.x + box.width * 0.6, box.y + box.height * 0.4];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 12, y: y + (dy * i) / 12 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      const [az, top] = [(await keys(p)).view.az, await p.evaluate(() => scrollY)];
+      await touch(-150, 0);
+      await until(async () => (await keys(p)).view.az > az + 35, 'it does not turn');
+      await touch(0, -160);
+      await until(() => p.evaluate((y) => scrollY > y + 60, top), 'the page does not scroll');
+    });
+    await phone.context.close();
   },
 
   async inquiry(check) {
@@ -1189,7 +1291,7 @@ const groups = {
 
   async axe(check) {
     const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', '#questions', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ...ORDERS.map(([, p]) => [p, 'reduce', ['main']]), ['/portfolio', 'reduce', ['main']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
+    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', '#questions', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', '#make-your-own']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ...ORDERS.map(([, p]) => [p, 'reduce', ['main']]), ['/portfolio', 'reduce', ['main']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
       const { page, context } = await open(path, { motion, wait: 1500 });
       await page.evaluate(source);
       for (const place of places)

@@ -11,6 +11,7 @@ import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
 import { follow, look } from './camera';
 import { Keys } from './keys';
+import type { Look } from './looks';
 import type { View } from './place';
 import { Product } from './product';
 import data from './scene.json';
@@ -20,6 +21,8 @@ export interface Place {
   view: View;
   /** 0 Obsidian, 1 Chalk, 2 Cobalt */
   edition: number;
+  /** colours that the visitor put together, instead of an edition */
+  look?: Look;
   /** the live keyboard has come, or gone */
   onLive?(live: boolean): void;
   /** the visitor pressed a key: typed, clicked or tapped */
@@ -64,6 +67,12 @@ export class Keyboard {
   private last = 0;
   private times: number[] = [];
   private slow = 0;
+  /** the edition, or the look, that is on or on its way */
+  private worn: number | string = 0;
+  /** the colours of the three editions as they came with the model */
+  private editions?: Float32Array;
+  /** how many stops darker the picture is for light colours: before the last change, and after it */
+  private dim = [0, 0];
 
   private static one?: Promise<Keyboard>;
   /** The keyboard of this visit. Loads it the first time. */
@@ -141,9 +150,7 @@ export class Keyboard {
       return;
     }
     this.t = place.view.t;
-    this.finishWave();
-    this.product.repaint(place.edition);
-    this.finishWave();
+    this.dress(place, true);
     this.last = 0;
     this.times.length = 0;
     addEventListener('keydown', this.type);
@@ -162,9 +169,28 @@ export class Keyboard {
     this.stopTick = onTick((now, dt) => this.tick(now, dt));
   }
 
-  /** In a new place the keyboard has that place's colour from the start. */
-  private finishWave() {
-    while (this.product.paint && !this.product.paint.done) this.product.tick(0.1);
+  /** Gives the keyboard the colours of a place, as a wave across the board. In a new place it has them from the start. */
+  private dress(place: Place, atOnce = false) {
+    const { product } = this;
+    const ways = product.u.uWays.value;
+    this.editions ??= ways.slice();
+    const finish = () => {
+      while (product.paint && !product.paint.done) product.tick(0.1);
+    };
+    if (atOnce) {
+      finish();
+      product.repaint(0);
+      finish();
+      ways.set(this.editions);
+    }
+    // A look of its own is written over Chalk or Cobalt, whichever is not on. Obsidian is what the film
+    // falls back to, so it always stays. The next place gets the colours of the editions back
+    const to = place.look ? (product.paint?.to === 1 ? 2 : 1) : place.edition;
+    place.look?.colours.forEach((v, i) => (ways[9 * Math.floor(i / 3) + 3 * to + (i % 3)] = v));
+    this.dim = [this.dim[1]!, place.look?.dim ?? 0];
+    this.worn = place.look?.id ?? place.edition;
+    product.repaint(to);
+    if (atOnce) finish();
   }
 
   /** What the canvas showed last stays where it was, so nothing jumps when it goes somewhere else. */
@@ -198,9 +224,10 @@ export class Keyboard {
       this.dirty = true;
     }
     if (view !== this.drawn) this.dirty = true;
-    // a colour chosen while the last one is still on its way waits for it
-    if (place.edition !== this.edition && this.product.paint?.done !== false) this.product.repaint(place.edition);
-    const moving = this.product.tick(dt);
+    // a colour chosen while the last one is still on its way waits for it, and makes it hurry
+    const waiting = (place.look?.id ?? place.edition) !== this.worn;
+    if (waiting && this.product.paint?.done !== false) this.dress(place);
+    const moving = this.product.tick(waiting ? dt * 4 : dt);
     if (!this.dirty && !moving) {
       this.last = this.times.length = 0;
       return;
@@ -233,7 +260,24 @@ export class Keyboard {
     this.drawn = view;
     this.dirty = false;
     look(camera, view, this.product.set(this.t), aspect);
+    if (this.place!.look) {
+      const { paint, u } = this.product;
+      const done = !paint || paint.done ? 1 : Math.min(1, paint.t / 1.8);
+      u.uGain.value = 2 ** -(this.dim[0]! + (this.dim[1]! - this.dim[0]!) * done * done * (3 - 2 * done));
+    }
     this.renderer.render(this.scene, camera);
+  }
+
+  /** What is on the screen as a file, with more pixels. The canvas is back to its own size before anything is shown. */
+  photo(width: number): Promise<Blob | null> {
+    const { clientWidth: w, clientHeight: h } = this.place!.el;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(width, Math.round((width * h) / w), false);
+    this.draw();
+    const file = new Promise<Blob | null>((done) => this.canvas.toBlob(done, 'image/jpeg', 0.93));
+    this.fit();
+    this.draw();
+    return file;
   }
 
   /** Which colour is on, or on its way. */
@@ -295,6 +339,6 @@ export class Keyboard {
 
   /** For the browser checks. */
   get state() {
-    return { t: this.t, goal: this.place?.view.t, held: [...this.product.held.keys()].filter((i) => this.product.held[i]).map((i) => data.keys[i]!.id), edition: this.edition, ratio: this.ratio };
+    return { t: this.t, goal: this.place?.view.t, held: [...this.product.held.keys()].filter((i) => this.product.held[i]).map((i) => data.keys[i]!.id), edition: this.edition, worn: this.worn, view: this.place?.view, ratio: this.ratio };
   }
 }

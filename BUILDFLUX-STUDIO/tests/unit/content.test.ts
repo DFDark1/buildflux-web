@@ -18,7 +18,7 @@ const art = (b: Block): string[] => {
   if (b.type === 'pair') return [b.left.src, b.right.src];
   if (b.type === 'compare') return [b.before.src, b.after.src];
   if (b.type === 'film') return [b.poster.src];
-  if (b.type === 'moment' && b.show === 'colours') return ['vanta/from-colours', 'vanta/from-colours-tall'];
+  if (b.type === 'custom' && b.id === 'vanta/configurator') return ['vanta/from-colours', 'vanta/from-colours-tall'];
   if (b.type === 'moment') return [`vanta/${b.show}`, `vanta/from-${b.show}`, `vanta/from-${b.show}-tall`];
   return [];
 };
