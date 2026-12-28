@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Page } from '@/components/Page';
 import { findProject, nextProject, published } from '@/content/projects';
 import { site } from '@/content/site';
 import { Case } from '@/sections/case/Case';
@@ -38,12 +37,12 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
     keywords: project.scope.join(', '),
   };
   return (
-    <Page>
+    <>
       <main id="main">
         <Case project={project} next={nextProject(project.slug)} />
       </main>
       <Closing />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-    </Page>
+    </>
   );
 }

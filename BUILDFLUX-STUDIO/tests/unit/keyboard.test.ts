@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { film } from '@/content/vanta';
 import { Keys } from '@/graphics/k75/keys';
 import scene from '@/graphics/k75/scene.json';
 
@@ -46,19 +45,7 @@ describe('which key is where', () => {
     expect(typed('F13')).toBeUndefined();
     expect(typed('NumLock')).toBeUndefined();
   });
-});
-
-describe('the film in the case study', () => {
-  it('covers the time after the opening without a gap', () => {
-    expect(film.scenes.map((s) => s.from)).toEqual([7.4, 16.4, 26]);
-    expect(film.scenes.map((s) => s.to)).toEqual([16.4, 26, scene.end]);
-  });
-  it('shows each text inside its own scene', () => {
-    for (const s of film.scenes) {
-      expect(s.show[0]).toBeGreaterThan(s.from);
-      expect(s.show[1]).toBeLessThan(s.to);
-      expect(s.rest).toBeGreaterThan(s.show[0] + 0.5);
-      expect(s.rest).toBeLessThan(s.show[1] - 0.5);
-    }
+  it('has every letter of the name on the home page', () => {
+    for (const c of 'BUILDFLUX') expect(scene.keys.some((k) => k.id === c)).toBe(true);
   });
 });

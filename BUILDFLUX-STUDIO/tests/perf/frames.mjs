@@ -15,10 +15,12 @@ const STEPS = 90;
 const SCENES = [
   ['/', 'opening to campaign', '[data-title]'],
   ['/', 'picture strip', '[aria-labelledby="worlds-title"]'],
+  ['/', 'keyboard lights up', '[aria-labelledby="project-vanta"]'],
   ['/', 'reel', '[aria-label="Studio reel"]'],
   ['/', 'services', '#services'],
   ['/', 'process', '[aria-labelledby="process-title"]'],
   ['/', 'studio and closing', '#studio'],
+  ['/work/vanta', 'keyboard film', '[aria-labelledby="film-title"]'],
   ['/work/margin', 'revision', '[aria-labelledby="revision-title"]'],
 ];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

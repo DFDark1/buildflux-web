@@ -2,11 +2,10 @@
  * Can this device draw the live scenes at a decent speed? Drivers that draw on the processor manage
  * a few frames per second, so rendered stills are the better version there.
  *
- * Also stringified into the page (sections/home/title/prelude.ts), so it refers to nothing around it.
  * `buildfluxInsist` is set by the browser checks, which run on machines without a graphics card: true
  * for the live scenes as they are, 'draft' for quick ones.
  */
-export function hasGraphics(): boolean {
+function hasGraphics(): boolean {
   if ('buildfluxInsist' in globalThis) return true;
   const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   if (!gl) return false;
@@ -21,4 +20,4 @@ export function hasGraphics(): boolean {
 
 let known: boolean | undefined;
 /** The same, asked once per visit. */
-export const graphics = () => (known ??= document.documentElement.dataset.webgl !== 'off' && hasGraphics());
+export const graphics = () => (known ??= hasGraphics());

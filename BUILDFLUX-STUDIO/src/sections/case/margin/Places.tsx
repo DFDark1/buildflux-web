@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { Spring, approach, clamp } from '@/animations/math';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
+import { Button } from '@/components/Button';
 import { Picture } from '@/components/Picture';
 import { graphics } from '@/graphics/ribbon/support';
 import { useMotion } from '@/hooks/useMotion';
@@ -151,9 +152,8 @@ function Model() {
         <Pin />
       </div>
       <figcaption>
-        Model
-        <button
-          type="button"
+        3D model. Drag it to turn it.
+        <Button
           onClick={() => {
             spin.current.to += TAU;
             spin.current.v += 2;
@@ -161,7 +161,7 @@ function Model() {
           }}
         >
           Turn it
-        </button>
+        </Button>
       </figcaption>
     </figure>
   );

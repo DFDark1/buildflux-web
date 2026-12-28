@@ -9,8 +9,8 @@ export const inquiry = {
    */
   mode: (process.env.NEXT_PUBLIC_INQUIRY_MODE === 'server' ? 'server' : 'email-app') as 'server' | 'email-app',
 
-  title: ['Let’s make', 'something', 'worth showing.'],
-  intro: 'Tell us what you are building. A few plain sentences are enough to start. We answer in writing.',
+  title: 'Start a project',
+  intro: ['Let’s make something worth showing.', 'Tell us what you are building. A few plain sentences are enough to start. We answer in writing.'],
 
   services: [
     { id: 'website', label: 'Website development' },

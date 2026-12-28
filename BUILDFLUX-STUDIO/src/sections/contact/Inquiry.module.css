@@ -1,29 +1,25 @@
 .page {
   background: var(--paper);
-  padding: calc(var(--nav) + clamp(28px, 7svh, 90px)) var(--pad) var(--section);
+  padding: calc(var(--nav) + clamp(28px, 6svh, 72px)) var(--pad) var(--section);
 }
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 28px var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px var(--gutter);
+  align-items: end;
 }
 .head h1 {
-  font-size: clamp(3.1rem, 10.2vw, 12.5rem);
-  line-height: 0.86;
-  margin-left: -0.045em;
-}
-.head h1 span {
-  display: block;
+  font-size: clamp(3rem, 7.4vw, 8.5rem);
+  line-height: 0.88;
 }
 .head p {
-  max-width: 21em;
-  font-size: var(--t-body);
-  padding-bottom: 0.5em;
+  max-width: 25em;
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
 }
 .desk {
-  margin-top: clamp(48px, 7vw, 120px);
+  margin-top: clamp(40px, 5vw, 84px);
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: clamp(32px, 5.5vw, 96px);
@@ -113,7 +109,7 @@
   color: var(--vermilion-ink);
 }
 
-/* services: blocks that fill when chosen */
+/* services: boxes to tick. The whole block is the box */
 .services > div {
   margin-top: 16px;
   display: grid;
@@ -142,6 +138,21 @@
 }
 .services label:has(:checked) {
   color: var(--bone);
+}
+.services span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.services span::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.services :checked + span::before {
+  background: linear-gradient(var(--vermilion), var(--vermilion)) 50% / 10px 10px no-repeat;
 }
 .services label:has(:checked)::before {
   clip-path: inset(0);
@@ -300,10 +311,12 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 699px) {
-  .head h1 {
-    font-size: 14vw;
+@media (max-width: 859px) {
+  .head {
+    grid-template-columns: 1fr;
   }
+}
+@media (max-width: 699px) {
   .form,
   .more > div {
     grid-template-columns: 1fr;

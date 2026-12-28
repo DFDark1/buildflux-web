@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
-import { Page } from '@/components/Page';
 import { site } from '@/content/site';
 import { Closing } from '@/sections/home/closing/Closing';
-import { More } from '@/sections/home/more/More';
+import { Hero } from '@/sections/home/hero/Hero';
 import { Process } from '@/sections/home/process/Process';
 import { Reel } from '@/sections/home/reel/Reel';
 import { Services } from '@/sections/home/services/Services';
 import { Studio } from '@/sections/home/studio/Studio';
-import { Title } from '@/sections/home/title/Title';
-import { Worlds } from '@/sections/home/worlds/Worlds';
+import { Work } from '@/sections/home/work/Work';
 
-const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'The word BUILDFLUX in heavy black letters. The curve of the B is a sculpture of steel and brass tubes.' };
+const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'The word BUILDFLUX in large letters on a dark wall, with a black keyboard in front of it.' };
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -28,11 +26,10 @@ export default function Home() {
     ...(site.published && { url: site.url, logo: `${site.url}/branding/symbol.svg` }),
   };
   return (
-    <Page>
+    <>
       <main id="main">
-        <Title />
-        <Worlds />
-        <More />
+        <Hero />
+        <Work />
         <Reel />
         <Services />
         <Process />
@@ -40,6 +37,6 @@ export default function Home() {
       </main>
       <Closing />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-    </Page>
+    </>
   );
 }

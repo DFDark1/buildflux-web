@@ -1,0 +1,46 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 50px;
+  padding: 0 1.25em;
+  font-size: var(--t-small);
+  font-weight: 600;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.main {
+  background: var(--vermilion);
+  color: var(--ink);
+  box-shadow: none;
+}
+.button[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .button {
+    transition:
+      background-color var(--t-quick),
+      color var(--t-quick);
+  }
+  .button:hover {
+    background: var(--bone);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .main:hover {
+    background: #ff6a47;
+  }
+}
+/* on light ground the hover turns dark */
+[data-scheme='light'] .button:not(.main):hover {
+  background: var(--ink);
+  color: var(--bone);
+}

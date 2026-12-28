@@ -1,5 +1,4 @@
 .link {
-  --line: currentColor;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -10,7 +9,6 @@
   letter-spacing: -0.012em;
   white-space: nowrap;
 }
-/* the line the words stand on: it closes from one end and opens again from the other */
 .link::after {
   content: '';
   position: absolute;
@@ -18,8 +16,7 @@
   right: 0;
   bottom: calc(50% - 0.92em);
   height: 2px;
-  background: var(--line);
-  transform-origin: right;
+  background: currentColor;
 }
 .arrow {
   width: 0.72em;
@@ -27,44 +24,11 @@
   flex: none;
   transition: transform var(--t-quick) var(--ease-open);
 }
-.arrow[data-down] {
-  transform: rotate(135deg);
-}
-.strong {
-  --line: var(--strong-line, var(--vermilion));
-}
-.strong::after {
-  height: 4px;
-  bottom: calc(50% - 1.08em);
-}
 @media (hover: hover) {
   .link:hover::after {
-    animation: redraw 620ms var(--ease-give);
+    height: 4px;
   }
-  .link:hover .arrow:not([data-down]) {
-    transform: translate(2px, -2px);
-  }
-}
-@keyframes redraw {
-  0% {
-    transform: scaleX(1);
-    transform-origin: right;
-  }
-  45% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-  46% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  100% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .link:hover::after {
-    animation: none;
+  .link:hover .arrow {
+    transform: translate(3px, 0);
   }
 }

@@ -53,18 +53,20 @@ interface Props {
   /** another picture for portrait screens */
   tall?: string;
   tallQuery?: string;
+  /** how wide the tall picture is shown, if that is not the same as `sizes` */
+  tallSizes?: string;
 }
 
 export function Picture({
-  src, alt, sizes = '100vw', first = false, className, imgClassName, style, tall, tallQuery = '(max-aspect-ratio: 86/100), (max-width: 699px)',
+  src, alt, sizes = '100vw', first = false, className, imgClassName, style, tall, tallQuery = '(max-aspect-ratio: 86/100), (max-width: 699px)', tallSizes = sizes,
 }: Props) {
   const e = mediaEntry(src);
   return (
     <picture className={className} style={style}>
       {tall && (
         <>
-          <source media={tallQuery} type="image/avif" srcSet={srcSet(tall, 'avif')} sizes={sizes} />
-          <source media={tallQuery} type="image/webp" srcSet={srcSet(tall, 'webp')} sizes={sizes} />
+          <source media={tallQuery} type="image/avif" srcSet={srcSet(tall, 'avif')} sizes={tallSizes} />
+          <source media={tallQuery} type="image/webp" srcSet={srcSet(tall, 'webp')} sizes={tallSizes} />
         </>
       )}
       <source type="image/avif" srcSet={srcSet(src, 'avif')} sizes={sizes} />

@@ -19,8 +19,8 @@ export const site = {
 export const navigation = [
   { label: 'Work', href: '/#work' },
   { label: 'Services', href: '/#services' },
+  { label: 'How we work', href: '/#process' },
   { label: 'Studio', href: '/#studio' },
-  { label: 'Contact', href: '/contact' },
 ] as const;
 
 export const cta = { label: 'Start a project', href: '/contact' } as const;

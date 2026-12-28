@@ -26,8 +26,9 @@
 .text div {
   max-width: 24em;
 }
-.text div > a {
-  margin-right: 28px;
+.text div > a,
+.text div > button {
+  margin: 16px 8px 0 0;
 }
 
 .text p {

@@ -1,7 +1,6 @@
 .sheet,
 .places,
 .phones,
-.revision,
 .live {
   --gothic: var(--font-gothic), 'Arial Narrow', Arial, sans-serif;
 }
@@ -208,95 +207,9 @@
 .modelPin[data-behind=''] {
   opacity: 0.4;
 }
-.model button {
-  min-height: 44px;
-  font-weight: 580;
-  box-shadow: inset 0 -11px 0 -9px currentColor;
-}
-
-/* revision */
-.revisionHead {
-  padding: 0 var(--pad);
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: 20px var(--gutter);
-  margin-bottom: clamp(24px, 3vw, 56px);
-}
-.revisionHead h2 {
-  font-size: clamp(1.9rem, 3.5vw, 4.2rem);
-  font-weight: 600;
-  font-stretch: 112%;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-}
-.revisionHead p {
-  max-width: 31em;
-  font-size: var(--t-body);
-  line-height: 1.44;
-}
-.revisionStage {
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: var(--gutter);
-  align-items: end;
-  padding-right: var(--pad);
-}
-.frame {
-  position: relative;
-}
-.frame img,
-.frame canvas {
-  width: 100%;
-  height: auto;
-}
-.frame canvas {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-.revision dl {
-  display: grid;
-  gap: clamp(14px, 2.6svh, 28px);
-  font-family: var(--gothic);
-}
-.revision dt {
-  font-size: clamp(1.75rem, 2.9vw, 3.4rem);
-  font-weight: 600;
-  font-stretch: 78%;
-  letter-spacing: -0.015em;
-  line-height: 0.95;
-}
-.revision dd {
-  grid-area: 2 / 1;
-  font-size: var(--t-body);
-  line-height: 1.3;
-}
-.revision dl > div {
-  display: grid;
-}
-.to {
-  clip-path: inset(0 100% 0 0);
-  background: var(--paper);
-  font-weight: 600;
-  color: #1a2df0;
-  transition: clip-path 260ms var(--ease-give);
-}
-.revision [data-done] > .to {
-  clip-path: inset(0);
-  transition: clip-path 640ms var(--ease-open);
-}
-:global([data-motion='on']) .track {
-  height: 280svh;
-}
-:global([data-motion='on']) .revisionStage {
-  position: sticky;
-  top: var(--nav);
-  height: calc(100svh - var(--nav));
-  align-items: center;
-}
-:global([data-motion='on']) .frame img {
-  max-height: calc(100svh - var(--nav) - 24px);
-  object-fit: cover;
+.model figcaption {
+  gap: 12px;
+  padding-top: 10px;
 }
 
 /* phones */
@@ -394,16 +307,6 @@
   }
   .live {
     padding-bottom: clamp(72px, 9vw, 160px);
-  }
-  .revisionStage,
-  :global([data-motion='on']) .revisionStage {
-    grid-template-columns: 1fr;
-    align-content: center;
-    padding: 0;
-  }
-  .revision dl {
-    grid-template-columns: 1fr 1fr;
-    padding: 0 var(--pad);
   }
 }
 @media (max-width: 699px) {

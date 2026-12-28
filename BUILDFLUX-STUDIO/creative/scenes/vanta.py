@@ -18,6 +18,7 @@ ap.add_argument('project')
 ap.add_argument('--out', required=True)
 ap.add_argument('--threads', type=int, default=0)
 ap.add_argument('--scale', type=float, default=1, help='smaller pictures for a quick look')
+ap.add_argument('--ev', type=float, default=0, help='exposure of the clay picture')
 ap.add_argument('names', nargs='*')
 a = ap.parse_args()
 
@@ -25,14 +26,44 @@ MASTER, MOTION = (os.path.join(os.path.abspath(a.project), 'blender', 'scenes', 
 #        name       file    shot or frame  width height samples
 SHOTS = [
     # the hero camera with more floor above and below, for windows that are not 16:9
-    ('matte', MASTER, '02_Hero', 1920, 1440, 24),
     ('hero', MASTER, '02_Hero', 2880, 2160, 220),
     ('switch', MOTION, 304, 2560, 1440, 160),
     ('inside', MOTION, 504, 2880, 1620, 160),
-    ('chalk', MOTION, 704, 2560, 1440, 140),
-    ('cobalt', MOTION, 768, 2560, 1440, 140),
-    ('night', MOTION, 72, 2560, 1440, 220),
+    ('night', MOTION, 72, 2560, 1440, 160),
+    # how a project moves: a model in clay, and what a line drawing needs (creative/scripts/vanta-steps.mjs)
+    ('clay', MASTER, '02_Hero', 1600, 1200, 96),
+    ('shape', MASTER, '02_Hero', 3200, 2400, 4),
+    ('parts', MASTER, '02_Hero', 3200, 2400, 4),
 ]
+
+
+def surface(kind):
+    """One material for everything: grey clay, the direction of the surface as colour, or a colour per part."""
+    m = bpy.data.materials.new(kind)
+    m.use_nodes = True
+    n, link = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    out = n.new('ShaderNodeOutputMaterial')
+    if kind == 'clay':
+        s = n.new('ShaderNodeBsdfDiffuse')
+        s.inputs['Color'].default_value = (.36, .345, .315, 1)
+        s.inputs['Roughness'].default_value = 1
+        link.new(s.outputs[0], out.inputs['Surface'])
+        return m
+    s = n.new('ShaderNodeEmission')
+    if kind == 'shape':
+        geo, scale = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeVectorMath')
+        scale.operation = 'MULTIPLY_ADD'
+        scale.inputs[1].default_value = scale.inputs[2].default_value = (.5, .5, .5)
+        link.new(geo.outputs['Normal'], scale.inputs[0])
+        link.new(scale.outputs[0], s.inputs['Color'])
+    else:
+        info, noise = n.new('ShaderNodeObjectInfo'), n.new('ShaderNodeTexWhiteNoise')
+        noise.noise_dimensions = '1D'
+        link.new(info.outputs['Random'], noise.inputs['W'])
+        link.new(noise.outputs['Color'], s.inputs['Color'])
+    link.new(s.outputs[0], out.inputs['Surface'])
+    return m
 
 
 def shoot(name, blend, moment, w, h, samples):
@@ -52,12 +83,20 @@ def shoot(name, blend, moment, w, h, samples):
         r.threads_mode, r.threads = 'FIXED', a.threads
     sc.cycles.device = 'CPU'
     sc.cycles.samples, sc.cycles.use_adaptive_sampling, sc.cycles.adaptive_threshold = samples, True, .015
-    if name == 'matte':
-        # nothing but the keyboard. Its light does not matter, only its outline does
-        for o in bpy.data.collections['LIGHTING_02'].objects:
-            o.hide_render = True
-        r.film_transparent, sc.cycles.use_denoising, sc.cycles.adaptive_threshold = True, False, 0
-        r.image_settings.file_format, r.image_settings.color_mode = 'PNG', 'RGBA'
+    if name in ('clay', 'shape', 'parts'):
+        for layer in sc.view_layers:
+            layer.material_override = surface(name)
+        if name == 'clay':
+            sc.view_settings.exposure += a.ev
+        else:
+            # flat colours without light, only of the keyboard, exactly as they are
+            for o in bpy.data.collections['LIGHTING_02'].objects:
+                o.hide_render = True
+            sc.view_settings.view_transform = 'Raw'
+            sc.view_settings.exposure = 0
+            sc.cycles.use_denoising, sc.cycles.use_adaptive_sampling = False, False
+            r.film_transparent = True
+            r.image_settings.file_format, r.image_settings.color_mode = 'PNG', 'RGBA'
     t = time.time()
     part = out.replace('.png', '.part.png')
     r.filepath = part

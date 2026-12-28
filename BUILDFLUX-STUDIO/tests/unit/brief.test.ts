@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { site } from '@/content/site';
-import { LINK_LIMIT, checkBrief, checkField, emptyBrief, mailOf, progress, subjectOf, textOf, type Brief } from '@/utilities/brief';
+import { LINK_LIMIT, checkBrief, checkField, emptyBrief, mailOf, subjectOf, textOf, type Brief } from '@/utilities/brief';
 
 /** Fictional, like everything in these tests. */
 const brief: Brief = {
@@ -28,11 +28,6 @@ describe('what has to be filled in', () => {
   it('is relaxed about web addresses, and does not need one', () => {
     for (const website of ['', 'example.com', 'https://www.example.com/shop?a=1', 'shop.example.co']) expect(checkField({ ...brief, website }, 'website')).toBeUndefined();
     for (const website of ['not yet', 'example', 'http://']) expect(checkField({ ...brief, website }, 'website')).toBeTruthy();
-  });
-  it('counts progress for the letterhead', () => {
-    expect(progress(emptyBrief)).toBe(0);
-    expect(progress({ ...emptyBrief, services: ['other'], name: 'Robin' })).toBe(0.5);
-    expect(progress(brief)).toBe(1);
   });
 });
 

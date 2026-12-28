@@ -25,8 +25,8 @@ export async function openKeyboard() {
   await page.addScriptTag({ content: outputFiles[0].text });
   await page.waitForFunction(() => 'k75' in window, null, { timeout: 60_000 });
   return {
-    async shoot(file, view, w, h, { over = 2, keys = {} } = {}) {
-      const png = await page.evaluate(([v, a, b, o, k]) => window.k75.draw(v, a, b, o, k), [view, w, h, over, keys]);
+    async shoot(file, view, w, h, { over = 2, keys = {}, alone = false, edition = 0 } = {}) {
+      const png = await page.evaluate((a) => window.k75.draw(...a), [view, w, h, over, keys, alone, edition]);
       await writeFile(file, Buffer.from(png, 'base64'));
     },
     close: () => browser.close(),

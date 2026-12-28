@@ -1,0 +1,27 @@
+.live figcaption {
+  padding: 14px var(--pad) 0;
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+.typed,
+.touched {
+  display: none;
+}
+:global([data-motion='on']) .live:not(:has([data-pictures])) {
+  .calm {
+    display: none;
+  }
+  .typed {
+    display: inline;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  :global([data-motion='on']) .live:not(:has([data-pictures])) {
+    .typed {
+      display: none;
+    }
+    .touched {
+      display: inline;
+    }
+  }
+}

@@ -1,23 +1,10 @@
 export const process = {
-  title: 'How a project moves',
-  /** why there are no calls */
-  note: 'Everything happens in writing. No calls, no calendar, no waiting for the other time zone to wake up. Every decision can be read again later.',
+  title: 'How we work',
+  text: 'Everything happens in writing. No calls and no meetings, so you can answer when it suits you, in any time zone.',
   steps: [
-    { id: 'discover', name: 'Discover', text: 'You send a written brief: the product, references, goals and what you need delivered.' },
-    { id: 'create', name: 'Create', text: 'We develop the visual direction, build it, and show you a first presentation.' },
-    { id: 'refine', name: 'Refine', text: 'You review progress when it suits you and write down what you see. We answer point by point.' },
-    { id: 'deliver', name: 'Deliver', text: 'You receive the agreed files: final renders, a finished film, source files or an optimized website.' },
-  ],
-  /** what the live sculpture shows, for visitors without 3D or without motion */
-  stills: [
-    { src: 'studio/step-line', alt: 'One black line in the shape of a 3.' },
-    { src: 'studio/step-clay', alt: 'The line has become seven tubes in grey clay.' },
-    { src: 'studio/step-metal', alt: 'The tubes in polished steel and brass on black.' },
-  ],
-  formats: [
-    { src: 'margin/form03-landscape-v2', alt: 'The finished FORM / 03 campaign picture in landscape format.', label: 'Landscape' },
-    { src: 'margin/form03-portrait-v2', alt: 'The same picture in portrait format.', label: 'Portrait' },
-    { src: 'margin/form03-square', alt: 'The same picture as a square.', label: 'Square' },
-    { src: 'margin/ui-mobile-hero', alt: 'The finished website on a phone.', label: 'Website' },
+    { id: 'discover', name: 'Discover', text: 'You tell us about your product, your goals and what you need. A short written brief is enough.', picture: { src: 'vanta/step-lines', alt: 'The keyboard as a line drawing on paper.' } },
+    { id: 'create', name: 'Create', text: 'We work out the look and build a first version. You see it with a written explanation.', picture: { src: 'vanta/step-clay', alt: 'The same keyboard as a model in grey clay.' } },
+    { id: 'refine', name: 'Refine', text: 'You write down what you would change. We answer every point and show you the next version.', picture: { src: 'vanta/step-final', alt: 'The same keyboard finished, with its materials, its light and its two orange keys.' } },
+    { id: 'deliver', name: 'Deliver', text: 'You get the finished website, film or pictures, with the source files we agreed on.', picture: { src: 'vanta/step-files', alt: 'The finished keyboard in three formats side by side: wide, square and for phones.' } },
   ],
 } as const;

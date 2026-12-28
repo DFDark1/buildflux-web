@@ -277,5 +277,24 @@
    2600
   ],
   "alpha": true
+ },
+ "app-board": {
+  "w": 1712,
+  "h": 944,
+  "widths": [
+   640,
+   1200,
+   1712
+  ],
+  "color": "#fdfefb"
+ },
+ "app-board-tall": {
+  "w": 944,
+  "h": 944,
+  "widths": [
+   480,
+   944
+  ],
+  "color": "#fdfefb"
  }
 }

@@ -1,0 +1,77 @@
+.figure {
+  position: relative;
+  color: var(--bone);
+  --focus: var(--bone);
+}
+/* on black ground the picture has no upper edge */
+.figure[data-fade] .frame {
+  mask-image: linear-gradient(transparent, #000 22%);
+}
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 88svh;
+  width: 100%;
+  overflow: clip;
+  background: #000;
+}
+.picture,
+.picture img,
+.canvas,
+.canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture img {
+  object-fit: cover;
+}
+.to {
+  transition: opacity 260ms;
+}
+.from {
+  display: none;
+}
+.canvas {
+  display: none;
+  touch-action: pan-y;
+}
+/* the beginning of the animation is shown until the live keyboard takes over */
+:global([data-motion='on']) .figure:not([data-pictures]) {
+  .from,
+  .canvas {
+    display: block;
+  }
+  .to {
+    display: none;
+  }
+}
+.figure[data-pictures] .from {
+  display: block;
+}
+.controls {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(16px, 2vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.controls button:not([aria-pressed='true'], :hover) {
+  background: var(--night);
+}
+.press {
+  /* it is held down, not tapped */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 699px) {
+  .frame {
+    aspect-ratio: 4 / 5;
+  }
+  .picture img {
+    object-position: 62% 50%;
+  }
+}

@@ -16,63 +16,26 @@
   z-index: 40;
   inset: 0 0 auto;
   height: var(--nav);
-  pointer-events: none;
-  font-size: var(--t-small);
-  font-weight: 560;
-  font-stretch: 104%;
-  letter-spacing: -0.01em;
-  transition: transform 480ms var(--ease-open);
-}
-.bar[data-away]:not(:focus-within) {
-  transform: translateY(-101%);
-}
-/* its own ground, cut where the page's ground changes */
-.bar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  --a: var(--paper);
-  --b: var(--paper);
-  background: linear-gradient(var(--a) var(--upper, 0), var(--b) var(--upper, 0));
-  visibility: hidden;
-}
-.bar[data-upper='dark']::before {
-  --a: var(--night);
-}
-.bar[data-lower='dark']::before {
-  --b: var(--night);
-}
-.bar[data-solid]::before {
-  visibility: visible;
-}
-.bar[data-scheme='dark'] {
-  --focus: #fff;
-}
-.paint,
-.real {
-  position: absolute;
-  inset: 0;
   padding: 0 var(--pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.ink {
+  /* a trace of transparency: under a fully opaque bar Chrome 159 leaves out the wrong end of a WebGL picture */
+  background: rgb(from var(--paper) r g b / 0.996);
   color: var(--ink);
+  font-size: var(--t-small);
+  font-weight: 560;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
 }
-.bone {
-  color: #fff;
-  clip-path: inset(0 0 100% 0);
+/* over a dark first screen, from the first paint on */
+:global(html:has([data-over])) .bar:not([data-solid]) {
+  background: none;
+  color: var(--bone);
+  --focus: var(--bone);
 }
-.real {
-  color: transparent;
-}
-.real a,
-.real button {
-  pointer-events: auto;
-}
-.brand a,
-.brand {
+.brand,
+.links a:not(.start) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -80,45 +43,32 @@
 .links {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 2.4vw, 40px);
+  gap: clamp(18px, 2.4vw, 38px);
 }
-.links a,
-.links span {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
+.links a:not(.start) {
+  box-shadow: inset 0 0 0 0 currentColor;
+  text-underline-offset: 0.42em;
+  text-decoration-thickness: 2px;
 }
-/* hover lives on the real links, which have no colour: the line does */
-.links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9px;
-  height: 2px;
-  background: var(--vermilion);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms var(--ease-open);
+.links a[aria-current] {
+  text-decoration-line: underline;
 }
-.bar[data-scheme='dark'] .links a::after {
-  background: #fff;
+.start {
+  min-height: 42px;
+  padding: 0 1.05em;
 }
 .menu {
   display: none;
-  min-height: 44px;
   align-items: center;
+  min-height: 44px;
   padding: 0 2px;
 }
 @media (hover: hover) {
-  .links a:hover::after {
-    transform: scaleX(1);
+  .links a:not(.start):hover {
+    text-decoration-line: underline;
   }
 }
 
-/* the menu opens from a line at the edge of the screen */
 .sheet {
   position: fixed;
   inset: 0;
@@ -131,6 +81,7 @@
   padding: 0 var(--pad) 22px;
   background: var(--night);
   color: var(--bone);
+  --focus: var(--bone);
   display: none;
   grid-template-rows: var(--nav) 1fr auto;
   overflow: auto;
@@ -138,10 +89,6 @@
 }
 .sheet[open] {
   display: grid;
-  animation: sheet 640ms var(--ease-open);
-}
-.sheet::backdrop {
-  background: transparent;
 }
 .sheetTop {
   display: flex;
@@ -158,73 +105,33 @@
 }
 .sheetLinks {
   align-self: center;
-  font-size: clamp(3.4rem, 17.5vw, 7rem);
-  line-height: 1.02;
+  font-size: clamp(2.9rem, 13.4vw, 6rem);
+  line-height: 1.06;
 }
 .sheetLinks a {
   display: block;
   width: fit-content;
 }
-.sheet[open] .sheetLinks li {
-  animation: line 700ms var(--ease-open) both;
-}
-.sheet[open] .sheetLinks li:nth-child(1) {
-  animation-delay: 90ms;
-}
-.sheet[open] .sheetLinks li:nth-child(2) {
-  animation-delay: 140ms;
-}
-.sheet[open] .sheetLinks li:nth-child(3) {
-  animation-delay: 190ms;
-}
-.sheet[open] .sheetLinks li:nth-child(4) {
-  animation-delay: 240ms;
-}
 .sheetFoot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0 24px;
+  gap: 8px 24px;
   font-size: var(--t-small);
   font-weight: 540;
 }
 .sheetFoot a {
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-}
-@keyframes sheet {
-  from {
-    clip-path: inset(0 0 0 calc(100% - 3px));
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes line {
-  from {
-    clip-path: inset(-10% 100% -20% 0);
-  }
-  to {
-    clip-path: inset(-10% -5% -20% 0);
-  }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 859px) {
   .links {
     display: none;
   }
   .menu {
     display: inline-flex;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar {
-    transition: none;
-  }
-  .sheet[open],
-  .sheet[open] .sheetLinks li {
-    animation: none;
   }
 }

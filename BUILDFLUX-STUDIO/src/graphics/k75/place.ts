@@ -1,12 +1,18 @@
 import { graphics } from '@/graphics/ribbon/support';
-import type { Keyboard } from './stage';
+import type { Keyboard, Place } from './stage';
 
 /** What a place on the page wants to see. Everything but `t` changes the film's own camera. */
 export interface View {
   /** the moment of the film, in seconds */
   t: number;
+  /** go there at once instead of gliding */
+  exact?: boolean;
   /** moves the picture up, in half windows */
   lift?: number;
+  /** moves the picture to the left, as a share of the window's height */
+  side?: number;
+  /** the same as a share of the window's width, so a still that covers its frame can follow */
+  rise?: number;
   /** turned round the board and raised, in degrees */
   az?: number;
   el?: number;
@@ -14,44 +20,48 @@ export interface View {
   dist?: number;
   /** takes the board from the side, where the film leaves room for a headline, to the middle: 0 to 1 */
   centre?: number;
-  /** fills wide windows like a picture with object-fit: cover */
+  /** wide windows always show the whole width, like a picture as wide as the window */
   cover?: boolean;
+  /** enlarges the finished picture round the middle of the window */
+  zoom?: number;
+  /** tall windows show the whole height of the phone view instead of its whole width: 0 to 1 */
+  tall?: number;
 }
 
 export interface OnPage {
   want(view: View): void;
+  /** 0 Obsidian, 1 Chalk, 2 Cobalt */
   repaint(edition: number): void;
-  readonly keyboard: Keyboard | undefined;
+  /** presses or releases a key of the board, by its name in the model */
+  strike(id: string, down: boolean): void;
   stop(): void;
 }
 
+interface Options {
+  /** how far away the element may be when loading starts */
+  near?: string;
+  /** the live keyboard has come to this place, or gone to another one */
+  onLive?: (live: boolean) => void;
+  onKey?: (id: string) => void;
+  /** too slow, or it could not be loaded: the pictures stay */
+  onGone?: () => void;
+}
+
 /**
- * Gives an element the live keyboard while it is on screen. The program and the model (about half a
- * megabyte) are fetched when the element comes within a window or two. Until then, on devices without
- * a graphics card and for visitors who want to save data, the pictures below stay. `data-live` on the element says which it is.
+ * Gives an element the live keyboard while it is the one that can be seen best. The program and the
+ * model (about half a megabyte) are fetched when the element comes near. Until then, on devices
+ * without a graphics card and for visitors who want to save data, the pictures below stay.
+ * `data-live` on the element says which it is.
  */
-export function keyboardIn(
-  el: HTMLElement,
-  first: View,
-  { near = '160% 0px', onFrame, onGone }: { near?: string; onFrame?: (t: number, edition: number) => void; onGone?: () => void } = {},
-): OnPage | null {
+export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', onLive, onKey, onGone }: Options = {}): OnPage | null {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (connection?.saveData || !graphics()) return null;
-  let view = first;
   let keyboard: Keyboard | undefined;
-  let hide: (() => void) | undefined;
-  let visible = false;
+  let pixels = 0;
   let over = false;
-  const place = { el, view, onFrame, onTooSlow: () => giveUp() };
+  const place: Place = { el, view: first, edition: 0, onLive, onKey, onTooSlow: () => giveUp() };
+  const here = () => el.dataset.live !== undefined;
 
-  const settle = () => {
-    if (!keyboard || over || visible === Boolean(hide)) return;
-    if (visible) hide = keyboard.show(place);
-    else {
-      hide!();
-      hide = undefined;
-    }
-  };
   const close = new IntersectionObserver(
     ([e]) => {
       if (!e!.isIntersecting) return;
@@ -59,26 +69,28 @@ export function keyboardIn(
       import('./stage')
         .then(({ Keyboard }) => Keyboard.get())
         .then((k) => {
+          if (over) return;
           keyboard = k;
-          settle();
+          k.see(place, pixels);
         }, giveUp);
     },
     { rootMargin: near },
   );
-  // a little early, so the first picture is there when the element is
   const seen = new IntersectionObserver(
     ([e]) => {
-      visible = e!.isIntersecting;
-      settle();
+      pixels = e!.intersectionRect.width * e!.intersectionRect.height;
+      keyboard?.see(place, pixels);
     },
-    { rootMargin: '20% 0px' },
+    { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
   );
   close.observe(el);
   seen.observe(el);
 
-  const over_ = (e: PointerEvent) => e.pointerType === 'mouse' && keyboard?.touch('mouse over', hide && e);
-  const down = (e: PointerEvent) => hide && keyboard?.touch(`pointer ${e.pointerId}`, e);
-  const move = (e: PointerEvent) => (e.buttons ? down(e) : over_(e));
+  const down = (e: PointerEvent) => here() && keyboard?.touch(`pointer ${e.pointerId}`, e);
+  const move = (e: PointerEvent) => {
+    if (e.buttons) down(e);
+    else if (e.pointerType === 'mouse' && here()) keyboard?.touch('mouse over', e);
+  };
   const up = (e: PointerEvent) => keyboard?.touch(`pointer ${e.pointerId}`);
   const leave = () => keyboard?.touch('mouse over');
   el.addEventListener('pointerdown', down);
@@ -90,8 +102,7 @@ export function keyboardIn(
     over = true;
     close.disconnect();
     seen.disconnect();
-    hide?.();
-    hide = undefined;
+    keyboard?.leave(place);
     el.removeEventListener('pointerdown', down);
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerleave', leave);
@@ -105,13 +116,9 @@ export function keyboardIn(
   }
 
   return {
-    want(v) {
-      view = place.view = v;
-    },
-    repaint: (edition) => keyboard?.repaint(edition),
-    get keyboard() {
-      return hide && keyboard;
-    },
+    want: (v) => (place.view = v),
+    repaint: (edition) => (place.edition = edition),
+    strike: (id, down) => keyboard?.strike(id, down),
     stop,
   };
 }

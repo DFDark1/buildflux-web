@@ -35,9 +35,9 @@ function compose(w: number, h: number, turn: number) {
     { d: four(side, h, s), x: side + mid + 2 * g },
   ];
 }
-const still = compose(1368, 420, 0.5);
+const still = compose(1368, 420, 0);
 
-/** The zero turns like a coin, and the fours make room. */
+/** The zero turns once like a coin, and the fours make room. Then it rests. */
 export function Lost() {
   const ref = useRef<SVGSVGElement>(null);
   const motion = useMotion();
@@ -54,8 +54,20 @@ export function Lost() {
         paths[i]!.setAttribute('transform', `translate(${n(c.x)} 0)`);
       });
     };
-    if (motion) return onTick((now) => draw(now * 0.00085));
-    return onResize(svg, () => draw(0.5));
+    let turn = motion ? 0 : Math.PI;
+    const settle = onResize(svg, () => draw(turn));
+    if (!motion) return settle;
+    const from = performance.now();
+    const stop = onTick((now) => {
+      const t = Math.min(1, Math.max(0, now - from) / 2600);
+      turn = Math.PI * t * t * (3 - 2 * t);
+      draw(turn);
+      if (t === 1) stop();
+    });
+    return () => {
+      settle();
+      stop();
+    };
   }, [motion]);
   return (
     <svg ref={ref} className={styles.figure} viewBox="0 0 1368 420" preserveAspectRatio="none" aria-hidden="true">

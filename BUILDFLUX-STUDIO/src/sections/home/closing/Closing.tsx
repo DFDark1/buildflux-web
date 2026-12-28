@@ -1,4 +1,4 @@
-import { Arrow } from '@/components/ArrowLink';
+import { ButtonLink } from '@/components/Button';
 import { Go } from '@/components/Go';
 import { closing } from '@/content/closing';
 import { cta, navigation, site } from '@/content/site';
@@ -16,9 +16,9 @@ export function Closing({ invite = true }: { invite?: boolean }) {
           </h2>
           <div className={styles.ask}>
             <p>{closing.text}</p>
-            <Go href={cta.href} className={`wide ${styles.start}`}>
-              {cta.label} <Arrow />
-            </Go>
+            <ButtonLink main href={cta.href} className={`wide ${styles.start}`}>
+              {cta.label}
+            </ButtonLink>
           </div>
         </section>
       )}

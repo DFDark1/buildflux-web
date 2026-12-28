@@ -19,7 +19,7 @@ const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, cpu: 1, down: 10_000, rtt: 40 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, cpu: 4, down: 1_600, rtt: 150 },
 };
-const PAGES = ['/', '/work/margin', '/contact'];
+const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 const observe = () => {

@@ -173,18 +173,19 @@ export function Inquiry() {
         <Asked onAsk={ask} />
       </Suspense>
       <header className={styles.head}>
-        <h1 className="wide">
-          {inquiry.title.map((l) => (
-            <span key={l}>{l} </span>
+        <h1 className="wide">{inquiry.title}</h1>
+        <div>
+          {inquiry.intro.map((p) => (
+            <p key={p}>{p}</p>
           ))}
-        </h1>
-        <p>{inquiry.intro}</p>
+        </div>
       </header>
 
       <div className={styles.desk}>
         <form ref={form} onSubmit={submit} noValidate className={styles.form} aria-label="Project brief">
           <fieldset className={styles.services} data-error={errors.services ? '' : undefined} aria-describedby={errors.services ? 'services-error' : undefined}>
             <legend>What do you need?</legend>
+            <p className={styles.hint}>Choose as many as you like.</p>
             <div>
               {inquiry.services.map((s) => (
                 <label key={s.id}>
@@ -253,7 +254,7 @@ export function Inquiry() {
 
           <div className={styles.send}>
             <button type="submit" className={`wide ${styles.submit}`} disabled={state.at === 'sending' || state.at === 'received'} aria-describedby="send-note">
-              {server ? (state.at === 'sending' ? 'Sending…' : 'Send the brief') : state.at === 'handed over' ? 'Open it again' : 'Open it in my email app'}
+              {server ? (state.at === 'sending' ? 'Sending…' : 'Send the brief') : state.at === 'handed over' ? 'Open it again' : 'Open in my email app'}
             </button>
             <button type="button" className={styles.copy} onClick={copyBrief}>
               {copied ? 'Copied' : 'Copy the brief'}
@@ -263,7 +264,7 @@ export function Inquiry() {
                 <>The brief goes straight to our inbox.</>
               ) : (
                 <>
-                  This writes the brief into a new email to us. <strong>Nothing is sent until you press send there.</strong>
+                  This opens a new email to us with your brief in it. <strong>Nothing is sent until you press send there.</strong>
                 </>
               )}{' '}
               You can also write to <a href={`mailto:${inquiry.to}`}>{inquiry.to}</a>.

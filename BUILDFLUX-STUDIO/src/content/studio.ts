@@ -1,4 +1,5 @@
 export const studio = {
+  title: 'Studio',
   lead: 'BuildFlux is an independent creative studio working across 3D, motion and the web.',
   body: 'We bring products into digital spaces where people can explore them, interact with them and understand what makes them different.',
   notes: [
@@ -8,7 +9,7 @@ export const studio = {
   ],
   set: {
     src: 'studio/set',
-    alt: 'The virtual studio behind the FORM / 03 picture: a cobalt backdrop, the steel sculpture in front of it, light panels around it and the camera.',
-    caption: 'The FORM / 03 set seen from the side. The camera only ever sees the blue.',
+    alt: 'A virtual photo studio seen from the side: a cobalt backdrop, a steel sculpture in front of it, light panels around it and a camera.',
+    caption: 'One of our photo studios. The camera, the lamps and the backdrop exist only in 3D.',
   },
 } as const;

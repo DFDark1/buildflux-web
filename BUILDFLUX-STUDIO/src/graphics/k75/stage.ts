@@ -9,16 +9,21 @@
 import { LinearSRGBColorSpace, Matrix4, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
+import { follow, look } from './camera';
 import { Keys } from './keys';
 import type { View } from './place';
-import { Product, aim } from './product';
+import { Product } from './product';
 import data from './scene.json';
 
 export interface Place {
   el: HTMLElement;
   view: View;
-  /** after every picture: the moment it shows, and the edition */
-  onFrame?(t: number, edition: number): void;
+  /** 0 Obsidian, 1 Chalk, 2 Cobalt */
+  edition: number;
+  /** the live keyboard has come, or gone */
+  onLive?(live: boolean): void;
+  /** the visitor pressed a key: typed, clicked or tapped */
+  onKey?(id: string): void;
   /** this device cannot keep up, even with fewer pixels */
   onTooSlow(): void;
 }
@@ -45,8 +50,9 @@ export class Keyboard {
   private toDeck = new Matrix4();
   private ray = [new Vector3(), new Vector3()] as const;
 
-  /** where it is shown, latest last */
-  private places: Place[] = [];
+  /** places on the page and how many pixels of them are on screen */
+  private seen = new Map<Place, number>();
+  private place?: Place;
   private stopTick?: () => void;
   private stopSize?: () => void;
   private resting = 0;
@@ -83,18 +89,7 @@ export class Keyboard {
       this.dirty = true;
       if (this.canvas.parentElement) this.canvas.parentElement.dataset.live = '';
     });
-    // the lamps follow the camera as if the board stood on a turntable, so they have to know its real place
-    const { time } = this.product;
-    const film = time.camera.bind(time);
-    time.camera = (t) => {
-      const c = film(t);
-      const v = this.place?.view;
-      c[3] += v?.az ?? 0;
-      c[4] += v?.el ?? 0;
-      c[5] *= v?.dist ?? 1;
-      c[6] *= 1 - (v?.centre ?? 0);
-      return c;
-    };
+    follow(this.product, () => this.place?.view);
   }
 
   private async load() {
@@ -105,23 +100,28 @@ export class Keyboard {
     return this;
   }
 
-  private get place(): Place | undefined {
-    return this.places.at(-1);
+  /**
+   * Tells how many pixels of a place are on screen. The canvas goes where most of it can be seen, and
+   * stays there until another place shows clearly more.
+   */
+  see(place: Place, pixels: number) {
+    if (pixels > 0) this.seen.set(place, pixels);
+    else this.seen.delete(place);
+    const now = this.place;
+    const most = [...this.seen.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!most) return now && this.move(undefined);
+    if (most[0] !== now && (!now || most[1] > (this.seen.get(now) ?? 0) * 1.2)) this.move(most[0]);
   }
 
-  /** Shows the keyboard in `place` until the returned function is called. */
-  show(place: Place): () => void {
-    this.places.push(place);
-    this.settle();
-    return () => {
-      const current = this.place === place;
-      this.places = this.places.filter((p) => p !== place);
-      if (current) this.settle();
-    };
+  /** A place is taken off the page. */
+  leave(place: Place) {
+    this.seen.delete(place);
+    if (this.place === place) this.move(undefined, false);
+    place.el.querySelectorAll('canvas').forEach((c) => c !== this.canvas && c.remove());
   }
 
-  /** The canvas goes where it is wanted, or rests. */
-  private settle() {
+  private move(place: Place | undefined, keep = true) {
+    const before = this.place;
     this.stopTick?.();
     this.stopSize?.();
     this.release();
@@ -129,30 +129,52 @@ export class Keyboard {
     removeEventListener('keyup', this.type);
     removeEventListener('blur', this.release);
     clearTimeout(this.resting);
-    const { place } = this;
+    if (before) {
+      if (keep && before.el.isConnected) this.leavePicture(before.el);
+      delete before.el.dataset.live;
+      before.onLive?.(false);
+    }
+    this.place = place;
     if (!place) {
-      // the picture stays for a moment, for a page that is closing. Then the memory is given back
+      // give the memory back when nothing shows the keyboard for a while
       this.resting = window.setTimeout(() => this.renderer.setSize(1, 1, false), 2500);
       return;
     }
     this.t = place.view.t;
+    this.finishWave();
+    this.product.repaint(place.edition);
+    this.finishWave();
     this.last = 0;
     this.times.length = 0;
-    this.dirty = true;
     addEventListener('keydown', this.type);
     addEventListener('keyup', this.type);
     addEventListener('blur', this.release);
     this.stopSize = onResize(place.el, () => {
       this.fit();
       this.draw();
-      const before = this.canvas.parentElement;
-      if (before === place.el) return;
-      // the place it leaves shows its still again
-      if (before) delete before.dataset.live;
+      if (this.canvas.parentElement === place.el) return;
       place.el.append(this.canvas);
+      place.el.querySelectorAll('canvas').forEach((c) => c !== this.canvas && c.remove());
       place.el.dataset.live = '';
+      place.onLive?.(true);
     });
     this.stopTick = onTick((now, dt) => this.tick(now, dt));
+  }
+
+  /** In a new place the keyboard has that place's colour from the start. */
+  private finishWave() {
+    while (this.product.paint && !this.product.paint.done) this.product.tick(0.1);
+  }
+
+  /** What the canvas showed last stays where it was, so nothing jumps when it goes somewhere else. */
+  private leavePicture(el: HTMLElement) {
+    if (this.canvas.parentElement !== el) return;
+    this.draw();
+    const copy = document.createElement('canvas');
+    copy.width = this.canvas.width;
+    copy.height = this.canvas.height;
+    copy.getContext('2d')!.drawImage(this.canvas, 0, 0);
+    el.append(copy);
   }
 
   private fit() {
@@ -165,16 +187,18 @@ export class Keyboard {
   private tick(now: number, dt: number) {
     const place = this.place!;
     const { view } = place;
-    if (Math.abs(view.t - this.t) > 5e-4) {
+    if (view.exact && view.t !== this.t) {
+      this.t = view.t;
+      this.dirty = true;
+    } else if (Math.abs(view.t - this.t) > 5e-4) {
       // real time, not the ticker's shortened step: a slow device takes bigger steps instead of falling behind
       const passed = this.last ? (now - this.last) / 1000 : dt;
       this.t += (view.t - this.t) * (1 - Math.exp(-passed * 7));
       this.dirty = true;
     }
     if (view !== this.drawn) this.dirty = true;
-    // an edition chosen by hand lasts as long as its scene
-    const { paint } = this.product;
-    if (paint?.done && paint.to !== 0 && (this.t < 26.3 || this.t > 35.3)) this.product.repaint(0);
+    // a colour chosen while the last one is still on its way waits for it
+    if (place.edition !== this.edition && this.product.paint?.done !== false) this.product.repaint(place.edition);
     const moving = this.product.tick(dt);
     if (!this.dirty && !moving) {
       this.last = this.times.length = 0;
@@ -207,32 +231,13 @@ export class Keyboard {
     const aspect = el.clientWidth / Math.max(1, el.clientHeight);
     this.drawn = view;
     this.dirty = false;
-    aim(camera, data, this.product.set(this.t), aspect);
-    if (view.cover && aspect > 16 / 9) {
-      // like a picture that covers its frame: always the whole width
-      camera.fov = (360 / Math.PI) * Math.atan(data.sensor / (2 * data.lens) / aspect);
-      camera.updateProjectionMatrix();
-    }
-    camera.projectionMatrix.elements[9] = -(view.lift ?? 0);
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    camera.updateMatrixWorld();
+    look(camera, view, this.product.set(this.t), aspect);
     this.renderer.render(this.scene, camera);
-    this.place!.onFrame?.(this.t, this.edition);
   }
 
-  /** Colours the whole keyboard: 0 Obsidian, 1 Chalk, 2 Cobalt. */
-  repaint(edition: number) {
-    this.product.repaint(edition);
-  }
-
-  /** Which edition is on, or on its way: chosen by the visitor, otherwise by the film. */
+  /** Which colour is on, or on its way. */
   get edition(): number {
-    const { paint, time } = this.product;
-    if (paint) return paint.to;
-    // the one that most keys wear
-    const chalk = time.share(1);
-    const cobalt = time.share(2);
-    return Math.max(chalk, cobalt) < 1 - chalk - cobalt ? 0 : chalk > cobalt ? 1 : 2;
+    return this.product.paint?.to ?? 0;
   }
 
   // -- hands ------------------------------------------------------------------------------------
@@ -243,7 +248,14 @@ export class Keyboard {
     if (key === undefined) this.pressed.delete(who);
     else this.pressed.set(who, key);
     if (before !== undefined && ![...this.pressed.values()].includes(before)) this.product.hold(before, false);
-    if (key !== undefined) this.product.hold(key, true);
+    if (key === undefined) return;
+    this.product.hold(key, true);
+    if (who !== 'mouse over' && who !== 'demo') this.place?.onKey?.(data.keys[key]!.id);
+  }
+
+  /** Presses or releases a key of the board for the page itself. */
+  strike(id: string, down: boolean) {
+    this.press('demo', down ? data.keys.findIndex((k) => k.id === id) : undefined);
   }
 
   private release = () => {

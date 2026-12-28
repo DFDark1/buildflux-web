@@ -1,0 +1,206 @@
+.hero {
+  /* heroWidth() in graphics/k75/views.ts is the same rule for the live keyboard */
+  --still: max(100%, min(125%, 222cqh), 133.4cqh);
+  container-type: size;
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  background: #0b0b0c;
+  color: var(--bone);
+  --focus: var(--bone);
+}
+.picture,
+.canvas,
+.canvas canvas,
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--still);
+  max-width: none;
+  height: auto;
+  translate: -50% -50%;
+}
+.canvas {
+  /* fingers press keys, and still scroll the page */
+  touch-action: pan-y;
+}
+.canvas canvas {
+  animation: arrive 420ms;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the name on the wall, cut out where the keyboard stands in front of it */
+.wall {
+  pointer-events: none;
+  mask: url('/projects/vanta/home-matte.webp') 50% 50% / var(--still) auto no-repeat;
+}
+.wall svg {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--nav) + 8px);
+  width: calc(100% - 2 * var(--pad));
+  fill: var(--bone);
+  display: none;
+}
+.wall svg[data-shape='wide'] {
+  display: block;
+}
+@media (min-aspect-ratio: 165/100) {
+  .wall svg[data-shape='flat'] {
+    display: block;
+  }
+  .wall svg[data-shape='wide'] {
+    display: none;
+  }
+}
+/* the letters wait for their keys, but never longer than three seconds */
+:global([data-motion='on']) .wall path {
+  fill-opacity: 0.17;
+  transition:
+    fill 380ms,
+    fill-opacity 380ms;
+  animation: light 300ms 3s forwards;
+}
+:global([data-motion='on']) .wall path[data-lit] {
+  fill-opacity: 1;
+  transition-duration: 380ms, 90ms;
+  animation: none;
+}
+:global([data-motion='on']) .wall path[data-hit] {
+  fill: var(--vermilion);
+  transition-duration: 0ms;
+}
+@keyframes light {
+  to {
+    fill-opacity: 1;
+  }
+}
+
+.live {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--nav) + 8px + 17.4vw + 16px);
+  max-width: 12.5em;
+  font-size: var(--t-small);
+  line-height: 1.35;
+  color: #b9b6ae;
+  pointer-events: none;
+  visibility: hidden;
+}
+.canvas[data-live] ~ .live {
+  visibility: visible;
+}
+.live span + span {
+  display: none;
+}
+@media (min-aspect-ratio: 165/100) {
+  .live {
+    top: calc(var(--nav) + 8px + 14.8vw + 16px);
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .live span {
+    display: none;
+  }
+  .live span + span {
+    display: inline;
+  }
+}
+
+.foot {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(20px, 3.6svh, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px var(--gutter);
+  align-items: end;
+  pointer-events: none;
+}
+.foot h1 {
+  font-size: clamp(2.9rem, min(5.8vw, 11.4svh), 8rem);
+  line-height: 0.92;
+}
+.foot h1 span {
+  display: block;
+}
+.foot p {
+  max-width: 26em;
+  font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(14px, 2.2svh, 24px);
+}
+.actions a {
+  pointer-events: auto;
+}
+
+@media (max-aspect-ratio: 86/100), (max-width: 699px) {
+  .hero {
+    min-height: 540px;
+  }
+  .wall {
+    mask-image: url('/projects/vanta/home-tall-matte.webp');
+    mask-size: cover;
+  }
+  .picture img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    translate: none;
+  }
+  .wall svg[data-shape] {
+    display: none;
+  }
+  .wall svg[data-shape='tall'] {
+    display: block;
+  }
+  .live {
+    left: auto;
+    right: var(--pad);
+    top: calc(var(--nav) + 8px + 26vw + 12px);
+    max-width: 8.6em;
+    text-align: right;
+  }
+  .foot {
+    grid-template-columns: 1fr;
+    row-gap: clamp(14px, 2.4svh, 30px);
+  }
+  .foot h1 {
+    font-size: min(12.2vw, 8.6svh);
+  }
+  .foot p {
+    font-size: clamp(1rem, 4.3vw, 1.5rem);
+  }
+}
+/* a phone held sideways: a little more than the window, so that nothing has to overlap */
+@media (max-height: 520px) and (min-width: 700px) {
+  .hero {
+    min-height: 0;
+    height: 65vw;
+  }
+}
+@media (max-width: 379px) and (max-height: 700px), (max-height: 520px) {
+  .live {
+    display: none;
+  }
+}

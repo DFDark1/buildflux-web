@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowLink } from '@/components/ArrowLink';
+import { ButtonLink } from '@/components/Button';
 import { Picture } from '@/components/Picture';
 import { margin } from '@/content/projects/margin';
 import styles from './Margin.module.css';
@@ -14,13 +14,13 @@ export function Live() {
     <section className={styles.live} data-scheme="dark" aria-labelledby="live-title">
       <div className={styles.liveHead}>
         <h2 id="live-title" className="wide">
-          Now use it.
+          Try it yourself
         </h2>
         <div>
-          <p>Pin a comment, compare the versions, turn the sculpture, approve the work. What you do stays in your own browser.</p>
-          <ArrowLink href={margin.live!.href} external strong>
-            Open it full size
-          </ArrowLink>
+          <p>Put a comment on a picture, compare two versions, turn the 3D model, approve the work. What you do stays in your own browser.</p>
+          <ButtonLink external href={margin.live!.href}>
+            Open it in its own window
+          </ButtonLink>
         </div>
       </div>
       <div className={styles.window}>
@@ -29,7 +29,7 @@ export function Live() {
         ) : (
           <button type="button" onClick={() => setOn(true)}>
             <Picture src="margin/ui-app" alt="" sizes="100vw" />
-            <span>Start it here</span>
+            <span>Start the demo</span>
           </button>
         )}
       </div>

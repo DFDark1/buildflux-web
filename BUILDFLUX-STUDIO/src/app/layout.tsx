@@ -5,7 +5,6 @@ import { Nav } from '@/components/Nav';
 import { site } from '@/content/site';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
-import '@/styles/transitions.css';
 
 const sans = localFont({
   src: '../fonts/bf-sans.woff2',
@@ -53,17 +52,6 @@ const gothic = localFont({
   preload: false,
 });
 
-/** VANTA's typeface, for its own world only. */
-const poppins = localFont({
-  src: [
-    { path: '../fonts/poppins-regular.woff2', weight: '400' },
-    { path: '../fonts/poppins-medium.woff2', weight: '500' },
-  ],
-  variable: '--font-poppins',
-  display: 'swap',
-  preload: false,
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s — ${site.name}` },
@@ -81,11 +69,11 @@ export const viewport: Viewport = {
  * Before anything paints: does this visitor want motion? And if a script cannot be loaded before
  * the site is alive (Nav says when), nothing will ever move, so show the version that stands still.
  */
-const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on';addEventListener('error',function(e){if(e.target.tagName!=='SCRIPT'||'alive'in d.dataset)return;d.dataset.motion='off';var s=document.querySelector('[data-title-stage]');s&&s.dispatchEvent(new Event('finish'))},true)})(document.documentElement)`;
+const settings = `(function(d){d.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on';addEventListener('error',function(e){if(e.target.tagName!=='SCRIPT'||'alive'in d.dataset)return;d.dataset.motion='off'},true)})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html id="top" lang="en" className={[sans, latin, latin2, gothic, poppins].map((f) => f.variable).join(' ')} suppressHydrationWarning>
+    <html id="top" lang="en" className={[sans, latin, latin2, gothic].map((f) => f.variable).join(' ')} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: settings }} />
       </head>

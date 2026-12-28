@@ -60,12 +60,6 @@ export function checkBrief(b: Brief): Errors {
   return errors;
 }
 
-/** Share of the required parts that are done, 0 to 1. */
-export function progress(b: Brief): number {
-  const need: Field[] = ['services', 'description', 'name', 'email'];
-  return need.filter((f) => !checkField(b, f)).length / need.length;
-}
-
 export const serviceLabels = (b: Brief) => inquiry.services.filter((s) => b.services.includes(s.id)).map((s) => s.label);
 
 /** The optional lines that were filled in, in reading order. */

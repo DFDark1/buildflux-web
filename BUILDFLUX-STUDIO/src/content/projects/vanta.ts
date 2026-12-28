@@ -1,6 +1,6 @@
 import type { Project } from '../types';
 
-/** Every number here is from VANTA-K75/documentation. The texts inside the film are in content/vanta.ts. */
+/** Every number here is from VANTA-K75/documentation. The animations are described in content/vanta.ts. */
 export const vanta: Project = {
   slug: 'vanta',
   name: 'VANTA K75 HE',
@@ -8,17 +8,18 @@ export const vanta: Project = {
   order: 1,
   category: 'Interactive product experience',
   line: 'Eighty-two keys. One interactive experience.',
-  summary: 'A magnetic keyboard explored through real-time 3D, mechanical motion and interactive product storytelling.',
-  origin: 'Self-initiated concept',
+  kind: 'A magnetic keyboard',
+  did: 'We designed it down to the last screw, lit it like a photograph and brought it into the browser, where it comes apart.',
+  summary: 'A keyboard we designed ourselves, to show how a product can explain itself on a website: you can type on it, look inside it and change its colour.',
+  origin: 'Self-initiated concept project',
   year: 2026,
-  scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Motion', 'Real-time 3D'],
-  world: { ground: '#0b0b0c', text: '#e5e3de', accent: '#f4511e', scheme: 'dark' },
-  opening: 'vanta/opening',
+  scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Animation', 'Real-time 3D'],
+  world: { ground: '#000000', text: '#f1efea', accent: '#f4511e', scheme: 'dark' },
   hero: {
     wide: { src: 'vanta/hero', alt: 'A compact black keyboard with a bright line of light along its front edge. Esc and Enter are orange, and three small orange bars glow beside the arrow keys.' },
-    tall: { src: 'vanta/hero-tall', alt: '' },
-    matte: 'vanta/hero-matte.webp',
+    tall: { src: 'vanta/home-tall', alt: '' },
   },
+  first: { type: 'custom', id: 'vanta/live' },
   share: '/share/vanta.jpg',
   meta: {
     title: 'VANTA K75 HE, a keyboard in real-time 3D',
@@ -27,20 +28,35 @@ export const vanta: Project = {
   },
   story: [
     {
-      type: 'statement',
-      text: 'VANTA is a magnetic keyboard with eighty-two keys. It has never been built.',
+      type: 'moment',
+      show: 'switch',
+      title: 'The switch',
       body: [
-        'We designed the product, its name and its wordmark, then modelled all of it, down to the screws nobody sees. A product that comes apart on a screen has to be complete inside.',
-        'It is a study in explaining a machine by letting people take it apart.',
+        'Most keyboards close an electrical contact when you press a key. This one has no contact that could wear out. A magnet sits in the orange stem, and a sensor sits below it on the circuit board.',
+        'The deeper the key goes, the stronger the field. So the keyboard always knows where every key is.',
       ],
     },
-    { type: 'custom', id: 'vanta/film' },
+    {
+      type: 'moment',
+      show: 'inside',
+      title: 'What is inside',
+      body: [
+        'Eleven layers and eight screws. The metal plate that holds the switches floats between twelve silicone mounts and never touches the case.',
+        'We modelled all 917 parts, because a product that comes apart on a screen has to be complete inside.',
+      ],
+    },
+    {
+      type: 'moment',
+      show: 'colours',
+      title: 'Three colours',
+      body: ['Obsidian, Chalk and Cobalt. The new colour runs across the board as a wave: every key goes down in one colour and comes up in the next.'],
+    },
     {
       type: 'text',
-      title: 'Complete on the inside',
+      title: 'How we made it look real',
       body: [
-        'The model has 917 separate parts. We tested 829 of them with the keys at rest, half pressed and fully pressed. Apart from the threads of the screws, none runs into another. That is why the layers can really come apart.',
-        'Every keycap sits up to 0.04 mm out of place, and a touch crooked. That is on purpose. A real keyboard looks like that, and a perfect grid looks like a drawing.',
+        'A black object in a dark room is only visible where it reflects something. So every lamp was placed for one surface: one draws the line along the front edge, one lies on the tops of the keys, one on their fronts, one on the floor.',
+        'Every key also sits up to 0.04 mm out of place, on purpose. Real keyboards do, and a perfect grid looks like a drawing.',
       ],
       list: [
         { term: 'Size', detail: '324 × 138 × 39 mm, tilted by six degrees' },
@@ -54,45 +70,33 @@ export const vanta: Project = {
       caption: 'From above: 55 charcoal keys, 25 black ones and two in orange.',
     },
     {
-      type: 'text',
-      title: 'Black on black needs a line',
-      body: [
-        'A black object in a dark room is only visible where it reflects something. So every lamp in this studio was placed for one surface: one draws the line along the front edge, one lies on the tops of the keys, one on their fronts, one on the floor.',
-        'Some lamps leave out single parts. The one that gives the black keys their sheen does not reach Esc and Enter, because it would wash their orange out to salmon.',
-      ],
-    },
-    {
       type: 'pair',
-      lead: 'left',
       left: { src: 'vanta/side', alt: 'The keyboard exactly from the side: a wedge of black aluminium with a bright upper edge, and the orange Esc key standing at the back.' },
       right: { src: 'vanta/macro', alt: 'Close view of the orange Esc key with its fine grain, next to F1 and the number row.' },
     },
     {
+      type: 'full',
+      art: { src: 'vanta/night', alt: 'The keyboard in the dark, close up. The legends shine, light seeps out between the keys, the orange Enter key glows from within, and three bars beside the arrow keys are lit.' },
+      caption: 'With the lamps off, only the light under the keys is left.',
+    },
+    {
       type: 'text',
-      title: 'The same studio, in your browser',
+      title: 'From minutes to milliseconds',
       body: [
-        'Blender took between three and a half and ten minutes for one of these pictures. A browser has about sixteen milliseconds. So we built the studio a second time, for the browser: the same lamps with the same size, position and brightness, calculated for every pixel.',
-        'On the same graphics card, a Radeon RX 5500 XT, the view below now takes five milliseconds at 1920 × 1080. The model went from 3.5 million triangles to 68,000.',
+        'Blender, the program we make our pictures with, needed three and a half to ten minutes for one of them. A browser has sixteen milliseconds. So we rebuilt the photo studio for the browser: the same lamps, with the same size, position and brightness.',
+        'On the same graphics card, a Radeon RX 5500 XT, this view now takes five milliseconds at 1920 × 1080. Drag the line and compare.',
       ],
     },
     {
       type: 'compare',
       before: { src: 'vanta/blender', alt: 'The keyboard as rendered in Blender.' },
       after: { src: 'vanta/browser', alt: 'The keyboard as drawn live in the browser. The two pictures are hard to tell apart.' },
-      labels: ['Blender', 'Browser'],
-    },
-    {
-      type: 'text',
-      title: 'One timeline for both',
-      body: [
-        'The film is a list of numbers: when a key goes down, how far a layer has risen, where the camera is. Blender and the browser read the same list. We compared them at 721 moments, and they agree.',
-        'So the film can be scrolled forwards and backwards, a key can be pressed in the middle of it, and the colours can change while the board turns.',
-      ],
+      labels: ['Blender, minutes', 'Browser, milliseconds'],
     },
     {
       type: 'full',
       art: { src: 'vanta/underside', alt: 'The underside of the keyboard: a black aluminium plate with eight screws, four rubber feet, a USB-C socket and an engraved plate with the VANTA wordmark.' },
-      caption: 'The side nobody looks at, with its eight screws, four feet, socket and plate.',
+      caption: 'The underside, with its eight screws, four feet, socket and plate.',
     },
   ],
 };

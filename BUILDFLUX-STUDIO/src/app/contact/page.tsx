@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Page } from '@/components/Page';
 import { site } from '@/content/site';
 import { Inquiry } from '@/sections/contact/Inquiry';
 import { Closing } from '@/sections/home/closing/Closing';
@@ -16,11 +15,11 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <Page>
+    <>
       <main id="main">
         <Inquiry />
       </main>
       <Closing invite={false} />
-    </Page>
+    </>
   );
 }

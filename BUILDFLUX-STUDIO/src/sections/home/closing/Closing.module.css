@@ -21,7 +21,7 @@
 .ask {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 28px var(--gutter);
   margin-top: clamp(40px, 5vw, 84px);
@@ -32,47 +32,10 @@
   line-height: 1.2;
 }
 .start {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32em;
-  font-size: clamp(2rem, 5.2vw, 6.4rem);
+  min-height: 72px;
+  padding: 0.62em 0.9em 0.72em;
+  font-size: clamp(1.5rem, 3vw, 3.25rem);
   line-height: 1;
-  padding: 0.12em 0 0.2em;
-  color: var(--vermilion);
-}
-.start svg {
-  width: 0.6em;
-  height: 0.6em;
-}
-.start::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: max(4px, 0.07em);
-  background: currentColor;
-  transform-origin: left;
-}
-@media (hover: hover) {
-  .start:hover::after {
-    animation: draw 700ms var(--ease-give);
-  }
-}
-@keyframes draw {
-  0% {
-    transform: scaleX(1);
-    transform-origin: right;
-  }
-  45% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-  46% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
 }
 .links {
   display: flex;
@@ -92,6 +55,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 40px;
 }
 .links p {
   color: var(--bone-2);
@@ -125,10 +89,5 @@
   }
   .name {
     height: 34vw;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .start:hover::after {
-    animation: none;
   }
 }

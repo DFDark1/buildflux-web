@@ -2,32 +2,30 @@
   position: sticky;
   top: calc(var(--nav) + 16px);
 }
+.wrap h2 {
+  font-size: var(--t-lede);
+  font-weight: 600;
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.wrap h2 + p {
+  margin: 1px 0 16px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
 .sheet {
   background: #fff;
   padding: clamp(24px, 3vw, 52px);
-  min-height: min(76svh, 720px);
+  min-height: min(60svh, 560px);
   display: flex;
   flex-direction: column;
   font-size: var(--t-body);
   line-height: 1.42;
   overflow-wrap: anywhere;
 }
-.mark {
-  width: min(100%, 250px);
-  height: auto;
-  fill: var(--ink);
-  overflow: visible;
-}
-.mark path[data-curve] {
-  fill: var(--vermilion);
-}
-.sheet h2 {
-  margin-top: clamp(28px, 4vw, 64px);
-  font-size: var(--t-small);
-  color: var(--ink-2);
-}
 .needs {
-  margin-top: 4px;
+  margin-top: clamp(28px, 3.4vw, 56px);
   font-size: var(--t-lede);
   font-weight: 560;
   font-stretch: 106%;
