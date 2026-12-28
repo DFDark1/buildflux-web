@@ -380,7 +380,10 @@ const groups = {
     await check('the pin stays on the model when the window changes', async () => {
       // where the pin is, as a share of the model's width
       const share = () => page.evaluate(() => { const [p, m] = ['[class*="modelPin"]', '[class*="_stage"]'].map((q) => document.querySelector(q).getBoundingClientRect()); return (p.left - m.left) / m.width; });
-      const before = await share();
+      // "Turn it" was pressed before this: wait until the model rests
+      let last = NaN;
+      await until(async () => { const x = last; await page.waitForTimeout(700); last = await share(); return Math.abs(last - x) < 0.001; }, 'the model keeps turning');
+      const before = last;
       const near = async () => Math.abs((await share()) - before) < 0.12;
       await page.setViewportSize({ width: 1024, height: 768 });
       await until(near, 'the model rests, and the pin stays behind');
