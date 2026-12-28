@@ -11,6 +11,8 @@ import { useMotion } from '@/hooks/useMotion';
 import styles from './KeyboardFigure.module.css';
 
 const PHONE = `(max-width: ${NARROW_FIGURE - 1}px)`;
+/** on phones these wide pictures cover a tall frame, so they are much wider than the window */
+const COVER = `${PHONE} 222vw, 100vw`;
 
 /**
  * One of VANTA's animations in a picture. It plays once, when most of the picture is on screen, and
@@ -109,9 +111,9 @@ export function KeyboardFigure({ show, fade = false }: { show: MomentName; /** b
         {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" className={layer(styles.from!)} />}
         {/* and what it is about, where there is no live keyboard */}
         {show === 'colours' ? (
-          editions.map((e, i) => <Picture key={e.name} src={e.picture} alt={i === edition ? alt : ''} className={layer(styles.to!)} style={{ opacity: i === edition ? 1 : 0 }} />)
+          editions.map((e, i) => <Picture key={e.name} src={e.picture} alt={i === edition ? alt : ''} sizes={COVER} className={layer(styles.to!)} style={{ opacity: i === edition ? 1 : 0 }} />)
         ) : (
-          <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
+          <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} sizes={COVER} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
         )}
         <div ref={host} className={styles.canvas} role="img" aria-label={alt} />
       </div>

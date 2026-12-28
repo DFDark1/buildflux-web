@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/Button';
-import { Picture } from '@/components/Picture';
+import { Picture, wholeSizes } from '@/components/Picture';
 import type { Art } from '@/content/types';
 import { useMedia } from '@/hooks/useMedia';
 import { useMotion } from '@/hooks/useMotion';
@@ -59,7 +59,7 @@ export function Film({ src, poster, ratio, tall, children, bare = false, rest = 
   return (
     <div className={className} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>
       <div ref={box} className={styles.frame}>
-        <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} sizes="(min-width: 1000px) 66vw, 100vw" />
+        <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} sizes={wholeSizes(ratio, 100)} tallSizes="115vw" />
         {near && <video ref={video} src={phone ? tall!.src : src} muted loop={!bare} playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
       </div>
       {!bare && (near || children) && (

@@ -218,21 +218,6 @@ const groups = {
       same(await spots(), before, 'positions');
       same(await page.locator('main header canvas, main header video').count(), 0, 'live pictures');
     });
-    for (const [size, scale] of [[[1815, 841], 1], [[1440, 900], 2], [[390, 844], 3]])
-      await check(`its pictures are sharp at ${size.join(' × ')}, ${scale} pixels per point`, async () => {
-        const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale });
-        const p = await c.newPage();
-        await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-        const soft = await p.$$eval('main header picture img', (all) => all.map((e) => {
-          const r = e.getBoundingClientRect();
-          const file = +e.currentSrc.match(/-(\d+)\.\w+$/)[1];
-          const [w, h] = [+e.getAttribute('width'), +e.getAttribute('height')];
-          // the picture covers its box: how many of its pixels fall on one pixel of the screen
-          return [e.currentSrc.split('/').pop(), file / (Math.max(r.width, (r.height * w) / h) * devicePixelRatio)];
-        }).filter(([, x]) => !(x >= 0.97)));
-        await c.close();
-        is(!soft.length, soft.map(([n, x]) => `${n} has ${x.toFixed(2)} of the pixels it needs`).join(', '));
-      });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
       is(!log.hosts.size, [...log.hosts].join());
@@ -786,6 +771,37 @@ const groups = {
     await context.close();
   },
 
+  /** No picture is shown larger than the file that was loaded for it, unless there is no larger one. */
+  async sharp(check) {
+    for (const [size, scale] of [[[1815, 841], 1], [[1440, 900], 1], [[1440, 900], 2], [[1920, 1080], 1], [[390, 844], 3]]) {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      for (const p of PAGES.filter((x) => x !== '/contact'))
+        await check(`the pictures of ${p} are sharp at ${size.join(' × ')}, ${scale} pixels per point`, async () => {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          const soft = await page.evaluate(async () => {
+            const bad = [];
+            for (const e of document.querySelectorAll('main picture img')) {
+              if (!e.checkVisibility()) continue;
+              e.scrollIntoView({ block: 'center', behavior: 'instant' });
+              await e.decode().catch(() => {});
+              const width = (url) => +url.match(/-(\d+)\.\w+$/)?.[1];
+              const all = [...e.parentElement.querySelectorAll('source')].filter((x) => !x.media || matchMedia(x.media).matches)[0].srcset.split(', ').map((x) => width(x.split(' ')[0]));
+              const r = e.getBoundingClientRect();
+              const file = width(e.currentSrc);
+              // it covers its box, so the longer side decides
+              const shape = e.naturalWidth / e.naturalHeight;
+              const needed = Math.max(r.width, getComputedStyle(e).objectFit === 'cover' ? r.height * shape : 0) * devicePixelRatio;
+              if (file < needed * 0.97 && file < Math.max(...all)) bad.push(`${e.currentSrc.split('/').pop()} for ${Math.round(needed)}`);
+            }
+            return bad;
+          });
+          is(!soft.length, soft.join(', '));
+        });
+      await context.close();
+    }
+  },
+
   /** Large type has large invisible boxes. They must not lie on a link. */
   async reach(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
@@ -939,6 +955,28 @@ const groups = {
   },
 
   async loading(check) {
+    for (const size of [[1440, 900], [390, 844]]) {
+      const [empty, full] = await Promise.all([true, false].map(async (block) => {
+        const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        if (block) await page.route(/\.(avif|webp)$/, (r) => r.abort());
+        return { page, context };
+      }));
+      for (const p of PAGES)
+        await check(`nothing on ${p} jumps when the pictures arrive, at ${size.join(' × ')}`, async () => {
+          const [a, b] = await Promise.all([empty, full].map(async ({ page }) => {
+            await page.goto(BASE + p, { waitUntil: 'load' });
+            for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += size[1]) { await to(page, y); await page.waitForTimeout(60); }
+            await page.evaluate(() => document.fonts.ready);
+            return page.evaluate(() => [...document.querySelectorAll('main section, main article, main figure, main li, footer')].map((e) => `${e.id || e.className.split(' ')[0] || e.tagName} ${Math.round(e.getBoundingClientRect().top + scrollY)}`));
+          }));
+          // shapes are written with rounded sizes, which makes a pixel of difference here and there
+          const top = (x) => +x?.split(' ').at(-1);
+          const moved = b.filter((x, i) => !(Math.abs(top(x) - top(a[i])) <= 2));
+          is(b.length === a.length && !moved.length, `${moved.length} places, first ${moved[0]}, before ${a[b.indexOf(moved[0])]}`);
+        });
+      await Promise.all([empty.context.close(), full.context.close()]);
+    }
     let release;
     const held = new Promise((r) => (release = r));
     const slow = await open('/', { wait: 700, chunks: async (route) => { await held; await route.continue().catch(() => {}); } });

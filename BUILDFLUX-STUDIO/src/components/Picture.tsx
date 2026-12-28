@@ -41,6 +41,9 @@ export function srcSet(src: string, ext: 'avif' | 'webp') {
     .join(', ');
 }
 
+/** `sizes` for a picture that is whole in the window on a computer: `less` is what the page needs of the height, in pixels. */
+export const wholeSizes = (shape: number, less: number, otherwise = '100vw') => `(min-width: 1000px) min(97vw, 1560px, calc((100vh - ${less}px) * ${shape.toFixed(3)})), ${otherwise}`;
+
 interface Props {
   /** "project/name" */
   src: string;
@@ -62,12 +65,14 @@ export function Picture({
   src, alt, sizes = '100vw', first = false, className, imgClassName, style, tall, tallQuery = '(max-aspect-ratio: 86/100), (max-width: 699px)', tallSizes = sizes,
 }: Props) {
   const e = mediaEntry(src);
+  // the sources have the size of the tall picture, so that its place is right before it is loaded
+  const t = tall ? mediaEntry(tall) : undefined;
   return (
     <picture className={className} style={style}>
       {tall && (
         <>
-          <source media={tallQuery} type="image/avif" srcSet={srcSet(tall, 'avif')} sizes={tallSizes} />
-          <source media={tallQuery} type="image/webp" srcSet={srcSet(tall, 'webp')} sizes={tallSizes} />
+          <source media={tallQuery} type="image/avif" srcSet={srcSet(tall, 'avif')} sizes={tallSizes} width={t!.w} height={t!.h} />
+          <source media={tallQuery} type="image/webp" srcSet={srcSet(tall, 'webp')} sizes={tallSizes} width={t!.w} height={t!.h} />
         </>
       )}
       <source type="image/avif" srcSet={srcSet(src, 'avif')} sizes={sizes} />

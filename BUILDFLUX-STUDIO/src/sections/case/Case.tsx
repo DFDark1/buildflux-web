@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/Button';
 import { Film } from '@/components/Film';
 import { Go } from '@/components/Go';
 import { KeyboardFigure } from '@/components/KeyboardFigure';
-import { Picture, mediaEntry } from '@/components/Picture';
+import { Picture, mediaEntry, wholeSizes } from '@/components/Picture';
 import type { Block, Project } from '@/content/types';
 import { Compare } from './Compare';
 import { custom } from './custom';
@@ -33,6 +33,7 @@ function Text({ title, body, list, hint }: { title: string; body: string[]; list
   );
 }
 
+const shape = (src: string) => mediaEntry(src).w / mediaEntry(src).h;
 /** The stylesheet needs to know the shape of a picture to fit it into the window. */
 const ratio = ({ w, h }: { w: number; h: number }) => ({ '--ratio': (w / h).toFixed(4) }) as CSSProperties;
 
@@ -53,7 +54,7 @@ function Part({ block, project, first = false }: { block: Block; project: Projec
     case 'full':
       return (
         <figure className={styles.full} style={ratio(mediaEntry(block.art.src))}>
-          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} sizes="(min-width: 1000px) 66vw, 100vw" />
+          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} sizes={wholeSizes(shape(block.art.src), 178)} tallSizes="100vw" />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );
