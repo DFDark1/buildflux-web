@@ -88,6 +88,10 @@
   line-height: 1.3;
   letter-spacing: -0.012em;
 }
+/* only where there is a column for it. Everywhere else it is on the project's page */
+.scope {
+  display: none;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -160,6 +164,19 @@
     --most: calc(var(--view) - 2 * var(--edge) - 66px);
     padding: 0;
   }
+  .scope {
+    display: block;
+    font-size: var(--t-body);
+    line-height: 1.5;
+  }
+  .scope dt {
+    margin-bottom: 0.35em;
+    font-weight: 620;
+    font-stretch: 106%;
+  }
+  .scope dd {
+    opacity: 0.86;
+  }
   .entry:has(> .photo) {
     position: relative;
     height: min(var(--view), 45vw, 800px);
@@ -183,5 +200,22 @@
   .entry {
     --controls-left: 0px;
     --controls-bottom: 0px;
+  }
+}
+/* in lower windows one line after the other would be too high, and in very low ones the words need all of it */
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 819px) {
+  .scope {
+    line-height: 1.4;
+  }
+  .scope dd {
+    display: inline;
+  }
+  .scope dd:not(:last-child)::after {
+    content: ', ';
+  }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 719px) {
+  .scope {
+    display: none;
   }
 }

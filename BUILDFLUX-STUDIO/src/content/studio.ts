@@ -6,6 +6,7 @@ export const studio = {
     { title: 'Independent', text: 'You write to the people who make the work. Nobody stands in between.' },
     { title: 'In detail', text: 'A light is moved until the edge is right. A line of code is rewritten until the motion is.' },
     { title: 'Anywhere', text: 'We work in English, in writing, with clients in any time zone.' },
+    { title: 'Our tools', text: 'Blender for models, light and film. three.js and WebGL for 3D in the browser. React, Next.js and TypeScript for everything around it.' },
   ],
   set: {
     src: 'studio/set',

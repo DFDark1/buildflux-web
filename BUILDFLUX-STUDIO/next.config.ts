@@ -39,6 +39,7 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: '/work', destination: '/#work', permanent: false },
+      { source: '/services', destination: '/#services', permanent: false },
       { source: '/live/margin', destination: '/live/margin/index.html', permanent: false },
     ];
   },

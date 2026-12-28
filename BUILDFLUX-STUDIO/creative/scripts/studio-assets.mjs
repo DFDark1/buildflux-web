@@ -17,7 +17,9 @@ const manifest = JSON.parse(await readFile(file, 'utf8').catch(() => '{}'));
 const stills = {
   'mono-cap': 'stills/cap-0.png',
   set: 'stills/set.png',
-  reel: 'macro/034.png',
+  // the first picture of the two films on the page, so that nothing jumps when they start
+  reel: 'aurel-wheel/000.png',
+  'reel-tall': 'tall-aurel-wheel/000.png',
 };
 sharp.concurrency(2);
 for (const [name, src] of Object.entries(stills)) {

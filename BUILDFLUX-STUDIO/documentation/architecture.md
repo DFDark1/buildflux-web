@@ -6,7 +6,7 @@ Next.js (App Router), React, TypeScript and CSS Modules. There is no animation l
 src/
   app/          routes, metadata, sitemap, error pages, the optional inquiry endpoint
   content/      all texts and project data
-  sections/     the parts of the pages: home/, case/, contact/, lost/
+  sections/     the parts of the pages: home/, case/ (projects), service/, contact/, lost/
   components/   navigation, buttons, pictures, films, the keyboard in a picture
   graphics/     letterforms, VANTA's keyboard (k75/), the renderer for MARGIN's sculpture (ribbon/)
   animations/   the shared frame loop, springs, resizing
@@ -27,6 +27,16 @@ otherwise the overlap is back.
 
 Every page is static HTML that scrolls like any other. Texts, pictures and the complete name are in the document before any script runs, so the site can be read without JavaScript, without WebGL and without motion.
 
+Projects (`/work/…`) and services (`/services/…`) are lists of the same blocks, drawn by `sections/case/Blocks.tsx`. What a page contains is in `content/projects` and `content/services.ts`.
+
+## The portfolio for marketplaces
+
+`/portfolio` shows the home page and all projects a second time, without an email address, without the form and without a link to either. Marketplaces such as Upwork do not allow contact details before there is a contract, so this is the address to give there.
+
+It is not a copy. `content/place.ts` describes two places, the website and the portfolio, and every section that has links gets one of them as `place`. A new project or a changed text is in both at once. The bar finds out from the address where it is. Search engines are asked to leave the portfolio out, because it says the same as the website.
+
+The group `portfolio` of the browser checks follows every link from there and fails if one leads out, or if an address, a form or "Start a project" can be found anywhere, in the page or in its source.
+
 An inline script in the head sets `html[data-motion]` before the first paint. It follows the system setting, and turns motion off if the site's scripts cannot be loaded.
 
 ## The keyboard
@@ -45,7 +55,7 @@ Around them:
 
 ## The first screen
 
-`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in four proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, up to 8:5. Their texts and files come from `content/services.ts`, so a service has the same name and picture in both places.
+`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in five proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, until they are higher than wide, so no window has an empty band in the middle. Their texts and files come from `content/services.ts`, so a service has the same name in both places. Where its picture does not work in an almost square place, `card` names another one.
 
 ## Motion
 
@@ -69,8 +79,10 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | `vanta-steps.mjs` | the line drawing and the formats for "How we work" |
 | `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
+| `margin-square.mjs` | MARGIN's website in an almost square window, for the first screen |
 | `model.mjs` | the still of MARGIN's 3D model |
 | `share.mjs` | the pictures shown when a page is shared |
+| `creative/showreel/compose.mjs` | the showreel, and the two silent films of it on the page |
 | `brand.mjs` | logo files and favicon |
 
 ## Inquiries

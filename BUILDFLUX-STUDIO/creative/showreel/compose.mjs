@@ -1,7 +1,7 @@
 /**
  * Cuts the studio reel, once for wide screens and once for phones.
  *
- *   MARGIN=<MARGIN project> node creative/showreel/compose.mjs <render folder> [--draw [shot ...]] [--cut]
+ *   MARGIN=<MARGIN project> AUREL=<AUREL project> node creative/showreel/compose.mjs <render folder> [--draw [shot ...]] [--cut]
  *
  * --draw  renders the drawn shots and VANTA's, and takes the interface moments from MARGIN's own walkthrough.
  *         With names, those shots are rendered again.
@@ -28,9 +28,11 @@ const FPS = 24;
  * The edit. from: folder of numbered frames. drawn: rendered by stage.ts. k75: by VANTA's live keyboard.
  * at: second in MARGIN's walkthrough. use: only these frames, first and last.
  * of/centre: the part of a landscape shot around this x, for the portrait film.
+ * photo: one of AUREL's photographs, over which stage.ts moves.
  *
  * The cuts: a line opens into black, and in the black three bars light up. The keys turn cobalt until
- * they fill the picture, and it is MARGIN's wall. Concentric rings become the lid of a jar. The
+ * they fill the picture, and it is MARGIN's wall. Concentric rings become the lid of a jar, and the
+ * lid becomes the volume wheel of AUREL. The
  * dividing line of the comparison becomes the first letter of the name, which closes into a line.
  */
 const WIDE = [
@@ -39,13 +41,17 @@ const WIDE = [
   { from: 'k75-switch', k75: true },
   { from: 'k75-open', k75: true },
   { from: 'k75-wave', k75: true },
-  { from: 'macro', frames: 60, use: [12, 51] },
+  { from: 'macro', frames: 60, use: [12, 45] },
   { from: 'rings', frames: 42, drawn: 'rings', use: [16, 41] },
-  { from: 'mono', frames: 54, use: [0, 41] },
-  { from: 'offset', frames: 40, use: [6, 33] },
+  { from: 'mono', frames: 54, use: [0, 31] },
+  { from: 'aurel-wheel', frames: 28, drawn: 'aurel-wheel', photo: '05_MechanicalMacro' },
+  { from: 'aurel-leather', frames: 28, drawn: 'aurel-leather', photo: '04_LeatherMacro' },
+  { from: 'aurel-apart', frames: 32, drawn: 'aurel-apart', photo: '07_ExplodedAssembly' },
+  { from: 'aurel-whole', frames: 36, drawn: 'aurel-whole', photo: '01_Hero' },
+  { from: 'offset', frames: 40, use: [6, 29] },
   { from: 'ui-headline', at: 0.05, frames: 34, use: [4, 33] },
   { from: 'ui-pin', at: 16.85, frames: 36, use: [0, 29] },
-  { from: 'ui-model', at: 75.1, frames: 34, use: [0, 25] },
+  { from: 'ui-model', at: 75.1, frames: 34, use: [0, 22] },
   { from: 'ui-line', at: 34.95, frames: 42, use: [6, 41] },
   { from: 'name', frames: 100, drawn: 'name' },
 ];
@@ -55,10 +61,14 @@ const TALL = [
   { from: 'tall-k75-switch', k75: true },
   { from: 'tall-k75-open', k75: true },
   { from: 'tall-k75-wave', k75: true },
-  { from: 'tall-macro', frames: 60, of: 'macro', centre: 610, use: [12, 49] },
+  { from: 'tall-macro', frames: 60, of: 'macro', centre: 610, use: [12, 45] },
   { from: 'tall-rings', frames: 42, drawn: 'rings', use: [16, 41] },
-  { from: 'tall-mono', frames: 54, of: 'mono', centre: 800, use: [0, 39] },
-  { from: 'tall-offset', frames: 40, of: 'offset', centre: 715, use: [6, 33] },
+  { from: 'tall-mono', frames: 54, of: 'mono', centre: 800, use: [0, 31] },
+  { from: 'tall-aurel-wheel', frames: 28, drawn: 'aurel-wheel', photo: '05_MechanicalMacro' },
+  { from: 'tall-aurel-leather', frames: 28, drawn: 'aurel-leather', photo: '04_LeatherMacro' },
+  { from: 'tall-aurel-apart', frames: 36, drawn: 'aurel-apart', photo: '07_ExplodedAssembly' },
+  { from: 'tall-aurel-whole', frames: 34, drawn: 'aurel-whole', photo: '01_Hero' },
+  { from: 'tall-offset', frames: 40, of: 'offset', centre: 715, use: [6, 29] },
   { from: 'tall-compare', frames: 72, drawn: 'compare', use: [8, 71] },
   { from: 'tall-name', frames: 100, drawn: 'name' },
 ];
@@ -85,6 +95,10 @@ if (args.includes('--draw')) {
       await page.setContent(`<style>body{margin:0;overflow:hidden}canvas,#metal{position:absolute;inset:0;width:${s.w}px;height:${s.h}px;display:block}</style>`);
       await page.addScriptTag({ content: outputFiles[0].text });
       if (s.drawn === 'compare') await page.evaluate((v) => window.load(v), versions);
+      if (s.photo) {
+        const jpg = await sharp(path.join(process.env.AUREL ?? '../aurel', 'renders/final', `${s.photo}.png`)).removeAlpha().jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toBuffer();
+        await page.evaluate(([name, src]) => window.loadPhoto(name, src), [s.drawn, `data:image/jpeg;base64,${jpg.toString('base64')}`]);
+      }
       await mkdir(path.join(work, s.from), { recursive: true });
       for (let f = 0; f < s.frames; f++) {
         const file = path.join(work, s.from, `${pad(f)}.png`);
@@ -156,11 +170,14 @@ if (args.includes('--cut')) {
   const labels = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
   const encode = (input, size, crf, out) =>
     run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', colour(size), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
-  const [wide, tall] = [await join(WIDE, 'cut-wide'), await join(TALL, 'cut-tall')];
+  // the page shows the same film from another beginning on, so that its first picture is not black
+  const from = (edit, shot) => [...edit.slice(edit.findIndex((e) => e.from === shot)), ...edit.slice(0, edit.findIndex((e) => e.from === shot))];
+  const wide = await join(WIDE, 'cut-wide');
+  const loops = [await join(from(WIDE, 'aurel-wheel'), 'loop-wide'), await join(from(TALL, 'tall-aurel-wheel'), 'loop-tall')];
   await Promise.all([
     encode(wide, '1600:900', 21, 'public/video/reel.mp4'),
-    encode(wide, '1280:720', 27, 'public/video/reel-loop.mp4'),
-    encode(tall, '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
+    encode(loops[0], '1280:720', 27, 'public/video/reel-loop.mp4'),
+    encode(loops[1], '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
     // the services section shows one shot of it, once
     run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(work, 'k75-open', '%03d.png'), '-vf', colour('960:540'), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
   ]);
@@ -171,7 +188,9 @@ if (args.includes('--cut')) {
     [1, 'The keyboard comes apart into its layers.'],
     [1, 'Its keys turn from white to cobalt blue, until blue fills the picture.'],
     [1, 'Close along steel and brass tubes in front of a cobalt wall.'],
-    [3, 'Concentric rings become the lid of a jar in a white packaging range, then magazines with red and blue shapes.'],
+    [2, 'Concentric rings become the lid of a jar in a white packaging range.'],
+    [4, 'AUREL H1, headphones in champagne metal and ivory leather: the volume wheel, a cushion with its seam, an ear cup taken apart, and the whole pair.'],
+    [1, 'Magazines with red and blue shapes.'],
     [4, 'The MARGIN interface: a headline, a comment being pinned, the sculpture turned in 3D, two versions compared.'],
     [1, 'The dividing line becomes the first letter of the name BUILDFLUX. It closes again into one line.'],
   ];

@@ -2,10 +2,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mediaEntry, mediaFile } from '@/components/Picture';
+import { inquiry } from '@/content/inquiry';
+import { PORTFOLIO, WEBSITE, placeOf, portfolio } from '@/content/place';
 import { process as steps } from '@/content/process';
 import { findProject, nextProject, projects, published } from '@/content/projects';
+import { questions } from '@/content/questions';
 import { reel } from '@/content/reel';
-import { services } from '@/content/services';
+import { findService, serviceById, services } from '@/content/services';
 import { studio } from '@/content/studio';
 import type { Block } from '@/content/types';
 import { editions, moments } from '@/content/vanta';
@@ -47,11 +50,46 @@ describe('every project says what it is', () => {
   });
 });
 
+describe('every service says what it is, what one gets and what is needed', () => {
+  it.each(services.map((s) => [s.title, s] as const))('%s', (_, s) => {
+    expect(s.slug).toMatch(/^[a-z0-9-]+$/);
+    expect(findService(s.slug)).toBe(s);
+    expect(s.short.length).toBeLessThan(42);
+    expect(s.meta.title.length).toBeLessThanOrEqual(60);
+    expect(s.meta.description.length).toBeLessThanOrEqual(190);
+    for (const t of [s.get, s.need, s.page.intro]) expect(t).toMatch(/\.$/);
+    expect(s.id in inquiry.fromSection).toBe(true);
+    // no prices, no promises about results, nobody who is not a customer
+    expect(JSON.stringify([s, questions])).not.toMatch(/[$€£]\s?\d|\d\s?(usd|eur|czk)|\b(clients say|trusted by|award|guarantee|sales increase)/i);
+  });
+  it('their examples are projects that exist', () => {
+    const linked = services.flatMap((s) => s.page.story.flatMap((b) => (b.type === 'text' && b.link ? [b.link.project] : [])));
+    expect(linked.length).toBeGreaterThanOrEqual(services.length);
+    for (const slug of linked) expect(findProject(slug)).toBeDefined();
+  });
+  it('every project shows at least one of them, and every one of them has a project', () => {
+    for (const p of published) expect(p.shows.map((id) => serviceById(id)).every(Boolean) && p.shows.length).toBeTruthy();
+    expect(new Set(published.flatMap((p) => p.shows)).size).toBe(services.length);
+  });
+});
+
+describe('the portfolio for marketplaces', () => {
+  it('is recognised by its address, and only by that', () => {
+    for (const path of ['/portfolio', '/portfolio/vanta']) expect(placeOf(path)).toBe(PORTFOLIO);
+    for (const path of ['/', '/work/vanta', '/contact', '/portfolios']) expect(placeOf(path)).toBe(WEBSITE);
+  });
+  it('has no address, and its links stay inside', () => {
+    expect(PORTFOLIO.contact).toBe(false);
+    expect(JSON.stringify([portfolio, services, questions, published])).not.toMatch(/@[\w-]+\.|mailto|gmail|\/contact/);
+    for (const n of portfolio.navigation) expect(n.href.startsWith('/portfolio#')).toBe(true);
+  });
+});
+
 describe('pictures', () => {
   const used = [
     'margin/app-board',
     ...published.flatMap((p) => [p.hero!.wide.src, p.hero!.tall.src, ...(p.first ? art(p.first) : []), ...p.story!.flatMap(art)]),
-    ...services.map((s) => s.picture.src),
+    ...services.flatMap((s) => [s.picture.src, ...(s.card ? [s.card.src] : []), ...art(s.page.first), ...s.page.story.flatMap(art)]),
     ...steps.steps.map((s) => s.picture.src),
     ...editions.map((e) => e.picture),
     studio.set.src,

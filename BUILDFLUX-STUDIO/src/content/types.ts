@@ -1,3 +1,4 @@
+import type { ServiceId } from './services';
 import type { MomentName } from './vanta';
 
 /** A picture from a media manifest: "project/name". */
@@ -11,7 +12,8 @@ export interface Art {
  * Something that only one project needs is a `custom` block, registered in sections/case/custom.tsx.
  */
 export type Block =
-  | { type: 'text'; title: string; body: string[]; list?: { term: string; detail: string }[] }
+  /** `link`: leads to a project, from the page of a service */
+  | { type: 'text'; title: string; body: string[]; list?: { term: string; detail: string }[]; link?: { label: string; project: string } }
   | { type: 'full'; art: Art; tall?: string; caption?: string }
   | { type: 'pair'; left: Art; right: Art; caption?: string }
   | { type: 'compare'; before: Art; after: Art; labels: [string, string] }
@@ -36,6 +38,8 @@ export interface Project {
   origin: 'Self-initiated concept project';
   year: number;
   scope: string[];
+  /** which of our services it shows, the most important one first */
+  shows: ServiceId[];
   /** the project's colours, for its place on the home page and the link to it */
   /** `accent`: what the product is stands out in this colour, for products that a picture alone does not explain */
   world: { ground: string; text: string; scheme: 'light' | 'dark'; accent?: string };

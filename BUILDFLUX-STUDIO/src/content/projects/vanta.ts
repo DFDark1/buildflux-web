@@ -12,6 +12,7 @@ export const vanta: Project = {
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Animation', 'Real-time 3D'],
+  shows: ['animation', 'websites', 'visualization'],
   world: { ground: '#000000', text: '#f1efea', scheme: 'dark' },
   hero: {
     wide: { src: 'vanta/hero', alt: 'A compact black keyboard with a bright line of light along its front edge. Esc and Enter are orange, and three small orange bars glow beside the arrow keys.' },

@@ -12,6 +12,7 @@ export const aurel: Project = {
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Moving joints'],
+  shows: ['visualization'],
   world: { ground: '#e8e0d5', text: '#1b1713', scheme: 'light' },
   hero: {
     wide: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' },

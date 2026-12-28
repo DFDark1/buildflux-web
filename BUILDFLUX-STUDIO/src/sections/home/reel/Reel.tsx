@@ -8,7 +8,8 @@ import { fileNear } from '@/components/Picture';
 import { reel } from '@/content/reel';
 import styles from './Reel.module.css';
 
-export function Reel() {
+/** The film, and a button that opens it large and from the beginning. */
+export function ReelFilm({ className }: { className?: string }) {
   const player = useRef<HTMLDialogElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
@@ -24,12 +25,9 @@ export function Reel() {
     setOpen(false);
   };
   return (
-    <section id="reel" className={styles.section} data-scheme="light" aria-labelledby="reel-title">
-      <Heading id="reel-title" title={reel.title}>
-        {reel.text}
-      </Heading>
+    <>
       <Film
-        className={styles.film}
+        className={className}
         src={reel.loop}
         ratio={16 / 9}
         tall={{ src: reel.loopTall, poster: reel.posterTall, ratio: 9 / 14 }}
@@ -46,6 +44,17 @@ export function Reel() {
         </video>
         <Button onClick={() => player.current?.close()}>Close</Button>
       </dialog>
+    </>
+  );
+}
+
+export function Reel() {
+  return (
+    <section id="reel" className={styles.section} data-scheme="light" aria-labelledby="reel-title">
+      <Heading id="reel-title" title={reel.title}>
+        {reel.text}
+      </Heading>
+      <ReelFilm className={styles.film} />
     </section>
   );
 }

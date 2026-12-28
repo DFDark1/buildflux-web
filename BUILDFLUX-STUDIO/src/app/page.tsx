@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
+import { services } from '@/content/services';
 import { site } from '@/content/site';
 import { Closing } from '@/sections/home/closing/Closing';
 import { Hero } from '@/sections/home/hero/Hero';
 import { Process } from '@/sections/home/process/Process';
+import { Questions } from '@/sections/home/questions/Questions';
 import { Reel } from '@/sections/home/reel/Reel';
 import { Services } from '@/sections/home/services/Services';
 import { Studio } from '@/sections/home/studio/Studio';
 import { Work } from '@/sections/home/work/Work';
 
-const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'The word BUILDFLUX in large letters on a dark wall, with a black keyboard in front of it.' };
+const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'BUILDFLUX in large letters, below it “We make products move.” and four pictures: a website, headphones, a keyboard taken apart and a 3D program.' };
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -23,6 +25,7 @@ export default function Home() {
     name: site.name,
     description: site.description,
     email: site.email,
+    makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, ...(site.published && { url: `${site.url}/services/${s.slug}` }) } })),
     ...(site.published && { url: site.url, logo: `${site.url}/branding/symbol.svg` }),
   };
   return (
@@ -34,6 +37,7 @@ export default function Home() {
         <Services />
         <Process />
         <Studio />
+        <Questions />
       </main>
       <Closing />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />

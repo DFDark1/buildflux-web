@@ -5,6 +5,7 @@ import { Go } from '@/components/Go';
 import { KeyboardFigure } from '@/components/KeyboardFigure';
 import { Picture } from '@/components/Picture';
 import { work } from '@/content/home';
+import { WEBSITE, type Place } from '@/content/place';
 import { published } from '@/content/projects';
 import type { Project } from '@/content/types';
 import styles from './Work.module.css';
@@ -26,7 +27,7 @@ const SHOWN: Record<string, ComponentType> = {
 };
 
 /** Every project in its own colours, always in the same order: name, what it is, what we did, and then the thing itself. */
-export function Work() {
+export function Work({ place = WEBSITE }: { place?: Place }) {
   return (
     <section id="work" className={styles.section} data-scheme="dark" aria-labelledby="work-title">
       <div className={styles.intro}>
@@ -34,7 +35,7 @@ export function Work() {
           <h2 id="work-title" className="wide">
             {work.title}
           </h2>
-          <Go href={`/#project-${published[0]!.slug}`} className={styles.down} aria-label={`Down to the first project, ${published[0]!.name}`}>
+          <Go href={`${place.home}#project-${published[0]!.slug}`} className={styles.down} aria-label={`Down to the first project, ${published[0]!.name}`}>
             <svg viewBox="0 0 24 28" aria-hidden="true">
               <path d="M12 0v24M2 14l10 10 10-10" fill="none" stroke="currentColor" strokeWidth="5" />
             </svg>
@@ -43,13 +44,13 @@ export function Work() {
         <p>{work.text}</p>
       </div>
       {published.map((p) => (
-        <Entry key={p.slug} project={p} />
+        <Entry key={p.slug} project={p} place={place} />
       ))}
     </section>
   );
 }
 
-function Entry({ project: p }: { project: Project }) {
+function Entry({ project: p, place }: { project: Project; place: Place }) {
   const Shown = SHOWN[p.slug];
   return (
     <article id={`project-${p.slug}`} className={styles.entry} data-scheme={p.world.scheme} data-accent={p.world.accent ? '' : undefined} style={{ '--ground': p.world.ground, '--on': p.world.text, '--accent': p.world.accent } as CSSProperties} aria-labelledby={`work-${p.slug}`}>
@@ -60,10 +61,17 @@ function Entry({ project: p }: { project: Project }) {
           </h3>
           <p>{p.kind}</p>
         </div>
+        {/* on a computer there is a whole column beside the product. On a phone this is on the project's page */}
+        <dl className={styles.scope}>
+          <dt>What we did</dt>
+          {p.scope.map((s) => (
+            <dd key={s}>{s}</dd>
+          ))}
+        </dl>
         <div>
           <p>{p.did}</p>
           <div className={styles.actions}>
-            <ButtonLink main href={`/work/${p.slug}`}>
+            <ButtonLink main href={place.project(p.slug)}>
               See the project<span className="sr-only"> {p.name}</span>
             </ButtonLink>
             {p.live && (

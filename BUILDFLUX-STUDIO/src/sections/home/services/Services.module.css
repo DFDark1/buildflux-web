@@ -34,7 +34,7 @@
   letter-spacing: -0.012em;
 }
 .list li > ul {
-  margin: 1.1em 0 0.5em;
+  margin: 1.1em 0 0;
   columns: 2;
   column-gap: var(--gutter);
   font-size: var(--t-small);
@@ -43,6 +43,24 @@
 }
 .list li > ul li {
   break-inside: avoid;
+}
+.list dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.55em 1.2em;
+  max-width: 36em;
+  margin: 1.1em 0 0.5em;
+  font-size: var(--t-body);
+  line-height: 1.38;
+}
+.list dt {
+  font-weight: 620;
+  font-stretch: 106%;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
 }
 @media (max-width: 699px) {
   .list {

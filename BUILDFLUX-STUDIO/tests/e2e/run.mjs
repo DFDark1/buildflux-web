@@ -20,9 +20,18 @@ const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-
 
 const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
 const PROJECTS = [['VANTA K75 HE', '/work/vanta'], ['AUREL H1', '/work/aurel'], ['MARGIN', '/work/margin']];
-const PAGES = ['/', ...PROJECTS.map(([, p]) => p), '/contact'];
-/** what can be ordered, as it is called on the first screen and further down */
-const SERVICES = ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences'];
+/** what can be ordered, as it is called on the first screen and further down, its own page, and its box on the contact page */
+const ORDERS = [
+  ['Interactive websites', '/services/interactive-websites', 'Website development'],
+  ['3D product visualization', '/services/3d-product-visualization', 'Product visualization'],
+  ['Product animation', '/services/product-animation', 'Product animation'],
+  ['Digital experiences', '/services/digital-experiences', 'Software demonstration'],
+];
+const SERVICES = ORDERS.map(([name]) => name);
+/** what search engines get */
+const PAGES = ['/', ...PROJECTS.map(([, p]) => p), ...ORDERS.map(([, p]) => p), '/contact'];
+/** the same work without an address, for marketplaces */
+const PORTFOLIO = ['/portfolio', ...PROJECTS.map(([, p]) => p.replace('/work', '/portfolio'))];
 
 const results = [];
 const browser = await chromium.launch({ args: GL });
@@ -96,12 +105,13 @@ const same = (a, b, message) => is(a === b, `${message}: ${JSON.stringify(a)} in
 const groups = {
   async routes(check) {
     const get = (p, o) => fetch(BASE + p, { redirect: 'manual', ...o });
-    for (const p of PAGES) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
-    for (const p of ['/work/nothing', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
-    await check('/work leads to the work', async () => {
-      const r = await get('/work');
-      is([307, 308].includes(r.status) && r.headers.get('location').endsWith('/#work'), `went to ${r.headers.get('location')}`);
-    });
+    for (const p of [...PAGES, ...PORTFOLIO]) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
+    for (const p of ['/work/nothing', '/services/nothing', '/portfolio/nothing', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
+    for (const name of ['work', 'services'])
+      await check(`/${name} leads to that part of the home page`, async () => {
+        const r = await get(`/${name}`);
+        is([307, 308].includes(r.status) && r.headers.get('location').endsWith(`/#${name}`), `went to ${r.headers.get('location')}`);
+      });
     await check('the live MARGIN build is served', async () => same((await get('/live/margin/index.html')).status, 200, 'status'));
     await check('sitemap lists the public pages', async () => {
       const x = await (await get('/sitemap.xml')).text();
@@ -136,7 +146,7 @@ const groups = {
   async links(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
     const found = new Map();
-    for (const p of [...PAGES, '/nowhere']) {
+    for (const p of [...PAGES, ...PORTFOLIO, '/nowhere']) {
       await page.goto(BASE + p, { waitUntil: 'load' });
       for (const href of await page.$$eval('a[href]', (a) => a.map((x) => x.href))) if (!found.has(href)) found.set(href, p);
     }
@@ -184,7 +194,7 @@ const groups = {
     await page.setViewportSize({ width: 1440, height: 900 });
     await check('every section has a plain name, in this order', async () => {
       const names = await page.$$eval('main h2', (h) => h.map((e) => e.textContent));
-      same(names.join(), 'Our work,Showreel,Services,How we work,Studio', 'headings');
+      same(names.join(), 'Our work,Showreel,Services,How we work,Studio,Good to know', 'headings');
     });
     await check('the work begins right after the first screen, and what can be ordered within six more', async () => {
       const at = await page.evaluate(() => ['work', 'services'].map((id) => document.getElementById(id).getBoundingClientRect().top + scrollY).concat(document.documentElement.scrollHeight).map((y) => +(y / innerHeight).toFixed(1)));
@@ -199,7 +209,7 @@ const groups = {
       }
     });
     await check('no page holds the visitor: nothing is pinned but the bar at the top', async () => {
-      for (const p of ['/', ...PROJECTS.map(([, x]) => x)]) {
+      for (const p of PAGES.filter((x) => x !== '/contact')) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         const stuck = await page.$$eval('main *, footer *', (all) => all.filter((e) => /sticky|fixed/.test(getComputedStyle(e).position) && !e.closest('dialog')).map((e) => e.className));
         is(!stuck.length, `${p}: ${stuck.join()}`);
@@ -286,11 +296,20 @@ const groups = {
       is(!bad.length, bad.join());
       is(await page.$$eval('main video:not([loop])', (all) => all.filter((v) => !v.closest('dialog')).every((v) => !(v.duration > 5))), 'a film without controls is longer than five seconds');
     });
-    await check('all four services are open to read, each with a way to ask', async () => {
+    await check('all four services are open to read, with what one gets and what is needed, and each with a way to ask', async () => {
       await bring(page, '#services');
       for (const t of SERVICES) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
       for (const t of ['WebGL development', 'Hard-surface modeling', 'Launch films', 'Interactive product demos']) is(await page.getByText(t, { exact: true }).isVisible(), `${t} hidden`);
       same(await page.locator('#services').getByRole('link', { name: /Ask about this/ }).count(), 4, 'links');
+      for (const t of ['You get', 'We need']) same(await page.locator('#services').getByText(t, { exact: true }).count(), 4, t);
+      for (const [name, path] of ORDERS) same(await page.locator('#services').getByRole('link', { name: new RegExp(`More about this.*${name}`) }).getAttribute('href'), path, name);
+    });
+    await check('on a computer every project says what was done, beside the product', async () => {
+      for (const t of ['Real-time 3D', 'Moving joints', 'Interface design']) is(await page.locator('#work').getByText(t, { exact: true }).isVisible(), `${t} hidden`);
+    });
+    await check('the usual questions are answered without a click', async () => {
+      for (const t of ['Do we have to talk on the phone?', 'What does it cost?', 'Why are the brands in your work invented?']) is(await page.locator('#questions').getByText(t).isVisible(), `${t} hidden`);
+      same(await page.locator('#questions dt').count(), await page.locator('#questions dd').count(), 'answers');
     });
     await check('the four steps are there without scrolling through them', async () => {
       await bring(page, '#process');
@@ -364,6 +383,124 @@ const groups = {
     });
     await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
     await context.close();
+  },
+
+  /** The page of each service: what it is, what one gets, examples, and the way to an order. */
+  async services(check) {
+    const { page, context, log } = await open('/');
+    for (const [name, path, box] of ORDERS) {
+      await check(`${name} has a page that says what it is and shows it`, async () => {
+        await page.locator('#services').getByRole('link', { name: new RegExp(`More about this.*${name}`) }).click();
+        await page.waitForURL(`**${path}`);
+        await until(() => page.getByRole('heading', { level: 1, name }).isVisible(), 'no title');
+        same(await page.evaluate(() => Math.round(scrollY)), 0, 'scroll');
+        for (const t of ['You get', 'We need']) is(await page.locator('article header').getByText(t, { exact: true }).isVisible(), `${t} is missing`);
+        const first = await page.locator('main [class*="_first"]').boundingBox();
+        is(first.y < 520 && first.height > 300, `the first picture begins at ${Math.round(first.y)}`);
+        same(await page.locator('[aria-labelledby="order-title"] a').count(), 3, 'other services');
+        is((await page.locator('main a[href^="/work/"]').count()) >= 1, 'no project');
+      });
+      await check(`${name} can be asked for from there, with its box ticked`, async () => {
+        await page.locator('article header').getByRole('link', { name: 'Ask about this' }).click();
+        await page.waitForURL('**/contact?service=*');
+        await until(() => page.getByLabel(box, { exact: true }).isChecked(), 'not ticked');
+        await page.evaluate(() => sessionStorage.clear());
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      });
+    }
+    await check('the first example of two of them is the live keyboard, and it works', async () => {
+      await page.goto(`${BASE}/services/interactive-websites`, { waitUntil: 'load' });
+      await page.waitForSelector('main [data-live] canvas', { timeout: 20_000 });
+      await page.getByRole('button', { name: 'Cobalt' }).click();
+      await until(async () => (await keys(page)).edition === 2, 'the colour does not change');
+      await page.goto(`${BASE}/services/product-animation`, { waitUntil: 'load' });
+      await until(async () => (await keys(page))?.t === 21, 'it does not come apart');
+    });
+    await check('every project leads back to what can be ordered', async () => {
+      for (const [, p] of PROJECTS) {
+        await page.goto(BASE + p, { waitUntil: 'load' });
+        const links = await page.locator('[aria-labelledby="order-title"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+        is(links.length && links.every((l) => ORDERS.some(([, path]) => path === l)), `${p}: ${links.join()}`);
+      }
+    });
+    await check('no errors, no other hosts', async () => {
+      is(!log.errors.length, log.errors.join(' | '));
+      is(!log.hosts.size, [...log.hosts].join());
+    });
+    await context.close();
+  },
+
+  /**
+   * The link for marketplaces, which do not allow contact details before there is a contract. Whoever
+   * begins at /portfolio must not find any, wherever the links lead.
+   */
+  async portfolio(check) {
+    const REACHED = /mailto:|tel:|https?:\/\/(wa\.me|t\.me|calendly)|[\w.+-]+@[\w-]+\.\w{2,}|buildfluxwebs|gmail|start a project/i;
+    const { page, context, log } = await open('/portfolio', { motion: 'reduce' });
+    const [seen, queue] = [new Set(['/portfolio']), ['/portfolio']];
+    await check('all links from there stay there, and no page names an address or has a form', async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) {
+        const html = await (await fetch(BASE + p)).text();
+        is(!REACHED.test(html), `${p}: ${html.match(REACHED)?.[0]} in the source`);
+        await page.goto(BASE + p, { waitUntil: 'load' });
+        await page.waitForTimeout(300);
+        const text = await page.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label], [title], [alt]')].map((e) => ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a)).join(' ')).join(' '));
+        is(!REACHED.test(text), `${p}: ${text.match(REACHED)?.[0]} on the page`);
+        if (p.startsWith('/portfolio')) same(await page.locator('form, input:not([type="range"]), textarea').count(), 0, `fields on ${p}`);
+        for (const href of await page.$$eval('a[href], iframe[src]', (all) => all.map((a) => a.href ?? a.src))) {
+          const u = new URL(href);
+          is(u.origin === new URL(BASE).origin && /^\/(portfolio(\/|$)|live\/margin\/)/.test(u.pathname), `${p} leads to ${href}`);
+          if (seen.has(u.pathname)) continue;
+          seen.add(u.pathname);
+          queue.push(u.pathname);
+        }
+      }
+      for (const p of PORTFOLIO) is(seen.has(p), `${p} was not found`);
+      return [...seen].join(', ');
+    });
+    await check('it says where to answer', async () => {
+      for (const p of PORTFOLIO) {
+        await page.goto(BASE + p, { waitUntil: 'load' });
+        is(await page.getByRole('contentinfo').getByText('Write to us on the platform where you found this page.').isVisible(), `not on ${p}`);
+      }
+    });
+    await check('search engines are asked to leave it out, and the sitemap does not have it', async () => {
+      for (const p of PORTFOLIO) is(/<meta name="robots" content="noindex/.test(await (await fetch(BASE + p)).text()), `${p} can be indexed`);
+      is(!(await (await fetch(`${BASE}/sitemap.xml`)).text()).includes('/portfolio'), 'it is in the sitemap');
+    });
+    await check('its bar and its pictures lead to its own sections', async () => {
+      await page.goto(`${BASE}/portfolio`, { waitUntil: 'load' });
+      const bar = page.getByRole('navigation', { name: 'Main' });
+      for (const [name, id] of [['Work', 'work'], ['Showreel', 'reel'], ['Services', 'services'], ['How we work', 'process']]) {
+        await bar.getByRole('link', { name, exact: true }).click();
+        await until(() => page.evaluate((i) => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 2 || i === 'process', id), `${name} does not lead there`);
+        same(new URL(page.url()).pathname, '/portfolio', 'page');
+      }
+      await to(page, 0);
+      await page.locator('main header').getByRole('link', { name: 'Product animation' }).click();
+      await until(async () => { const b = await page.locator('#animation').boundingBox(); return b.y >= 68 && b.y < 400; }, 'the picture leads nowhere');
+    });
+    await check('from project to project one stays inside', async () => {
+      await page.getByRole('link', { name: 'See the project VANTA K75 HE' }).click();
+      await page.waitForURL('**/portfolio/vanta');
+      await page.getByRole('link', { name: /^Next project/ }).click();
+      await page.waitForURL('**/portfolio/aurel');
+      await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Work' }).click();
+      await page.waitForURL('**/portfolio#work');
+    });
+    await context.close();
+    const phone = await open('/portfolio', { size: [390, 844], touch: true, motion: 'reduce' });
+    await check('its menu on a phone names no address either', async () => {
+      await phone.page.getByRole('button', { name: 'Menu' }).tap();
+      const text = await phone.page.getByRole('dialog', { name: 'Menu' }).innerText();
+      is(!REACHED.test(text) && /Showreel/.test(text), text.replace(/\n+/g, ', '));
+    });
+    await check('no errors, no other hosts', async () => {
+      const errors = [...log.errors, ...phone.log.errors];
+      is(!errors.length, errors.join(' | '));
+      is(!log.hosts.size && !phone.log.hosts.size, [...log.hosts, ...phone.log.hosts].join());
+    });
+    await phone.context.close();
   },
 
   async margin(check) {
@@ -760,7 +897,7 @@ const groups = {
   async whole(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
     for (const [w, h] of [[2560, 1300], [1920, 950], [1815, 841], [1536, 730], [1440, 900], [1366, 650], [1280, 720], [1024, 768]])
-      for (const p of ['/', ...PROJECTS.map(([, x]) => x)])
+      for (const p of PAGES.filter((x) => x !== '/contact'))
         await check(`every part of ${p} fits the window at ${w} × ${h}`, async () => {
           await page.setViewportSize({ width: w, height: h });
           await page.goto(BASE + p, { waitUntil: 'load' });
@@ -817,7 +954,7 @@ const groups = {
   async bar(check) {
     for (const [w, h] of [[1815, 841], [390, 844]]) {
       const { page, context } = await open('/', { size: [w, h], motion: 'reduce' });
-      for (const p of [...PAGES, '/nowhere'])
+      for (const p of [...PAGES, '/portfolio', '/nowhere'])
         await check(`the bar has a ground, and can be read, all the way down ${p} at ${w} × ${h}`, async () => {
           await page.goto(BASE + p, { waitUntil: 'load' });
           await page.addStyleTag({ content: 'nav[aria-label="Main"]{transition:none!important}' });
@@ -853,7 +990,7 @@ const groups = {
   /** Large type has large invisible boxes. They must not lie on a link. */
   async reach(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
-    for (const p of [...PAGES, '/nowhere'])
+    for (const p of [...PAGES, '/portfolio', '/nowhere'])
       for (const [w, h] of [[1440, 900], [390, 844]])
         await check(`every link and button of ${p} can be hit at ${w} × ${h}`, async () => {
           await page.setViewportSize({ width: w, height: h });
@@ -886,7 +1023,7 @@ const groups = {
 
   async sizes(check) {
     const { page, context, log } = await open('/', { motion: 'no-preference' });
-    for (const p of PAGES) {
+    for (const p of [...PAGES, '/portfolio']) {
       await page.goto(BASE + p, { waitUntil: 'load' });
       for (const [w, h] of VIEWPORTS) {
         await check(`${p} at ${w} × ${h}`, async () => {
@@ -962,7 +1099,7 @@ const groups = {
     const { page, context, log } = await open('/', { motion: 'reduce' });
     await check('nothing is live, and nothing moves by itself', async () => {
       same(await page.locator('canvas, :not(dialog) > video').count(), 0, 'canvases and films');
-      for (const id of ['work', 'reel', 'services', 'process', 'studio']) await bring(page, `#${id}`, 250);
+      for (const id of ['work', 'reel', 'services', 'process', 'studio', 'questions']) await bring(page, `#${id}`, 250);
       const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length + [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
       same(n, 0, 'running animations');
     });
@@ -975,7 +1112,7 @@ const groups = {
   },
 
   async plain(check) {
-    const TEXTS = ['We make', 'We design and build interactive websites', 'Our own concept projects', 'A magnetic keyboard', 'A review tool for design teams', 'Four things you can order', 'Everything happens in writing', 'BuildFlux is an independent creative studio'];
+    const TEXTS = ['We make', 'We design and build interactive websites', 'Our own concept projects', 'A magnetic keyboard', 'A review tool for design teams', 'Four things you can order', 'Everything happens in writing', 'BuildFlux is an independent creative studio', 'That depends on how much has to be made.'];
     const off = await open('/', { js: false, wait: 200 });
     await check('without JavaScript the home page can be read', async () => {
       const t = await off.page.locator('main').innerText();
@@ -1052,7 +1189,7 @@ const groups = {
 
   async axe(check) {
     const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
+    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', '#questions', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ...ORDERS.map(([, p]) => [p, 'reduce', ['main']]), ['/portfolio', 'reduce', ['main']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
       const { page, context } = await open(path, { motion, wait: 1500 });
       await page.evaluate(source);
       for (const place of places)

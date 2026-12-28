@@ -1,5 +1,5 @@
 .section {
-  padding: var(--section) 0;
+  padding-top: var(--section);
 }
 .grid {
   display: grid;

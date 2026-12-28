@@ -2,11 +2,12 @@ import { ArrowLink } from '@/components/ArrowLink';
 import { Film } from '@/components/Film';
 import { Heading } from '@/components/Heading';
 import { Picture } from '@/components/Picture';
+import { WEBSITE, type Place } from '@/content/place';
 import { services, servicesIntro } from '@/content/services';
 import styles from './Services.module.css';
 
 /** What can be ordered. Everything is open: nothing has to be clicked to be read. */
-export function Services() {
+export function Services({ place = WEBSITE }: { place?: Place }) {
   return (
     <section id="services" className={styles.section} data-scheme="light" aria-labelledby="services-title">
       <Heading id="services-title" title={servicesIntro.title} strong>
@@ -23,10 +24,24 @@ export function Services() {
                 <li key={c}>{c}</li>
               ))}
             </ul>
-            <ArrowLink href={{ pathname: '/contact', query: { service: s.id } }}>
-              {servicesIntro.ask}
-              <span className="sr-only">: {s.title}</span>
-            </ArrowLink>
+            <dl>
+              <dt>{servicesIntro.get}</dt>
+              <dd>{s.get}</dd>
+              <dt>{servicesIntro.need}</dt>
+              <dd>{s.need}</dd>
+            </dl>
+            {place.contact && (
+              <div className={styles.go}>
+                <ArrowLink href={`/services/${s.slug}`}>
+                  {servicesIntro.more}
+                  <span className="sr-only">: {s.title}</span>
+                </ArrowLink>
+                <ArrowLink href={{ pathname: '/contact', query: { service: s.id } }}>
+                  {servicesIntro.ask}
+                  <span className="sr-only">: {s.title}</span>
+                </ArrowLink>
+              </div>
+            )}
           </li>
         ))}
       </ul>

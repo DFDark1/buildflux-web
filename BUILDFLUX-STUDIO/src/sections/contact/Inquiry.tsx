@@ -308,7 +308,19 @@ export function Inquiry() {
           </p>
         </form>
 
-        <Sheet brief={brief} />
+        <div className={styles.side}>
+          <section className={styles.next} aria-labelledby="next-title">
+            <h2 id="next-title">{inquiry.next.title}</h2>
+            <ol>
+              {inquiry.next.steps.map((s) => (
+                <li key={s.title}>
+                  <strong>{s.title}</strong> {s.text}
+                </li>
+              ))}
+            </ol>
+          </section>
+          <Sheet brief={brief} />
+        </div>
       </div>
     </div>
   );

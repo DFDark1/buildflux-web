@@ -53,7 +53,38 @@ const zoom = tall ? H / 900 : 1;
 const sizeOf = (h: number) => (h * 1.045) / 4.777;
 const middleOf = (y: number, h: number) => y + h / 2 + (2.245 - 4.777 / 2) * sizeOf(h);
 
+/** AUREL's photographs, by the name of their shot */
+const photos: Record<string, HTMLImageElement> = {};
+/**
+ * Slow moves over AUREL's photographs, which have more than twice the pixels this film needs. From and
+ * to: the middle of what is seen and its size, all as shares of the photograph. The size is a width in
+ * landscape and a height in portrait.
+ */
+type Look = [x: number, y: number, size: number];
+const MOVES: Record<string, { wide: [Look, Look]; tall: [Look, Look] }> = {
+  'aurel-wheel': { wide: [[0.47, 0.52, 0.6], [0.465, 0.545, 0.42]], tall: [[0.47, 0.5, 0.98], [0.465, 0.54, 0.74]] },
+  'aurel-leather': { wide: [[0.36, 0.34, 0.6], [0.5, 0.42, 0.6]], tall: [[0.36, 0.46, 0.88], [0.52, 0.5, 0.88]] },
+  'aurel-apart': { wide: [[0.36, 0.45, 0.62], [0.62, 0.52, 0.62]], tall: [[0.2, 0.44, 0.74], [0.78, 0.52, 0.74]] },
+  'aurel-whole': { wide: [[0.69, 0.5, 0.54], [0.59, 0.44, 0.82]], tall: [[0.6, 0.5, 0.98], [0.71, 0.5, 0.98]] },
+};
+function photo(name: string, f: number, n: number) {
+  metal(null);
+  const img = photos[name]!;
+  const [from, to] = MOVES[name]![tall ? 'tall' : 'wide'];
+  // it is already moving when it is cut in, and still moving when it is cut off
+  const k = f / (n - 1);
+  const size = from[2] * (to[2] / from[2]) ** k;
+  const [w, h] = tall ? [(size * img.height * W) / H, size * img.height] : [size * img.width, (size * img.width * H) / W];
+  const x = Math.min(img.width - w, Math.max(0, mix(from[0], to[0], k) * img.width - w / 2));
+  const y = Math.min(img.height - h, Math.max(0, mix(from[1], to[1], k) * img.height - h / 2));
+  flat.setTransform(1, 0, 0, 1, 0, 0);
+  flat.imageSmoothingQuality = 'high';
+  flat.drawImage(img, x, y, w, h, 0, 0, W, H);
+}
+
 const shots: Record<string, (f: number, n: number) => void> = {
+  ...Object.fromEntries(Object.keys(MOVES).map((name) => [name, (f: number, n: number) => photo(name, f, n)])),
+
   /** the first line opens until there is nothing but black, and VANTA begins in it */
   line(f, n) {
     ground(PAPER_BG);
@@ -141,6 +172,7 @@ declare global {
   interface Window {
     draw(shot: string, f: number, n: number): void;
     load(sources: string[]): Promise<void>;
+    loadPhoto(name: string, source: string): Promise<void>;
   }
 }
 window.load = async (sources) => {
@@ -150,6 +182,11 @@ window.load = async (sources) => {
     await img.decode();
     pictures.push(img);
   }
+};
+window.loadPhoto = async (name, source) => {
+  photos[name] = new Image();
+  photos[name].src = source;
+  await photos[name].decode();
 };
 window.draw = (shot, f, n) => {
   host.style.clipPath = '';

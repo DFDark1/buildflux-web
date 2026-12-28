@@ -28,6 +28,11 @@
   line-height: 0.88;
   margin-left: -0.03em;
 }
+/* the name of a service is longer than the name of a product */
+.head h1.long {
+  font-size: clamp(2.2rem, 7vw, 5.5rem);
+  line-height: 0.94;
+}
 .kind {
   margin-top: 0.5em;
   font-size: var(--t-lede);
@@ -82,6 +87,7 @@
   margin-top: clamp(10px, 1.2vw, 22px);
 }
 .text + figure,
+.text + .film,
 .text + [data-after-text] {
   margin-top: clamp(48px, 6.5vw, 112px);
 }
@@ -104,6 +110,10 @@
   max-width: 31em;
   font-size: var(--t-body);
   line-height: 1.44;
+}
+/* a link is as long as its words */
+.text > div > a {
+  justify-self: start;
 }
 .text dl {
   display: grid;
@@ -141,6 +151,40 @@
   grid-column: 1 / -1;
 }
 
+/* what this can be for the reader */
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 20px var(--gutter);
+  padding: 0 var(--pad) var(--section);
+}
+.order h2 {
+  font-size: clamp(1.9rem, 3.5vw, 2.875rem);
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.order p {
+  font-size: var(--t-body);
+  line-height: 1.44;
+}
+.order ul {
+  display: grid;
+  justify-items: start;
+}
+.order li a {
+  font-size: var(--t-lede);
+  min-height: 52px;
+}
+.order li p {
+  margin: 2px 0 14px;
+  color: var(--ink-2);
+}
+.film {
+  padding: 0 var(--pad);
+}
+
 .next {
   display: block;
   background: var(--ground);
@@ -174,11 +218,15 @@
     --wide: min(100% - 2 * var(--pad), calc(var(--most) * var(--ratio)));
     --round-picture: clamp(10px, 0.9vw, 14px);
   }
+  /* where a picture is narrower than the page, it begins where the words begin */
   .full > *,
   .pair {
     display: block;
     width: var(--wide);
-    margin-inline: auto;
+    margin-inline: var(--pad) auto;
+  }
+  .film > * {
+    margin-inline: 0 auto;
   }
   .pair {
     display: grid;
@@ -188,6 +236,7 @@
     padding-inline: 0;
   }
   .text + figure,
+  .text + .film,
   .text + [data-after-text] {
     margin-top: 40px;
   }
@@ -198,6 +247,7 @@
 @media (max-width: 699px) {
   .facts,
   .text,
+  .order,
   .pair {
     grid-template-columns: 1fr;
   }

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { placeOf, portfolio } from '@/content/place';
 import { cta, navigation, site } from '@/content/site';
 import { ButtonLink } from './Button';
 import { Go } from './Go';
@@ -12,6 +13,7 @@ import styles from './Nav.module.css';
  * The bar stays where it is on every page, and always has a ground of its own, so nothing is read
  * through it. On the home page, which begins dark (data-over), the ground is dark or light like the
  * section behind it, and the bar marks the section on screen. On the other pages it is paper.
+ * In the portfolio for marketplaces it shows no way to contact us (see content/place.ts).
  */
 export function Nav() {
   const bar = useRef<HTMLElement>(null);
@@ -19,6 +21,8 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState<string>();
   const path = usePathname();
+  const place = placeOf(path);
+  const links = place.contact ? navigation : portfolio.navigation;
 
   useEffect(() => {
     document.documentElement.dataset.alive = '';
@@ -36,7 +40,7 @@ export function Nav() {
       });
       el.dataset.ground = document.querySelector('[data-over]') ? (behind.at(-1)?.dataset.scheme ?? 'dark') : 'light';
       // the last section whose beginning has passed the upper third of the window
-      const names = navigation.map((n) => n.href.split('#')[1]).filter(Boolean) as string[];
+      const names = links.map((n) => n.href.split('#')[1]).filter(Boolean) as string[];
       const passed = names.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.4);
       setHere(passed.at(-1));
     };
@@ -51,7 +55,7 @@ export function Nav() {
       removeEventListener('scroll', ask);
       removeEventListener('resize', ask);
     };
-  }, [path]);
+  }, [path, links]);
 
   const show = () => {
     dialog.current?.showModal();
@@ -59,7 +63,8 @@ export function Nav() {
   };
   const hide = () => dialog.current?.close();
   const current = (href: string) => {
-    if (href.startsWith('/#')) return path === '/' && here === href.slice(2) ? 'true' : undefined;
+    const [page, section] = href.split('#');
+    if (section) return path === (page || '/') && here === section ? 'true' : undefined;
     return path === href ? 'page' : undefined;
   };
 
@@ -69,18 +74,20 @@ export function Nav() {
         Skip to content
       </a>
       <nav ref={bar} className={styles.bar} aria-label="Main">
-        <Go href="/" className={styles.brand} aria-label={`${site.name}, home`}>
+        <Go href={place.home} className={styles.brand} aria-label={`${site.name}, home`}>
           <Wordmark height={21} />
         </Go>
         <div className={styles.links}>
-          {navigation.map((n) => (
+          {links.map((n) => (
             <Go key={n.href} href={n.href} aria-current={current(n.href)}>
               {n.label}
             </Go>
           ))}
-          <ButtonLink main href={cta.href} className={styles.start}>
-            {cta.label}
-          </ButtonLink>
+          {place.contact && (
+            <ButtonLink main href={cta.href} className={styles.start}>
+              {cta.label}
+            </ButtonLink>
+          )}
         </div>
         <button type="button" className={styles.menu} onClick={show} aria-expanded={open} aria-haspopup="dialog">
           Menu
@@ -89,7 +96,7 @@ export function Nav() {
 
       <dialog ref={dialog} className={styles.sheet} aria-label="Menu" onClose={() => setOpen(false)}>
         <div className={styles.sheetTop}>
-          <Go href="/" aria-label={`${site.name}, home`} onClick={hide}>
+          <Go href={place.home} aria-label={`${site.name}, home`} onClick={hide}>
             <Wordmark height={21} />
           </Go>
           <button type="button" onClick={hide}>
@@ -97,7 +104,7 @@ export function Nav() {
           </button>
         </div>
         <ul className={`wide ${styles.sheetLinks}`}>
-          {navigation.map((n) => (
+          {links.map((n) => (
             <li key={n.href}>
               <Go href={n.href} onClick={hide}>
                 {n.label}
@@ -105,12 +112,14 @@ export function Nav() {
             </li>
           ))}
         </ul>
-        <div className={styles.sheetFoot}>
-          <ButtonLink main href={cta.href} onClick={hide}>
-            {cta.label}
-          </ButtonLink>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </div>
+        {place.contact && (
+          <div className={styles.sheetFoot}>
+            <ButtonLink main href={cta.href} onClick={hide}>
+              {cta.label}
+            </ButtonLink>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        )}
       </dialog>
     </header>
   );
