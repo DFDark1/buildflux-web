@@ -7,7 +7,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 ## Desktop, 1440 × 900
 
 - [The first screen](desktop/1-first-screen.webp)
-- [Work](desktop/2-work.webp)
+- [Our work](desktop/2-work.webp)
 - [VANTA K75 HE comes apart when it is seen](desktop/3-vanta.webp)
 - [AUREL H1](desktop/4-aurel.webp)
 - [MARGIN, the application in use](desktop/5-margin.webp)
@@ -39,7 +39,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 ## Phone, 390 × 844
 
 - [The first screen](phone/1-first-screen.webp)
-- [Work](phone/2-work.webp)
+- [Our work](phone/2-work.webp)
 - [VANTA K75 HE comes apart when it is seen](phone/3-vanta.webp)
 - [AUREL H1](phone/4-aurel.webp)
 - [MARGIN, the application in use](phone/5-margin.webp)
@@ -72,7 +72,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 ## Other sizes
 
 - [The first screen](other-sizes/1920x1080-1-first-screen.webp), 1920 × 1080
-- [Work](other-sizes/1920x1080-2-work.webp), 1920 × 1080
+- [Our work](other-sizes/1920x1080-2-work.webp), 1920 × 1080
 - [AUREL H1](other-sizes/1920x1080-4-aurel.webp), 1920 × 1080
 - [Services](other-sizes/1920x1080-7-services.webp), 1920 × 1080
 - [How we work](other-sizes/1920x1080-8-how-we-work.webp), 1920 × 1080
@@ -80,7 +80,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/1920x1080-aurel-1.webp), 1920 × 1080
 - [Start a project](other-sizes/1920x1080-contact-1.webp), 1920 × 1080
 - [The first screen](other-sizes/1366x657-1-first-screen.webp), 1366 × 657
-- [Work](other-sizes/1366x657-2-work.webp), 1366 × 657
+- [Our work](other-sizes/1366x657-2-work.webp), 1366 × 657
 - [AUREL H1](other-sizes/1366x657-4-aurel.webp), 1366 × 657
 - [Services](other-sizes/1366x657-7-services.webp), 1366 × 657
 - [How we work](other-sizes/1366x657-8-how-we-work.webp), 1366 × 657
@@ -88,7 +88,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/1366x657-aurel-1.webp), 1366 × 657
 - [Start a project](other-sizes/1366x657-contact-1.webp), 1366 × 657
 - [The first screen](other-sizes/1024x768-1-first-screen.webp), 1024 × 768
-- [Work](other-sizes/1024x768-2-work.webp), 1024 × 768
+- [Our work](other-sizes/1024x768-2-work.webp), 1024 × 768
 - [AUREL H1](other-sizes/1024x768-4-aurel.webp), 1024 × 768
 - [Services](other-sizes/1024x768-7-services.webp), 1024 × 768
 - [How we work](other-sizes/1024x768-8-how-we-work.webp), 1024 × 768
@@ -96,7 +96,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/1024x768-aurel-1.webp), 1024 × 768
 - [Start a project](other-sizes/1024x768-contact-1.webp), 1024 × 768
 - [The first screen](other-sizes/768x1024-1-first-screen.webp), 768 × 1024
-- [Work](other-sizes/768x1024-2-work.webp), 768 × 1024
+- [Our work](other-sizes/768x1024-2-work.webp), 768 × 1024
 - [AUREL H1](other-sizes/768x1024-4-aurel.webp), 768 × 1024
 - [Services](other-sizes/768x1024-7-services.webp), 768 × 1024
 - [How we work](other-sizes/768x1024-8-how-we-work.webp), 768 × 1024
@@ -104,7 +104,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/768x1024-aurel-1.webp), 768 × 1024
 - [Start a project](other-sizes/768x1024-contact-1.webp), 768 × 1024
 - [The first screen](other-sizes/430x932-1-first-screen.webp), 430 × 932
-- [Work](other-sizes/430x932-2-work.webp), 430 × 932
+- [Our work](other-sizes/430x932-2-work.webp), 430 × 932
 - [AUREL H1](other-sizes/430x932-4-aurel.webp), 430 × 932
 - [Services](other-sizes/430x932-7-services.webp), 430 × 932
 - [How we work](other-sizes/430x932-8-how-we-work.webp), 430 × 932
@@ -112,7 +112,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/430x932-aurel-1.webp), 430 × 932
 - [Start a project](other-sizes/430x932-contact-1.webp), 430 × 932
 - [The first screen](other-sizes/375x812-1-first-screen.webp), 375 × 812
-- [Work](other-sizes/375x812-2-work.webp), 375 × 812
+- [Our work](other-sizes/375x812-2-work.webp), 375 × 812
 - [AUREL H1](other-sizes/375x812-4-aurel.webp), 375 × 812
 - [Services](other-sizes/375x812-7-services.webp), 375 × 812
 - [How we work](other-sizes/375x812-8-how-we-work.webp), 375 × 812
@@ -120,7 +120,7 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 - [AUREL H1](other-sizes/375x812-aurel-1.webp), 375 × 812
 - [Start a project](other-sizes/375x812-contact-1.webp), 375 × 812
 - [The first screen](other-sizes/320x568-1-first-screen.webp), 320 × 568
-- [Work](other-sizes/320x568-2-work.webp), 320 × 568
+- [Our work](other-sizes/320x568-2-work.webp), 320 × 568
 - [AUREL H1](other-sizes/320x568-4-aurel.webp), 320 × 568
 - [Services](other-sizes/320x568-7-services.webp), 320 × 568
 - [How we work](other-sizes/320x568-8-how-we-work.webp), 320 × 568
@@ -131,6 +131,6 @@ At a glance: [desktop](overview-desktop.webp), [phone](overview-phone.webp).
 ## Without motion
 
 - [The first screen](without-motion/1-first-screen.webp)
-- [Work](without-motion/2-work.webp)
+- [Our work](without-motion/2-work.webp)
 - [VANTA K75 HE comes apart when it is seen](without-motion/3-vanta.webp)
 - [The switch, cut open](without-motion/vanta-2-switch.webp)
