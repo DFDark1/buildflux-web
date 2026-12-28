@@ -1,8 +1,8 @@
 # Adding a project
 
-AUREL H1 already has a file in `src/content/projects`, with the texts from the brief. It is not public. As long as `status` is `'awaiting assets'` there is no page, no mention and no sitemap entry.
+Three projects are public: VANTA K75 HE, AUREL H1 and MARGIN. AUREL went through these steps in December 2026 and is the shortest example: photographs and words, no film and nothing live.
 
-VANTA K75 HE went through these steps in December 2026 and is a good example.
+A project can have its file in `src/content/projects` before it is finished. As long as `status` is `'awaiting assets'` there is no page, no mention and no sitemap entry.
 
 ## 1. Pictures
 
@@ -19,10 +19,10 @@ Each picture is needed as AVIF and WebP in several widths, named `<name>-<width>
 }
 ```
 
-`creative/scripts/vanta-assets.mjs` does this for VANTA and is a good template. Register the manifest in `src/components/Picture.tsx`:
+`creative/scripts/aurel-assets.mjs` does this for AUREL and is a good template. Register the manifest in `src/components/Picture.tsx`:
 
 ```ts
-const media = { margin, studio, vanta, aurel };
+const media = { aurel, margin, studio, vanta };
 ```
 
 ## 2. The project file
@@ -67,7 +67,7 @@ npm test        # fails if a picture is missing in any size, or a project claims
 npm run build
 ```
 
-Tests expect AUREL to be unfinished (`tests/unit/content.test.ts`, "projects that are not finished") and a 404 for its page (`tests/e2e/run.mjs`). Change those lines when it goes public, and add its page to `PAGES` there.
+Add the project to the order in `tests/unit/content.test.ts` ("the public ones are in this order") and to `PROJECTS` in `tests/e2e/run.mjs`.
 
 The share picture can be made from the running site:
 

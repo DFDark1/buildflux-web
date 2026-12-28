@@ -15,6 +15,8 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
 /** the project's picture: behind everything, or as a window that is cut by the lower edge */
 const PICTURES = {
   vanta: { src: '/projects/vanta/hero-2880.webp', behind: true },
+  // the free side of this photograph is on the left, where the words go
+  aurel: { src: '/projects/aurel/hero-2880.webp', behind: true, ground: '#e8e0d5', text: '#1b1713', at: '100% 40%' },
   margin: { src: '/projects/margin/app-board-1712.webp' },
 };
 const wanted = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(PICTURES);
@@ -25,11 +27,11 @@ const browser = await chromium.launch();
 for (const name of wanted) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   await page.goto(`${BASE}/work/${name}`, { waitUntil: 'networkidle' });
-  await page.evaluate(async ({ src, behind }) => {
+  await page.evaluate(async ({ src, behind, ground = behind ? '#000' : 'var(--cobalt)', text = '#fff', at = '50% 12%' }) => {
     const [title, kind] = ['h1', 'h1 + p'].map((q) => document.querySelector(q).textContent);
     document.body.innerHTML = `
-      <div style="position:fixed;inset:0;overflow:hidden;background:${behind ? '#000' : 'var(--cobalt)'};color:#fff;padding:46px 54px">
-        ${behind ? `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%">` : `<img src="${src}" style="position:absolute;left:54px;top:252px;width:1092px;max-width:none">`}
+      <div style="position:fixed;inset:0;overflow:hidden;background:${ground};color:${text};padding:46px 54px">
+        ${behind ? `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${at}">` : `<img src="${src}" style="position:absolute;left:54px;top:252px;width:1092px;max-width:none">`}
         <h1 class="wide" style="position:relative;font-size:104px;line-height:.9;margin-left:-.04em;white-space:nowrap">${title}</h1>
         <p style="position:relative;margin-top:14px;font-size:34px;line-height:1.2;letter-spacing:-.02em">${kind}</p>
       </div>`;

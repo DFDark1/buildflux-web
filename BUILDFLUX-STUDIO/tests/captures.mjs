@@ -36,12 +36,13 @@ const HOME = [
   ['1-first-screen', 'The first screen', 'main header'],
   ['2-work', 'Work', '#work'],
   ['3-vanta', 'VANTA K75 HE comes apart when it is seen', figure(0)],
-  ['4-margin', 'MARGIN, the application in use', '#work article >> nth=1'],
-  ['5-showreel', 'Showreel', '#reel'],
-  ['6-services', 'Services', '#services'],
-  ['7-how-we-work', 'How we work', '#process'],
-  ['8-studio', 'Studio', '#studio'],
-  ['9-end', 'The end of every page', 'footer'],
+  ['4-aurel', 'AUREL H1', '#work article >> nth=1'],
+  ['5-margin', 'MARGIN, the application in use', '#work article >> nth=2'],
+  ['6-showreel', 'Showreel', '#reel'],
+  ['7-services', 'Services', '#services'],
+  ['8-how-we-work', 'How we work', '#process'],
+  ['9-studio', 'Studio', '#studio'],
+  ['10-end', 'The end of every page', 'footer'],
 ];
 const VANTA = [
   ['vanta-1', 'VANTA K75 HE', 'main'],
@@ -49,6 +50,13 @@ const VANTA = [
   ['vanta-3-inside', 'What is inside', figure(2)],
   ['vanta-4-colours', 'Three colours', figure(3), press('Cobalt')],
   ['vanta-5-compare', 'Blender and browser', 'figure:has(input[type="range"])'],
+];
+const AUREL = [
+  ['aurel-1', 'AUREL H1', 'main'],
+  ['aurel-2-leather', 'The leather', 'article figure >> nth=1'],
+  ['aurel-3-controls', 'The controls', 'article figure >> nth=2'],
+  ['aurel-4-inside', 'One ear cup, taken apart', 'article figure >> nth=4'],
+  ['aurel-5-flat', 'Turned flat', 'article figure >> nth=5'],
 ];
 const MARGIN = [
   ['margin-1', 'MARGIN', 'main'],
@@ -67,11 +75,11 @@ const LOST = [['404', 'A page that does not exist', 'main']];
 const DESKTOP = { size: [1440, 900], scale: 2 };
 const PHONE = { size: [390, 844], scale: 2, touch: true };
 const SETS = [
-  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/vanta': VANTA, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
-  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'main header', (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/vanta': VANTA, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
+  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
+  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'main header', (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
   ...[[1920, 1080], [1366, 657], [1024, 768], [768, 1024], [430, 932], [375, 812], [320, 568]].map(([w, h]) => ({
     folder: 'other-sizes', prefix: `${w}x${h}-`, size: [w, h], scale: w > 1400 ? 1 : 2, touch: w < 1100,
-    pages: { '/': HOME.filter(([n]) => /^[1267]/.test(n)), '/work/vanta': VANTA.slice(0, 1), '/contact': CONTACT.slice(0, 1) },
+    pages: { '/': HOME.filter(([n]) => /^(1|2|4|7|8)-/.test(n)), '/work/vanta': VANTA.slice(0, 1), '/work/aurel': AUREL.slice(0, 1), '/contact': CONTACT.slice(0, 1) },
   })),
   { folder: 'without-motion', ...DESKTOP, scale: 1, calm: true, pages: { '/': HOME.slice(0, 3), '/work/vanta': VANTA.slice(1, 2) } },
 ];

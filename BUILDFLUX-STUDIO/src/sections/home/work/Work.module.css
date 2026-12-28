@@ -50,6 +50,18 @@
   width: 100%;
   height: auto;
 }
+/* a photograph on paper of its own: the ground has the colour of that paper, and the edge between them fades */
+.photo {
+  --down: linear-gradient(transparent, #000 14%);
+  --across: linear-gradient(90deg, transparent, #000 30%, #000 94%, transparent);
+  display: block;
+  margin-top: 8px;
+  mask-image: var(--down);
+}
+.photo img {
+  width: 100%;
+  height: auto;
+}
 @media (max-width: 859px) {
   .about {
     grid-template-columns: 1fr;
@@ -62,6 +74,11 @@
   }
   .window {
     --most: calc(var(--view) - 300px);
+  }
+  .photo img {
+    height: min(56.25vw, var(--most));
+    object-fit: cover;
+    object-position: 50% 30%;
   }
 }
 /* on a computer: the words on the left, the product as large as it fits on the right, all of it in one window */
@@ -94,6 +111,25 @@
   .window {
     --most: calc(var(--view) - 2 * var(--edge) - 66px);
     padding: 0;
+  }
+  .entry:has(> .photo) {
+    position: relative;
+    height: min(var(--view), 45vw, 800px);
+  }
+  .entry:has(> .photo) .about {
+    position: relative;
+    z-index: 1;
+  }
+  .photo {
+    position: absolute;
+    inset: 0 calc(var(--pad) - clamp(16px, 2.5vw, 44px)) 0 auto;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    mask-image: var(--across);
+  }
+  .photo img {
+    height: 100%;
   }
   /* in line with the words' own button */
   .entry {

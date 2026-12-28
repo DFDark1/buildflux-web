@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import aurel from '@/content/media/aurel.json';
 import margin from '@/content/media/margin.json';
 import studio from '@/content/media/studio.json';
 import vanta from '@/content/media/vanta.json';
@@ -14,7 +15,7 @@ interface Entry {
 }
 
 /** Manifests written by creative/scripts. Add a project's manifest here when it gets one. */
-const media: Record<string, Record<string, Entry>> = { margin, studio, vanta };
+const media: Record<string, Record<string, Entry>> = { aurel, margin, studio, vanta };
 
 export function mediaEntry(src: string): Entry {
   const [project = '', name = ''] = src.split('/');

@@ -7,9 +7,9 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 112 of 112 pass |
-| Browser checks (`npm run test:e2e`) | 216 of 216 pass |
-| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (six positions, and without motion), both project pages, the contact page and the 404 page |
+| Unit tests (`npm test`) | 122 of 122 pass |
+| Browser checks (`npm run test:e2e`) | 236 of 236 pass |
+| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (six positions, and without motion), all project pages, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
 
@@ -17,7 +17,7 @@ What the browser checks cover:
 
 | Group | Checks | |
 | --- | --- | --- |
-| routes | 13 | pages, 404, redirects, titles, share pictures, sitemap, robots, nothing about unfinished projects in public |
+| routes | 13 | pages, 404, redirects, titles, share pictures, sitemap, robots, links between them |
 | links | 2 | every link on every page leads somewhere |
 | clear | 12 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, nothing pinned, how far down the services are |
 | hero | 5 | nothing on the first screen moves while the page wakes up, and its pictures are sharp on ordinary and on fine screens |
@@ -29,14 +29,14 @@ What the browser checks cover:
 | keyboard | 2 | skip link, reading order, visible focus that is never under the bar |
 | phone | 6 | menu, films cut for the phone, touch targets of 44 px, turning the phone |
 | again | 9 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
-| whole | 24 | every part of the home page and of both projects fits the window, at eight computer sizes |
-| reach | 10 | every link and button can be hit in its middle and near its edges, on every page |
-| sizes | 37 | nine screen sizes on four pages: no sideways overflow, nothing cut off |
+| whole | 32 | every part of the home page and of all projects fits the window, at eight computer sizes |
+| reach | 12 | every link and button can be hit in its middle and near its edges, on every page |
+| sizes | 46 | nine screen sizes on five pages: no sideways overflow, nothing cut off |
 | collisions | 19 | nothing on the first screen lies on anything else or is cut off, at nineteen window sizes |
 | calm | 3 | less motion: nothing live, nothing moving, everything readable |
 | plain | 4 | no JavaScript, no WebGL, no graphics card |
 | loading | 3 | slow scripts, scripts that never arrive |
-| axe | 14 | accessibility rules |
+| axe | 15 | accessibility rules |
 
 ### Inquiry
 
@@ -76,10 +76,10 @@ This is the question that ended the first version of the site. Both versions, me
 
 | | First version | This one |
 | --- | --- | --- |
-| Length of the home page | 21 screens | 8 screens |
+| Length of the home page | 21 screens | 9 screens |
 | Screens on which the page stands still while something happens | 11 | 0 |
 | Until the first project is named and described | 2.5 screens | 1.3 screens |
-| Until what can be ordered | more than 11 screens | on the first screen, in detail after 3.4 |
+| Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.1 screens |
 | Headings that name their section | few | all |
 
 These are counts, not proof. **Nobody outside has been asked yet.** Ten seconds with somebody who does not know the studio will say more than this table.
@@ -110,8 +110,8 @@ What this round changed, among other things:
 
 ## Known limits
 
-- The portfolio shows two projects. AUREL H1 is prepared but has no pictures or films yet, so it does not appear. No replacement was made for it.
-- Both projects are the studio's own concepts, and the site says so. There is no work for clients to show yet.
+- AUREL H1 has photographs only. There is no film of it and no version for the browser, so its part of the site does not move.
+- All three projects are the studio's own concepts, and the site says so. There is no work for clients to show yet.
 - `/api/inquiry` has no rate limit of its own. Add one at the host before switching to server delivery.
 - There is no legal notice and no privacy page. See [Privacy and legal](privacy-and-legal.md).
 - MARGIN's demonstration is a separate finished site of about 15 MB in this repository. Visitors load only what they open.

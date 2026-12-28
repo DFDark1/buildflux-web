@@ -19,7 +19,8 @@ const only = process.argv.slice(2);
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
-const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
+const PROJECTS = [['VANTA K75 HE', '/work/vanta'], ['AUREL H1', '/work/aurel'], ['MARGIN', '/work/margin']];
+const PAGES = ['/', ...PROJECTS.map(([, p]) => p), '/contact'];
 /** what can be ordered, as it is called on the first screen and further down */
 const SERVICES = ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences'];
 
@@ -96,15 +97,12 @@ const groups = {
   async routes(check) {
     const get = (p, o) => fetch(BASE + p, { redirect: 'manual', ...o });
     for (const p of PAGES) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
-    for (const p of ['/work/aurel', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
+    for (const p of ['/work/nothing', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
     await check('/work leads to the work', async () => {
       const r = await get('/work');
       is([307, 308].includes(r.status) && r.headers.get('location').endsWith('/#work'), `went to ${r.headers.get('location')}`);
     });
     await check('the live MARGIN build is served', async () => same((await get('/live/margin/index.html')).status, 200, 'status'));
-    await check('unfinished projects are not mentioned anywhere public', async () => {
-      for (const p of [...PAGES, '/sitemap.xml']) is(!/aurel/i.test(await (await get(p)).text()), `found on ${p}`);
-    });
     await check('sitemap lists the public pages', async () => {
       const x = await (await get('/sitemap.xml')).text();
       same((x.match(/<loc>/g) ?? []).length, PAGES.length, 'entries');
@@ -195,13 +193,13 @@ const groups = {
     });
     await check('every project says that it is an own concept', async () => {
       is(await page.getByText('Our own concept projects. The brands are invented.').isVisible(), 'not said at the work');
-      for (const p of ['/work/vanta', '/work/margin']) {
+      for (const [, p] of PROJECTS) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         is(await page.getByText('Self-initiated concept project, 2026. The brand and the product are invented.').isVisible(), `not said on ${p}`);
       }
     });
     await check('no page holds the visitor: nothing is pinned but the bar at the top', async () => {
-      for (const p of ['/', '/work/vanta', '/work/margin']) {
+      for (const p of ['/', ...PROJECTS.map(([, x]) => x)]) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         const stuck = await page.$$eval('main *, footer *', (all) => all.filter((e) => /sticky|fixed/.test(getComputedStyle(e).position) && !e.closest('dialog')).map((e) => e.className));
         is(!stuck.length, `${p}: ${stuck.join()}`);
@@ -282,8 +280,8 @@ const groups = {
       await until(() => v.evaluate((e) => e.paused), 'still playing');
       is(await page.locator('#work').getByRole('button', { name: 'Play' }).isVisible(), 'no way to go on');
     });
-    await check('both projects open from their buttons', async () => {
-      for (const [name, path] of [['VANTA K75 HE', '/work/vanta'], ['MARGIN', '/work/margin']]) same(await page.getByRole('link', { name: `See the project ${name}` }).getAttribute('href'), path, name);
+    await check('every project opens from its button', async () => {
+      for (const [name, path] of PROJECTS) same(await page.getByRole('link', { name: `See the project ${name}` }).getAttribute('href'), path, name);
       is(/index\.html$/.test(await page.locator('#work').getByRole('link', { name: /Try the demo/ }).getAttribute('href')), 'no demo');
     });
     await check('the showreel plays, pauses and opens large', async () => {
@@ -673,7 +671,7 @@ const groups = {
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(600);
       const stops = [];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 29; i++) {
         await page.keyboard.press('Tab');
         await page.waitForTimeout(40);
         stops.push(await page.evaluate(() => {
@@ -687,7 +685,7 @@ const groups = {
       is(!hidden.length, `not to be seen: ${hidden.join(', ')}`);
       is(stops.every((s) => s.marked), `not marked: ${stops.filter((s) => !s.marked).map((s) => s.name).join(', ')}`);
       const names = stops.map((s) => s.name).join(' > ');
-      const order = ['Interactive websites', 'Digital experiences', 'See the project VANTA', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
+      const order = ['Interactive websites', 'Digital experiences', 'See the project VANTA', 'See the project AUREL', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
       is(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), names);
     });
     await context.close();
@@ -766,7 +764,7 @@ const groups = {
   async whole(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
     for (const [w, h] of [[2560, 1300], [1920, 950], [1815, 841], [1536, 730], [1440, 900], [1366, 650], [1280, 720], [1024, 768]])
-      for (const p of ['/', '/work/vanta', '/work/margin'])
+      for (const p of ['/', ...PROJECTS.map(([, x]) => x)])
         await check(`every part of ${p} fits the window at ${w} × ${h}`, async () => {
           await page.setViewportSize({ width: w, height: h });
           await page.goto(BASE + p, { waitUntil: 'load' });
@@ -968,7 +966,7 @@ const groups = {
 
   async axe(check) {
     const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
+    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
       const { page, context } = await open(path, { motion, wait: 1500 });
       await page.evaluate(source);
       for (const place of places)

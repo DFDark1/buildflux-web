@@ -11,6 +11,8 @@ import styles from './Work.module.css';
 
 /** What a project shows on the home page. Projects without an entry here show their picture. */
 const SHOWN: Record<string, ComponentType> = {
+  // the photograph has free space on the left, and on a computer the words stand in it
+  aurel: () => <Picture src="aurel/hero" tall="aurel/hero-tall" tallQuery="(max-width: 699px)" alt="Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground." sizes="(min-width: 1100px) 80vw, 100vw" className={styles.photo} />,
   vanta: () => <KeyboardFigure show="inside" fade />,
   margin: () => (
     <Film

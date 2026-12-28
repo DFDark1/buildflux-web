@@ -34,13 +34,13 @@ Text is set in Mona Sans under the name "BF Sans", using its width axis: wide fo
 
 ## Colour
 
-Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: buttons, the numbers of the four steps, the curve at the end. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA.
+Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: buttons, the numbers of the four steps, the curve at the end. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA, and the warm paper of its photographs to AUREL.
 
 ## Work
 
-Each project gets a block in its own colour, always in the same order: name, what it is, what we did, a button, and then the thing itself. VANTA comes apart. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it.
+Each project gets a block in its own colour, always in the same order: name, what it is, what we did, a button, and then the thing itself. VANTA comes apart. AUREL is a photograph with the words in its free space. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it.
 
-Both are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. There are no client logos, quotes, numbers or awards, because there are none to show.
+All of them are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. The numbers on AUREL's page are from its documentation too, and the page says that its circuit board does not work. There are no client logos, quotes, numbers or awards, because there are none to show.
 
 ## How we work
 

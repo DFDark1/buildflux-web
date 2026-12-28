@@ -36,8 +36,8 @@ Everything a person would want to change without touching code is in `src/conten
 
 Colours, type sizes and spacing are in `src/styles/tokens.css`.
 
-MARGIN and VANTA K75 HE are public. AUREL H1 is prepared but not shown, because its pictures and films are still missing.
-[Adding a project](documentation/adding-a-project.md) explains how to publish it.
+VANTA K75 HE, AUREL H1 and MARGIN are public.
+[Adding a project](documentation/adding-a-project.md) explains how the next one gets there.
 
 ## Check it
 

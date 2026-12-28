@@ -31,7 +31,7 @@ export const services: Service[] = [
     short: 'Photorealistic pictures of your product',
     text: 'Photorealistic pictures of your product, built around the details that make it different.',
     capabilities: ['Hard-surface modeling', 'Product rendering', 'Material development', 'Product variations', 'Studio lighting'],
-    picture: { src: 'vanta/macro', alt: 'Rendered close view of an orange Esc key among black keys. The fine grain of the plastic is visible.', focus: '50% 34%' },
+    picture: { src: 'aurel/card', alt: 'Rendered headphones in brushed champagne metal and ivory leather, floating above a light ground.' },
   },
   {
     id: 'animation',

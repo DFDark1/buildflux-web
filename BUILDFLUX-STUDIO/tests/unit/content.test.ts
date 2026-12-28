@@ -21,18 +21,19 @@ const art = (b: Block): string[] => {
 };
 
 describe('projects that are not finished', () => {
-  it('AUREL is known but not public', () => {
-    expect(projects.filter((p) => p.status !== 'published').map((p) => p.slug)).toEqual(['aurel']);
-    expect(findProject('aurel')).toBeUndefined();
-    expect(published.map((p) => p.slug)).toEqual(['vanta', 'margin']);
-  });
-  it('no visible text mentions it', () => {
+  it('they are not public, and no visible text mentions them', () => {
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-    const hits = files('src').filter((f) => /\.(tsx?|css|json)$/.test(f) && !/content\/projects\/(aurel|index)\.ts$/.test(f) && /\baurel\b/i.test(readFileSync(f, 'utf8')));
-    expect(hits).toEqual([]);
+    const sources = files('src').filter((f) => /\.(tsx?|css|json)$/.test(f));
+    for (const { slug } of projects.filter((p) => p.status !== 'published')) {
+      expect(findProject(slug)).toBeUndefined();
+      const own = new Set([slug, 'index'].map((n) => path.join('src/content/projects', `${n}.ts`)));
+      expect(sources.filter((f) => !own.has(f) && new RegExp(`\\b${slug}\\b`, 'i').test(readFileSync(f, 'utf8')))).toEqual([]);
+    }
   });
+  it('the public ones are in this order', () => expect(published.map((p) => p.slug)).toEqual(['vanta', 'aurel', 'margin']));
   it('every case study leads to the next one, in a circle', () => {
-    expect(nextProject('vanta')?.slug).toBe('margin');
+    expect(nextProject('vanta')?.slug).toBe('aurel');
+    expect(nextProject('aurel')?.slug).toBe('margin');
     expect(nextProject('margin')?.slug).toBe('vanta');
   });
 });
