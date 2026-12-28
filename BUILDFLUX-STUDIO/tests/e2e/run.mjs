@@ -741,6 +741,48 @@ const groups = {
     await context.close();
   },
 
+  /** After the first press the address is already the one of the link. The second press has to lead there as well. */
+  async again(check) {
+    const { page, context } = await open('/', { motion: 'reduce' });
+    const every = async (link, id) => {
+      for (const time of ['first', 'second', 'third']) {
+        await to(page, id === 'top' ? 3000 : 0);
+        await page.waitForTimeout(80);
+        await link.click();
+        await until(() => page.evaluate((i) => Math.abs(i === 'top' ? scrollY : document.getElementById(i).getBoundingClientRect().top) < 2, id), `the ${time} press did nothing`);
+      }
+    };
+    const bar = page.getByRole('navigation', { name: 'Main' });
+    await check('"See our work" leads to the work every time', () => every(page.locator('main header').getByRole('link', { name: 'See our work' }), 'work'));
+    for (const [name, id] of [['Work', 'work'], ['Services', 'services'], ['How we work', 'process'], ['Studio', 'studio']]) await check(`"${name}" in the bar works every time`, () => every(bar.getByRole('link', { name, exact: true }), id));
+    await check('the name in the bar leads to the top every time', () => every(bar.getByRole('link', { name: 'BuildFlux, home' }), 'top'));
+    await context.close();
+  },
+
+  /** On a computer nothing is larger than what can be seen at once: pictures, films, projects with their words, the end of the page. */
+  async whole(check) {
+    const { page, context } = await open('/', { motion: 'reduce' });
+    for (const [w, h] of [[2560, 1300], [1920, 950], [1815, 841], [1536, 730], [1440, 900], [1366, 650], [1280, 720], [1024, 768]])
+      for (const p of ['/', '/work/vanta', '/work/margin'])
+        await check(`every part of ${p} fits the window at ${w} × ${h}`, async () => {
+          await page.setViewportSize({ width: w, height: h });
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          await page.waitForTimeout(250);
+          const large = await page.evaluate(() => {
+            const seen = innerHeight - document.querySelector('nav[aria-label="Main"]').offsetHeight;
+            const parts = [...document.querySelectorAll('[class*="_frame"], [class*="_box"], [class*="_window"], [class*="_phones"], figure picture, #work article, footer')].map((e) => [e.getBoundingClientRect().height, `${e.tagName} ${e.closest('article, section, figure')?.querySelector('h2, h3, figcaption')?.textContent ?? ''}`]);
+            const reel = document.querySelector('#reel');
+            if (reel) {
+              const b = ['h2', '[class*="_frame"]', 'button'].map((s) => reel.querySelector(s).getBoundingClientRect());
+              parts.push([Math.max(...b.map((x) => x.bottom)) - Math.min(...b.map((x) => x.top)), 'the showreel with its title and buttons']);
+            }
+            return parts.filter(([high]) => high > seen + 1).map(([high, what]) => `${what} (${Math.round(high)} of ${seen})`);
+          });
+          is(!large.length, large.join(', '));
+        });
+    await context.close();
+  },
+
   /** Large type has large invisible boxes. They must not lie on a link. */
   async reach(check) {
     const { page, context } = await open('/', { motion: 'reduce' });

@@ -12,11 +12,12 @@ export const HERO_WIDE = { t: 6.75, cover: true, dist: 1.22, rise: 0.003, zoom: 
 /**
  * That view for a window of any shape. In flat windows the board is smaller, because the headline
  * needs the room, and further to the right. In others it is lower. Both keep the name behind it
- * readable. Hero.module.css has the same three rules for the still and for the mask.
+ * readable. Everywhere it is a little above the middle, because the headline stands below it.
+ * Hero.module.css has the same three rules for the still and for the mask.
  */
 export function heroWide(aspect: number): View {
   const width = Math.max(1.14, Math.min(1.43, 2.54 / aspect), 1.415 / aspect);
-  const drop = Math.min(0.03, Math.max(0, 0.134 - 0.067 * aspect));
+  const drop = Math.min(0.03, Math.max(0, 0.134 - 0.067 * aspect)) - 0.05;
   const aside = Math.min(0.06, Math.max(0, 0.36 - 0.54 / aspect));
   const zoom = HERO_WIDE.zoom * width;
   return { ...HERO_WIDE, zoom, lift: (-2 * drop) / zoom, side: (-aside * aspect) / zoom };

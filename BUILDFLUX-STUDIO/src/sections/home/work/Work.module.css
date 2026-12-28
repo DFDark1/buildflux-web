@@ -1,12 +1,13 @@
 .section {
   /* close to the first screen, so that the first product is in sight as soon as "See our work" is pressed */
-  padding-top: calc(var(--nav) + clamp(20px, 5svh, 52px));
+  --above: clamp(20px, 5svh, 52px);
+  padding-top: calc(var(--nav) + var(--above));
 }
 .entry {
   background: var(--ground);
   color: var(--on);
   --focus: var(--on);
-  padding-top: clamp(28px, 3.4vw, 56px);
+  padding-top: clamp(28px, 3.4vw, 40px);
 }
 .about {
   display: grid;
@@ -15,7 +16,7 @@
   padding: 0 var(--pad);
 }
 .about h3 {
-  font-size: clamp(2.1rem, 4.6vw, 5.5rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.75rem);
   line-height: 0.94;
 }
 .about h3 + p {
@@ -38,7 +39,8 @@
 }
 /* the program in a window, not as a full screen: it should look like software */
 .window {
-  padding: clamp(24px, 3vw, 48px) var(--pad) clamp(28px, 3.4vw, 56px);
+  --most: calc(var(--view) - 150px);
+  padding: clamp(24px, 3vw, 36px) var(--pad) clamp(28px, 3.4vw, 40px);
 }
 .picture {
   display: block;
@@ -51,5 +53,51 @@
 @media (max-width: 859px) {
   .about {
     grid-template-columns: 1fr;
+  }
+}
+/* where there is no room for two columns, the words stay above the product */
+@media (min-width: 1000px) {
+  .entry {
+    --most: calc(var(--view) - 200px);
+  }
+  .window {
+    --most: calc(var(--view) - 300px);
+  }
+}
+/* on a computer: the words on the left, the product as large as it fits on the right, all of it in one window */
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+  .entry {
+    --edge: clamp(24px, 4svh, 44px);
+    --most: calc(var(--view) - 2 * var(--edge));
+    display: grid;
+    grid-template-columns: var(--words) minmax(0, 1fr);
+    column-gap: var(--between);
+    padding: var(--edge) var(--pad);
+  }
+  .about {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 0;
+  }
+  /* the first one shares the window with the heading, so that "See our work" shows all of it */
+  .section {
+    --above: clamp(16px, 3svh, 36px);
+  }
+  .section > :first-child {
+    padding-bottom: clamp(16px, 2.6svh, 28px);
+  }
+  .entry:nth-of-type(1) {
+    --most: max(400px, calc(var(--view) - 2 * var(--edge) - var(--above) - clamp(3rem, 7.4vw, 5rem) - 28px));
+  }
+  .window {
+    --most: calc(var(--view) - 2 * var(--edge) - 66px);
+    padding: 0;
+  }
+  /* in line with the words' own button */
+  .entry {
+    --controls-left: 0px;
+    --controls-bottom: 0px;
   }
 }

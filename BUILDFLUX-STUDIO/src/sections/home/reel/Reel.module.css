@@ -4,6 +4,45 @@
 .film {
   padding: 0 var(--pad);
 }
+@media (min-width: 1000px) {
+  .film {
+    --most: calc(var(--view) - 200px);
+  }
+}
+/* on a computer: the words on the left, the film as large as it fits on the right */
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+  .section {
+    display: grid;
+    grid-template-columns: var(--words) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--between);
+    padding-inline: var(--pad);
+  }
+  /* title and sentence in one column, the buttons below them, level with the end of the film */
+  .section > :first-child {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 0;
+  }
+  .section h2 {
+    font-size: clamp(3rem, 4.1vw, 4.5rem);
+  }
+  .film {
+    --most: calc(var(--view) - 56px);
+    display: contents;
+  }
+  .film > :first-child {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-right: 0;
+  }
+  .film > :nth-child(2) {
+    grid-area: 2 / 1;
+    align-self: end;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+}
 .player {
   width: 100vw;
   height: 100dvh;

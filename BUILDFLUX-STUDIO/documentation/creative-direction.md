@@ -16,6 +16,7 @@ Everything that turns, opens, lights up or changes colour is a product in a pict
 - A product moves once, when it is seen, for less than five seconds. After that it rests until somebody presses its button. The button says what will happen: "Take it apart", "Press the key", "Cobalt".
 - The main action of a screen is a filled vermilion button. Everything else is quieter.
 - Nothing has to be opened to be read.
+- On a computer every part is whole in the window: a project with its words, its picture and its buttons, the showreel, every picture of a case study, the end of the page. Large windows get wider margins, not larger content. The limits are `--page` and `--view` in `src/styles/tokens.css`, and the group `whole` of the browser checks watches them.
 
 ## The first screen
 

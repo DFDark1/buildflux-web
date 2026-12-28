@@ -16,19 +16,25 @@
   --cobalt: #1a2df0;
   --lime: #caff49;
 
-  /* space */
-  --pad: clamp(16px, 2.5vw, 44px);
+  /* space. On large screens the margins grow, and not the content */
+  --page: 1560px;
+  --pad: max(clamp(16px, 2.5vw, 44px), (100vw - var(--page)) / 2);
   --gutter: clamp(12px, 1.7vw, 28px);
   --nav: 68px;
-  --section: clamp(88px, 11.5vw, 190px);
+  --section: clamp(88px, 11.5vw, 128px);
+  /* what can be seen of a page at once. On a computer no picture, film or demo is higher than this */
+  --view: calc(100svh - var(--nav));
+  /* on a computer: the column of words beside a product, and the space between */
+  --words: clamp(17rem, 21vw, 21.5rem);
+  --between: clamp(28px, 3.2vw, 60px);
 
   /* type: BF Sans moves along its width axis. Wide speaks, normal reads. */
   --sans: var(--font-latin), var(--font-latin2), var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
-  --t-small: clamp(0.875rem, 0.84rem + 0.16vw, 1rem);
-  --t-body: clamp(1.0625rem, 1rem + 0.28vw, 1.25rem);
-  --t-lead: clamp(1.125rem, 1.03rem + 0.45vw, 1.5rem);
-  --t-lede: clamp(1.375rem, 1.1rem + 1.15vw, 2.25rem);
-  --t-title: clamp(2.5rem, 1.35rem + 4.9vw, 6.5rem);
+  --t-small: clamp(0.875rem, 0.84rem + 0.16vw, 0.9375rem);
+  --t-body: clamp(1.0625rem, 1rem + 0.28vw, 1.125rem);
+  --t-lead: clamp(1.125rem, 1.03rem + 0.45vw, 1.3125rem);
+  --t-lede: clamp(1.375rem, 1.1rem + 1.15vw, 1.75rem);
+  --t-title: clamp(2.5rem, 1.35rem + 4.9vw, 4.75rem);
 
   /* motion: the products move, the page stays put */
   --ease-open: cubic-bezier(0.16, 1, 0.3, 1);

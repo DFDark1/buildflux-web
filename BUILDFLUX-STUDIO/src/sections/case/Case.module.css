@@ -24,7 +24,7 @@
 }
 .head h1 {
   margin-top: 0.06em;
-  font-size: clamp(2.9rem, 7.4vw, 8.5rem);
+  font-size: clamp(2.9rem, 7.4vw, 5.5rem);
   line-height: 0.88;
   margin-left: -0.03em;
 }
@@ -92,7 +92,7 @@
   gap: 20px var(--gutter);
 }
 .text h2 {
-  font-size: clamp(1.9rem, 3.5vw, 4.2rem);
+  font-size: clamp(1.9rem, 3.5vw, 2.875rem);
   font-weight: 600;
   font-stretch: 112%;
   letter-spacing: -0.045em;
@@ -139,12 +139,12 @@
   display: block;
   background: var(--ground);
   color: var(--on);
-  padding: clamp(56px, 8vw, 140px) var(--pad);
+  padding: clamp(56px, 8vw, 88px) var(--pad);
 }
 .next strong {
   display: block;
   margin: 0.08em 0 0.12em;
-  font-size: clamp(2.9rem, 9.4vw, 11rem);
+  font-size: clamp(2.9rem, 9.4vw, 6rem);
 }
 .next span {
   font-size: var(--t-lead);
@@ -157,6 +157,37 @@
   }
 }
 
+/* on a computer every picture is whole in the window, and the words before it are still there */
+@media (min-width: 1000px) {
+  .first,
+  .story {
+    --most: calc(var(--view) - 110px);
+  }
+  .full,
+  .pair {
+    --wide: min(100% - 2 * var(--pad), calc(var(--most) * var(--ratio)));
+  }
+  .full > *,
+  .pair {
+    display: block;
+    width: var(--wide);
+    margin-inline: auto;
+  }
+  .pair {
+    display: grid;
+  }
+  .full figcaption,
+  .pair figcaption {
+    padding-inline: 0;
+  }
+  .text + figure,
+  .text + [data-after-text] {
+    margin-top: 40px;
+  }
+  .text + [data-after-text] {
+    --most: calc(var(--view) - 210px);
+  }
+}
 @media (max-width: 699px) {
   .facts,
   .text,

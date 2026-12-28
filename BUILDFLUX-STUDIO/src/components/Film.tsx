@@ -57,9 +57,9 @@ export function Film({ src, poster, ratio, tall, children, bare = false, rest = 
   }, [near, paused, rest, phone, bare]);
 
   return (
-    <div className={className}>
-      <div ref={box} className={styles.frame} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>
-        <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} />
+    <div className={className} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>
+      <div ref={box} className={styles.frame}>
+        <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} sizes="(min-width: 1000px) 66vw, 100vw" />
         {near && <video ref={video} src={phone ? tall!.src : src} muted loop={!bare} playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
       </div>
       {!bare && (near || children) && (

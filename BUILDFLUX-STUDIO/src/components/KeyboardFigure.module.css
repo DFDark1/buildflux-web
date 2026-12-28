@@ -1,5 +1,6 @@
 .figure {
   position: relative;
+  background: #000;
   color: var(--bone);
   --focus: var(--bone);
 }
@@ -7,11 +8,12 @@
 .figure[data-fade] .frame {
   mask-image: linear-gradient(transparent, #000 10%);
 }
+/* always 16:9, so that nothing of the product is cut off, and never higher than --most */
 .frame {
   position: relative;
   aspect-ratio: 16 / 9;
-  max-height: 88svh;
-  width: 100%;
+  width: min(100%, calc(var(--most, 82svh) * 16 / 9));
+  margin-inline: auto;
   overflow: clip;
   background: #000;
 }
@@ -52,8 +54,8 @@
 }
 .controls {
   position: absolute;
-  left: var(--pad);
-  bottom: clamp(16px, 2vw, 32px);
+  left: var(--controls-left, var(--pad));
+  bottom: var(--controls-bottom, clamp(16px, 2vw, 32px));
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -67,9 +69,22 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* on a computer there is black beside the picture: it has no edges there either */
+@media (min-width: 1000px) {
+  .frame {
+    --sides: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.16) 6%, rgb(0 0 0 / 0.62) 15%, #000 24%, #000 76%, rgb(0 0 0 / 0.62) 85%, rgb(0 0 0 / 0.16) 94%, transparent);
+    mask-image: var(--sides);
+  }
+  .figure[data-fade] .frame {
+    mask-image: var(--sides), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+}
 @media (max-width: 699px) {
   .frame {
     aspect-ratio: 4 / 5;
+    width: 100%;
+    max-height: 88svh;
   }
   .picture img {
     object-position: 62% 50%;

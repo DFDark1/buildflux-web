@@ -33,6 +33,9 @@ function Text({ title, body, list, hint }: { title: string; body: string[]; list
   );
 }
 
+/** The stylesheet needs to know the shape of a picture to fit it into the window. */
+const ratio = ({ w, h }: { w: number; h: number }) => ({ '--ratio': (w / h).toFixed(4) }) as CSSProperties;
+
 /** `first`: the visitor sees this one first, so its picture is fetched first */
 function Part({ block, project, first = false }: { block: Block; project: Project; first?: boolean }) {
   switch (block.type) {
@@ -49,8 +52,8 @@ function Part({ block, project, first = false }: { block: Block; project: Projec
       );
     case 'full':
       return (
-        <figure className={styles.full}>
-          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} />
+        <figure className={styles.full} style={ratio(mediaEntry(block.art.src))}>
+          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} sizes="(min-width: 1000px) 66vw, 100vw" />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );
@@ -59,7 +62,7 @@ function Part({ block, project, first = false }: { block: Block; project: Projec
       const wide = [block.left, block.right].map(({ src }) => mediaEntry(src)).map((e) => e.w / e.h);
       const share = (i: number) => `(max-width: 699px) 100vw, ${Math.ceil((100 * wide[i]!) / (wide[0]! + wide[1]!))}vw`;
       return (
-        <figure className={styles.pair} style={{ '--columns': wide.map((r) => `minmax(0, ${r.toFixed(4)}fr)`).join(' ') } as CSSProperties}>
+        <figure className={styles.pair} style={{ '--columns': wide.map((r) => `minmax(0, ${r.toFixed(4)}fr)`).join(' '), '--ratio': (wide[0]! + wide[1]!).toFixed(4) } as CSSProperties}>
           <Picture src={block.left.src} alt={block.left.alt} sizes={share(0)} />
           <Picture src={block.right.src} alt={block.right.alt} sizes={share(1)} />
           {block.caption && <figcaption>{block.caption}</figcaption>}
@@ -70,7 +73,7 @@ function Part({ block, project, first = false }: { block: Block; project: Projec
       return <Compare before={block.before} after={block.after} labels={block.labels} />;
     case 'film':
       return (
-        <figure className={styles.full}>
+        <figure className={styles.full} style={ratio({ w: block.ratio, h: 1 })}>
           <Film src={block.src} poster={block.poster} ratio={block.ratio} />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>

@@ -1,7 +1,7 @@
 .hero {
   /* heroWide() in graphics/k75/views.ts has the same three rules for the live keyboard */
   --still: max(114%, min(143%, 254cqh), 141.5cqh);
-  --drop: min(3cqh, max(0cqh, 13.4cqh - 6.7cqw));
+  --drop: calc(min(3cqh, max(0cqh, 13.4cqh - 6.7cqw)) - 5cqh);
   --aside: min(6cqw, max(0cqw, 36cqw - 54cqh));
   container-type: size;
   position: relative;
@@ -125,7 +125,8 @@
   position: absolute;
   left: var(--pad);
   right: var(--pad);
-  bottom: clamp(20px, 3.6svh, 44px);
+  /* well above the edge of the window: what the studio does belongs to the first impression */
+  bottom: clamp(24px, 17svh - 52px, 132px);
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 16px var(--gutter);
@@ -133,7 +134,7 @@
   pointer-events: none;
 }
 .foot h1 {
-  font-size: clamp(2.9rem, min(5.8vw, 11.4svh), 8rem);
+  font-size: clamp(2.9rem, min(5.8vw, 11.4svh), 7rem);
   line-height: 0.92;
 }
 .foot h1 span {
@@ -141,7 +142,7 @@
 }
 .foot p {
   max-width: 26em;
-  font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.125rem, 1.6vw, 1.4375rem);
   line-height: 1.28;
   letter-spacing: -0.012em;
 }
@@ -185,6 +186,7 @@
     text-align: right;
   }
   .foot {
+    bottom: clamp(20px, 3.6svh, 44px);
     grid-template-columns: 1fr;
     row-gap: clamp(14px, 2.4svh, 30px);
   }
