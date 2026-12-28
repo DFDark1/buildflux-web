@@ -1,0 +1,50 @@
+{
+ "file": "VANTA_K75_HE_motion.blend",
+ "checks": [
+  {
+   "name": "scene 1 ends on the approved hero view",
+   "ok": true,
+   "detail": "0.000 mm, 0.0000 deg"
+  },
+  {
+   "name": "the film ends on the approved hero view",
+   "ok": true,
+   "detail": "0.000 mm, 0.0000 deg"
+  },
+  {
+   "name": "camera speed changes without jerks",
+   "ok": true,
+   "detail": "top speed 1.58, hardest change 2.36 per second, at 14.62 s"
+  },
+  {
+   "name": "no pause and no jump at the joins between scenes",
+   "ok": true,
+   "detail": "7 s: 0.00, 16.5 s: 0.32, 26 s: 0.31"
+  },
+  {
+   "name": "keyframes in the file equal the timeline",
+   "ok": true,
+   "detail": "0.0001 mm"
+  },
+  {
+   "name": "layers never overtake each other",
+   "ok": true,
+   "detail": "0.000 mm"
+  },
+  {
+   "name": "board is complete and back on the desk between the scenes",
+   "ok": true,
+   "detail": "0.0000 mm"
+  },
+  {
+   "name": "camera keeps clear of every part",
+   "ok": true,
+   "detail": "closest 90 mm to HOUSING_Lower at 0.0 s"
+  },
+  {
+   "name": "nothing sinks into the floor",
+   "ok": true,
+   "detail": "lowest point -0.00 mm at 16.0 s"
+  }
+ ]
+}

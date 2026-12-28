@@ -1,0 +1,20 @@
+{
+ "file": "VANTA_K75_HE_motion.blend",
+ "checks": [
+  {
+   "name": "no part passes through another (17 moments, 6814 pairs in motion)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no part passes through another (17 moments, 7123 pairs in motion)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no part passes through another (17 moments, 7290 pairs in motion)",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

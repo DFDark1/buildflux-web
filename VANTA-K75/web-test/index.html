@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>VANTA K75 HE, browser test</title>
+<link rel="preload" href="./src/fonts/poppins-medium.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="shade" id="shade"></div>
+<div class="wipe" id="wipe" hidden>
+  <img id="render" alt="Rendered picture of the same moment" draggable="false">
+  <input id="split" type="range" min="0" max="100" value="50" step="0.1" aria-label="Move the line between live and rendered picture">
+  <span class="side live">Live</span><span class="side still">Render</span>
+</div>
+
+<header class="top">
+  <a class="mark" href="#start" aria-label="VANTA, back to the start"><svg viewBox="0 0 152.4 27" aria-hidden="true"><path fill-rule="evenodd" d="M11.8 26.6L12.0 26.8L12.2 26.9L12.5 27.0L16.5 27.0L16.8 26.9L17.0 26.8L17.2 26.6L28.6 1.0L28.6 0.5L28.4 0.1L27.9 0.0L24.5 0.0L24.2 0.1L24.0 0.2L23.8 0.4L15.1 19.9L14.8 20.3L14.2 20.3L13.9 19.9L5.2 0.4L5.0 0.2L4.8 0.1L4.5 0.0L1.1 0.0L0.6 0.1L0.4 0.5L0.4 1.0ZM30.2 26.0L30.2 26.5L30.4 26.9L30.9 27.0L34.3 27.0L34.6 26.9L34.8 26.8L35.0 26.6L43.7 7.1L44.0 6.7L44.6 6.7L44.9 7.1L53.6 26.6L53.8 26.8L54.0 26.9L54.3 27.0L57.7 27.0L58.2 26.9L58.4 26.5L58.4 26.0L47.0 0.4L46.8 0.2L46.6 0.1L46.3 0.0L42.3 0.0L42.0 0.1L41.8 0.2L41.6 0.4ZM40.7 21.7L40.8 22.0L41.1 22.3L41.4 22.4L47.2 22.4L47.5 22.3L47.8 22.0L47.9 21.7L47.9 19.7L47.8 19.4L47.5 19.1L47.2 19.0L41.4 19.0L41.1 19.1L40.8 19.4L40.7 19.7ZM66.0 26.3L66.1 26.6L66.4 26.9L66.7 27.0L69.7 27.0L70.0 26.9L70.3 26.6L70.4 26.3L70.4 8.5L70.6 8.0L71.2 7.8L71.7 8.1L84.2 26.7L84.3 26.9L84.5 27.0L84.8 27.0L89.3 27.0L89.6 26.9L89.9 26.6L90.0 26.3L90.0 0.7L89.9 0.3L89.6 0.1L89.3 0.0L86.3 0.0L86.0 0.1L85.7 0.3L85.6 0.7L85.6 18.5L85.4 19.0L84.8 19.2L84.3 18.9L71.8 0.3L71.7 0.1L71.5 0.0L71.2 0.0L66.7 0.0L66.4 0.1L66.1 0.3L66.0 0.7ZM106.9 26.3L107.0 26.6L107.2 26.9L107.6 27.0L110.6 27.0L111.0 26.9L111.2 26.6L111.3 26.3L111.3 5.1L111.4 4.7L111.7 4.5L112.0 4.4L120.9 4.4L121.2 4.3L121.5 4.1L121.6 3.7L121.6 0.7L121.5 0.3L121.2 0.1L120.9 0.0L97.3 0.0L97.0 0.1L96.7 0.3L96.6 0.7L96.6 3.7L96.7 4.1L97.0 4.3L97.3 4.4L106.2 4.4L106.5 4.5L106.8 4.7L106.9 5.1ZM123.8 26.0L123.8 26.5L124.0 26.9L124.5 27.0L127.9 27.0L128.2 26.9L128.4 26.8L128.6 26.6L137.3 7.1L137.6 6.7L138.2 6.7L138.5 7.1L147.2 26.6L147.4 26.8L147.6 26.9L147.9 27.0L151.3 27.0L151.8 26.9L152.0 26.5L152.0 26.0L140.6 0.4L140.4 0.2L140.2 0.1L139.9 0.0L135.9 0.0L135.6 0.1L135.4 0.2L135.2 0.4ZM134.3 21.7L134.4 22.0L134.7 22.3L135.0 22.4L140.8 22.4L141.2 22.3L141.4 22.0L141.5 21.7L141.5 19.7L141.4 19.4L141.2 19.1L140.8 19.0L135.0 19.0L134.7 19.1L134.4 19.4L134.3 19.7Z"/></svg></a>
+  <button class="cap" id="compare" aria-pressed="false"><span>Compare with render</span></button>
+</header>
+
+<main id="start">
+  <section data-from="6.75" data-to="7.4" style="--length:70">
+    <div class="copy" data-show="5.4 7.5" data-shade="0.35">
+      <h1>K75 HE</h1>
+      <p>A compact keyboard with magnetic switches. Scroll to take it apart.<span class="keys-only"> Or just type something: it types along.</span></p>
+    </div>
+  </section>
+  <section data-from="7.4" data-to="16.4" style="--length:430">
+    <div class="copy" data-show="9.9 14.6">
+      <h2>Nothing touches.</h2>
+      <p>A magnet sits in the stem, a sensor on the circuit board. The deeper the key goes, the stronger the field. So the keyboard knows where every key is, without a contact that could wear out.</p>
+      <p class="hint"><span class="keys-only">Press K to try it.</span><span class="touch-only">Tap the switch to try it.</span></p>
+    </div>
+  </section>
+  <section data-from="16.4" data-to="26" style="--length:430">
+    <div class="copy" data-show="18.9 23.9" data-shade="0.85">
+      <h2>Eleven layers, eight screws.</h2>
+      <p>The switch plate floats between twelve silicone mounts and never touches the case. Everything comes apart again.</p>
+    </div>
+  </section>
+  <section data-from="26" data-to="36" style="--length:480">
+    <div class="copy" data-show="26.4 34.6" data-shade="0.2">
+      <h2>Three editions.</h2>
+      <div class="swatches" role="group" aria-label="Edition">
+        <button class="cap obsidian" data-way="0"><span>Obsidian</span></button>
+        <button class="cap chalk" data-way="1"><span>Chalk</span></button>
+        <button class="cap cobalt" data-way="2"><span>Cobalt</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <nav class="bars" aria-label="Scenes"></nav>
+  <button class="cap" id="bench"><span>Speed test<small id="rate">measuring</small></span></button>
+</footer>
+
+<dialog id="report" aria-labelledby="report-title">
+  <h2 id="report-title">Speed test</h2>
+  <p id="report-state"></p>
+  <table id="report-table" hidden><thead><tr><th>Scene</th><th>One picture</th><th>Possible</th></tr></thead><tbody></tbody></table>
+  <p id="report-device" class="small"></p>
+  <div class="actions"><button class="cap" id="report-copy" hidden><span>Copy results</span></button><button class="cap" id="report-close"><span>Close</span></button></div>
+</dialog>
+<p id="status" role="status">Loading the keyboard</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+ "master": "VANTA_K75_HE_master.blend",
+ "checks": [
+  {
+   "name": "no part floats: contacts lead to the lower case with gaps of 0.1 mm at most",
+   "ok": true,
+   "detail": "917 parts, widest: FOAM_Case 0.100 mm, STAB_Enter_Wire 0.085 mm, STAB_Backspace_Wire 0.085 mm, STAB_Space_Wire 0.085 mm"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "master": "VANTA_K75_HE_master.blend",
+ "checks": [
+  {
+   "name": "no zero-area faces (139 unique meshes)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no edges shared by more than two faces",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no loose edges",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "solid parts have outward faces (positive volume)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shading normals agree with their faces",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "82 keycaps, 82 switches, 82 sensors, 82 LEDs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "keycaps sit on their layout position (assembly tolerance 0.05 mm)",
+   "ok": true,
+   "detail": "max 0.038 mm"
+  },
+  {
+   "name": "every Hall sensor is on its magnet axis",
+   "ok": true,
+   "detail": "max 0.0000 mm"
+  },
+  {
+   "name": "magnet approaches the sensor without touching",
+   "ok": true,
+   "detail": "gap 4.51 mm at rest, 0.71 mm fully pressed"
+  },
+  {
+   "name": "81 legends present (space bar is blank by design)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "stands on the desk: lowest point at z = 0",
+   "ok": true,
+   "detail": "-0.0000 mm"
+  },
+  {
+   "name": "every part belongs to one hierarchy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no hidden object scaling",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "master": "VANTA_K75_HE_master.blend",
+ "checks": [
+  {
+   "name": "no part interpenetrates another by more than 0.02 mm",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "keys_pressed_mm": 1.9,
+ "tolerance_mm": 0.02,
+ "contacts": [
+  {
+   "parts": [
+    "HOUSING_Upper",
+    "SCREW"
+   ],
+   "state": "intended",
+   "pairs": 8,
+   "deepest_mm": 0.6628,
+   "note": "thread engagement in the bosses"
+  },
+  {
+   "parts": [
+    "CAP",
+    "SW_Stem"
+   ],
+   "state": "contact",
+   "pairs": 55,
+   "deepest_mm": 0.0183,
+   "note": "CAP_F5 / SW_F5_Stem"
+  },
+  {
+   "parts": [
+    "CAP",
+    "STAB_Stem"
+   ],
+   "state": "contact",
+   "pairs": 7,
+   "deepest_mm": 0.0103,
+   "note": "CAP_Backspace / STAB_Backspace_L_Stem"
+  },
+  {
+   "parts": [
+    "GASKET",
+    "HOUSING_Lower"
+   ],
+   "state": "contact",
+   "pairs": 6,
+   "deepest_mm": 0.0,
+   "note": "HOUSING_Lower / GASKET_Front_4"
+  },
+  {
+   "parts": [
+    "BRAND_ID_Plate",
+    "HOUSING_Lower"
+   ],
+   "state": "contact",
+   "pairs": 1,
+   "deepest_mm": 0.0,
+   "note": "HOUSING_Lower / BRAND_ID_Plate"
+  },
+  {
+   "parts": [
+    "HOUSING_Lower",
+    "SCREW"
+   ],
+   "state": "contact",
+   "pairs": 8,
+   "deepest_mm": 0.0,
+   "note": "HOUSING_Lower / SCREW_04"
+  },
+  {
+   "parts": [
+    "PLATE_Aluminium",
+    "SW_LowerHousing"
+   ],
+   "state": "contact",
+   "pairs": 38,
+   "deepest_mm": 0.0,
+   "note": "SW_F7_LowerHousing / PLATE_Aluminium"
+  },
+  {
+   "parts": [
+    "GASKET",
+    "HOUSING_Upper"
+   ],
+   "state": "contact",
+   "pairs": 12,
+   "deepest_mm": 0.0,
+   "note": "HOUSING_Upper / GASKET_Right_2"
+  },
+  {
+   "parts": [
+    "PCB_LED",
+    "SW_LowerHousing"
+   ],
+   "state": "contact",
+   "pairs": 82,
+   "deepest_mm": 0.0,
+   "note": "SW_Right_LowerHousing / PCB_LED_Right"
+  },
+  {
+   "parts": [
+    "STAB_Stem",
+    "STAB_Wire"
+   ],
+   "state": "contact",
+   "pairs": 8,
+   "deepest_mm": 0.0,
+   "note": "STAB_Space_R_Stem / STAB_Space_Wire"
+  }
+ ]
+}

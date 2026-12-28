@@ -1,0 +1,10 @@
+# Installed or rebuilt with npm
+node_modules/
+web-test/dist/
+
+# Temporary files
+__pycache__/
+*.pyc
+*.blend[0-9]*
+*.log
+.env*

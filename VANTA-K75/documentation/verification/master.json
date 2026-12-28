@@ -1,0 +1,200 @@
+{
+ "checks": [
+  {
+   "name": "master file opens",
+   "ok": true,
+   "detail": "Blender 5.3.1, 13.6 MB"
+  },
+  {
+   "name": "no external files needed (textures, fonts, libraries)",
+   "ok": true,
+   "detail": "all materials procedural, text stored as mesh"
+  },
+  {
+   "name": "five shot scenes with camera, Cycles, PNG and at least 2560 x 1440",
+   "ok": true,
+   "detail": "3840 x 2160"
+  },
+  {
+   "name": "collections as specified",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every mesh has its materials",
+   "ok": true,
+   "detail": "34 materials in use"
+  },
+  {
+   "name": "single root for the whole product",
+   "ok": true,
+   "detail": "{'VANTA_K75_ROOT'}"
+  },
+  {
+   "name": "all drivers valid and free of Python",
+   "ok": true,
+   "detail": "268 drivers"
+  },
+  {
+   "name": "no animation in the file (Phase 01 scope)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "each of the 82 keys moves alone, cap with stem and magnet, 2.000 mm",
+   "ok": true,
+   "detail": "tested 82 keys"
+  },
+  {
+   "name": "keys return to rest exactly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "exploded view moves every layer by its set travel and returns",
+   "ok": true,
+   "detail": "{'KEYCAPS': 150.0, 'SWITCHES': 108.0, 'STABILIZERS': 86.0, 'UPPER_HOUSING': 58.0, 'GASKETS': 27.0, 'PLATE': 20.0, 'FOAM_PLATE': 0.0, 'PCB': -20.0, 'FOAM_CASE': -40.0, 'LOWER_HOUSING': -72.0, 'FASTENERS': -104.0}"
+  },
+  {
+   "name": "GLB export and re-import keep every part and the overall size",
+   "ok": true,
+   "detail": "917/917 parts, [324.0, 138.0, 39.08000183105469] mm, 19.0 MB uncompressed, export 2 s"
+  },
+  {
+   "name": "GLB holds one scene with one root, every node has one parent",
+   "ok": true,
+   "detail": "1 scene(s), 1100 nodes, 0 with two parents"
+  },
+  {
+   "name": "GLB carries the rig values (layer travel, key press)",
+   "ok": true,
+   "detail": "11 layers, 82 keys"
+  },
+  {
+   "name": "GLB materials carry their colour and roughness",
+   "ok": true,
+   "detail": "34 materials"
+  }
+ ],
+ "statistics": {
+  "blender": "5.3.1",
+  "objects": 1100,
+  "unique_meshes": 139,
+  "polygons_unique": 475549,
+  "vertices_unique": 488438,
+  "triangles_unique": 831600,
+  "triangles_in_scene": 3504476,
+  "drivers": 268,
+  "collections": {
+   "HOUSING": {
+    "objects": 5,
+    "unique_meshes": 3,
+    "triangles_unique": 42884,
+    "triangles_in_scene": 43436
+   },
+   "KEYCAPS": {
+    "objects": 82,
+    "unique_meshes": 21,
+    "triangles_unique": 321294,
+    "triangles_in_scene": 1021156
+   },
+   "LEGENDS": {
+    "objects": 81,
+    "unique_meshes": 81,
+    "triangles_unique": 267310,
+    "triangles_in_scene": 267310
+   },
+   "SWITCHES": {
+    "objects": 574,
+    "unique_meshes": 5,
+    "triangles_unique": 21530,
+    "triangles_in_scene": 1765460
+   },
+   "STABILIZERS": {
+    "objects": 24,
+    "unique_meshes": 4,
+    "triangles_unique": 5292,
+    "triangles_in_scene": 33936
+   },
+   "PLATE": {
+    "objects": 1,
+    "unique_meshes": 1,
+    "triangles_unique": 30668,
+    "triangles_in_scene": 30668
+   },
+   "GASKETS": {
+    "objects": 12,
+    "unique_meshes": 3,
+    "triangles_unique": 1248,
+    "triangles_in_scene": 4992
+   },
+   "PCB": {
+    "objects": 289,
+    "unique_meshes": 13,
+    "triangles_unique": 70313,
+    "triangles_in_scene": 171459
+   },
+   "DAMPENING": {
+    "objects": 2,
+    "unique_meshes": 2,
+    "triangles_unique": 32812,
+    "triangles_in_scene": 32812
+   },
+   "FASTENERS": {
+    "objects": 12,
+    "unique_meshes": 3,
+    "triangles_unique": 31666,
+    "triangles_in_scene": 126664
+   },
+   "BRANDING": {
+    "objects": 3,
+    "unique_meshes": 3,
+    "triangles_unique": 6583,
+    "triangles_in_scene": 6583
+   },
+   "RIG": {
+    "objects": 15,
+    "unique_meshes": 0,
+    "triangles_unique": 0,
+    "triangles_in_scene": 0
+   }
+  },
+  "materials": [
+   "Aluminium_Cut_Chamfer",
+   "Aluminium_Engraving",
+   "Aluminium_Lower_Graphite",
+   "Aluminium_Plate_Satin",
+   "Aluminium_Upper_Graphite",
+   "Ceramic_Passive",
+   "Foam_Plate_Poron",
+   "Gold_Plating",
+   "IC_Epoxy",
+   "ID_Plate_Black_Anodised",
+   "LED_Lens",
+   "Laser_Etch",
+   "Nickel_Magnet",
+   "Nylon_Stabiliser",
+   "Nylon_Switch_Base",
+   "PBT_Accent_Orange",
+   "PBT_Alpha_Charcoal",
+   "PBT_Legend_Black",
+   "PBT_Legend_White",
+   "PBT_Modifier_Black",
+   "PCB_Laminate_Edge",
+   "PCB_Mask_Matte_Black",
+   "PCB_Silkscreen",
+   "PCB_Trace_Under_Mask",
+   "POM_Stem_Orange",
+   "Polycarbonate_Clear",
+   "Rubber_Foot",
+   "Silicone_Case_Layer",
+   "Silicone_Gasket_Orange",
+   "Status_Diffuser",
+   "Steel_Black_Oxide",
+   "Steel_Polished",
+   "Tin_Leads",
+   "USB_Insulator"
+  ],
+  "geometry_sha256": "29c6abd192214d330074110f60ba4d04bb4090cde773b5e4689ac828bbab145c"
+ }
+}
