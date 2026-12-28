@@ -46,7 +46,10 @@ function Model() {
     let fit: (() => void) | null = null;
     let gone = false;
     let drag: { x: number; v: number; t: number } | null = null;
+    /** the angle that was drawn last. NaN: something has changed since, and it has to be drawn again */
     let last = NaN;
+    /** moves the pin to where it belongs on the model at rest */
+    let rest = () => {};
     let sway = 0;
     let awake = 0;
     const s = spin.current;
@@ -54,7 +57,7 @@ function Model() {
     const begin = async () => {
       const [{ RibbonRenderer, projectPoint }, { COBALT }] = await Promise.all([import('@/graphics/ribbon/renderer'), import('@/graphics/ribbon/rigs')]);
       if (gone || live) return;
-      const rest = () => {
+      rest = () => {
         const p = projectPoint(POINT, poseIn(el.clientWidth, el.clientHeight));
         marker.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       };
@@ -110,6 +113,8 @@ function Model() {
         stop = null;
         live?.dispose();
         live = null;
+        // the window changed at the last moment, and there will be no other picture to correct the pin
+        if (Number.isNaN(last)) rest();
       }
     }, { rootMargin: '30% 0px' });
     io.observe(el);

@@ -63,16 +63,18 @@ Measured with `tests/perf/measure.mjs` in Chromium. *Phone* is an emulation of a
 | | Largest paint | Layout shift, whole page scrolled | Interaction | Blocking | First load |
 | --- | --- | --- | --- | --- | --- |
 | Target | < 2.5 s | < 0.1 | < 200 ms | | < 2 MB |
-| Home, desktop | 0.30 s | 0.0026 | 64 ms | 0 ms | 451 KB |
-| Home, phone | 0.80 s | 0.0007 | 56 ms | 155 ms | 469 KB |
-| VANTA, desktop | 0.24 s | 0.0017 | 24 ms | 0 ms | 414 KB |
-| VANTA, phone | 0.68 s | 0.0016 | 32 ms | 128 ms | 408 KB |
-| AUREL, desktop | 0.23 s | 0 | 16 ms | 0 ms | 334 KB |
-| AUREL, phone | 0.80 s | 0.0016 | 40 ms | 183 ms | 335 KB |
-| MARGIN, desktop | 0.24 s | 0.0017 | 24 ms | 0 ms | 410 KB |
-| MARGIN, phone | 0.98 s | 0.0016 | 32 ms | 193 ms | 348 KB |
-| Contact, desktop | 0.22 s | 0 | 24 ms | 0 ms | 268 KB |
-| Contact, phone | 0.67 s | 0.0005 | 48 ms | 139 ms | 264 KB |
+| Home, desktop | 0.30 s | 0.0026 | 40 ms | 0 ms | 481 KB |
+| Home, phone | 1.07 s | 0.0007 | 64 ms | 232 ms | 516 KB |
+| VANTA, desktop | 0.25 s | 0.0017 | 24 ms | 0 ms | 431 KB |
+| VANTA, phone | 0.72 s | 0.0016 | 32 ms | 171 ms | 425 KB |
+| AUREL, desktop | 0.22 s | 0 | 16 ms | 0 ms | 342 KB |
+| AUREL, phone | 0.77 s | 0.0016 | 32 ms | 98 ms | 343 KB |
+| MARGIN, desktop | 0.25 s | 0.0017 | 24 ms | 0 ms | 418 KB |
+| MARGIN, phone | 0.96 s | 0.0016 | 32 ms | 186 ms | 356 KB |
+| Product animation, desktop | 0.26 s | 0.001 | 16 ms | 0 ms | 449 KB |
+| Product animation, phone | 0.76 s | 0.0002 | 24 ms | 138 ms | 486 KB |
+| Contact, desktop | 0.20 s | 0 | 24 ms | 0 ms | 280 KB |
+| Contact, phone | 0.70 s | 0.0005 | 40 ms | 163 ms | 275 KB |
 
 Devices with a graphics card load about 520 KB more for the live keyboard, after the page is there.
 
@@ -119,6 +121,7 @@ What this round changed, among other things:
 | Nobody said what happens after a brief, what it costs or why the brands are invented | "What happens next" and "Good to know" |
 | Project pages ended without a way on for somebody who wants the same | they name the services they are an example of |
 | From an address with a query, links to a place on the same page changed the address and stayed where they were | `Go.tsx` goes there itself |
+| If the window changed at the moment MARGIN's model left the screen, its pin stayed behind | the pin is moved along once more |
 | Straight from above, the letters on the Tab key sank into the key | letters are drawn a tenth of a millimetre higher |
 
 ## Not checked
