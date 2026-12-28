@@ -15,8 +15,13 @@ src/
   utilities/    checking a brief and turning it into an email
 creative/       scripts and Blender scenes that made the pictures, the logo files and the reel
 tests/          unit and browser tests
-public/live/margin/   the finished MARGIN website, unchanged
+public/live/margin/   the finished MARGIN website, with one correction (see below)
 ```
+
+**The correction in the MARGIN copy.** In its closing scene the headline stayed visible when a visitor scrolled back up, and covered the
+pictures that return. It now fades out below 47 % of the scene and comes back on the way down. The change was made in the built files,
+because the source of MARGIN is not in this repository. Carry it over to the source before copying a new build with `margin-assets.mjs`,
+otherwise the overlap is back.
 
 ## Pages
 
