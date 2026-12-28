@@ -16,6 +16,7 @@
 }
 .sheet {
   background: #fff;
+  border-radius: var(--round-picture);
   padding: clamp(24px, 3vw, 52px);
   min-height: min(60svh, 560px);
   display: flex;

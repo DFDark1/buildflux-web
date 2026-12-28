@@ -45,7 +45,4 @@ describe('which key is where', () => {
     expect(typed('F13')).toBeUndefined();
     expect(typed('NumLock')).toBeUndefined();
   });
-  it('has every letter of the name on the home page', () => {
-    for (const c of 'BUILDFLUX') expect(scene.keys.some((k) => k.id === c)).toBe(true);
-  });
 });

@@ -1,7 +1,14 @@
+/* where a place on the page sets --most, the film is never higher than that, and stays whole */
+.frame,
+.controls {
+  width: min(100%, calc(var(--most, 9999px) * var(--ratio)));
+  margin-inline: auto;
+}
 .frame {
   position: relative;
   aspect-ratio: var(--ratio);
   overflow: clip;
+  border-radius: var(--round-picture);
   background: var(--night);
 }
 .frame img,

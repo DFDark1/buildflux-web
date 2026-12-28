@@ -11,17 +11,22 @@ Everything that turns, opens, lights up or changes colour is a product in a pict
 ## Rules
 
 - The first screen answers three questions: who is this, what do they do, where do I go.
-- Every section has a plain name: Work, Showreel, Services, How we work, Studio. One sentence beside it says what is in it.
+- Every section has a plain name: Our work, Showreel, Services, How we work, Studio. One sentence beside it says what is in it.
+- A heading outweighs the pictures below it. "Services" is larger and has a line under it, because the first picture there has large words of its own.
+- Corners are a little round: 8 px on buttons and fields, up to 14 px on pictures and films. What touches the edge of the window stays straight. The two sizes are `--round` and `--round-picture`.
 - Nothing is pinned, nothing slides over anything else, and nothing appears only when the visitor scrolls to the right place.
 - A product moves once, when it is seen, for less than five seconds. After that it rests until somebody presses its button. The button says what will happen: "Take it apart", "Press the key", "Cobalt".
 - The main action of a screen is a filled vermilion button. Everything else is quieter.
 - Nothing has to be opened to be read.
+- On a computer every part is whole in the window: a project with its words, its picture and its buttons, the showreel, every picture of a case study, the end of the page. Large windows get wider margins, not larger content. The limits are `--page` and `--view` in `src/styles/tokens.css`, and the group `whole` of the browser checks watches them.
 
 ## The first screen
 
-The studio's name stands on the wall, and one of its products stands in front of it. As soon as the live keyboard is there, it types the name: a key goes down, a letter lights up. Then it belongs to the visitor. It goes down with their own typing, and letters that are in the name flash on the wall.
+The studio's name across the window, "We make products move." with one sentence beside it, and below them a picture of each of the four things that can be ordered, with its name and a few words. All of it is in the window at once, on a phone as well.
 
-Without a graphics card, without motion or without JavaScript there is a picture of the same thing, with all letters lit.
+Until December 2026 the live keyboard stood in front of the name. That showed one product and the brand, and visitors had to scroll to learn what the studio does. The keyboard they can type on is now in "Work" and on VANTA's own page.
+
+There are no buttons here. Each picture leads to its service, and "Start a project" is in the bar.
 
 ## Letters
 
@@ -31,13 +36,15 @@ Text is set in Mona Sans under the name "BF Sans", using its width axis: wide fo
 
 ## Colour
 
-Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: buttons, the numbers of the four steps, the curve at the end. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA.
+Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: buttons, the numbers of the four steps, the curve at the end. All other colour comes from the work. Cobalt and lime belong to MARGIN, black and the orange of two keys to VANTA, and the warm paper of its photographs to AUREL.
 
 ## Work
 
-Each project gets a block in its own colour, always in the same order: name, what it is, what we did, a button, and then the thing itself. VANTA comes apart. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it.
+The section begins with a dark band between the dark first screen and the black of VANTA. White was too hard a contrast there. The arrow beside "Our work" says that the work follows below, and leads to the first project.
 
-Both are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. There are no client logos, quotes, numbers or awards, because there are none to show.
+Each project gets a block in its own colour, always in the same order: name, what it is, what we did, a button, and then the thing itself. A keyboard and headphones explain themselves. MARGIN does not, so what it is stands there in its own lime (`accent` in the project file). VANTA comes apart. AUREL is a photograph with the words in its free space. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it.
+
+All of them are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. The numbers on AUREL's page are from its documentation too, and the page says that its circuit board does not work. There are no client logos, quotes, numbers or awards, because there are none to show.
 
 ## How we work
 

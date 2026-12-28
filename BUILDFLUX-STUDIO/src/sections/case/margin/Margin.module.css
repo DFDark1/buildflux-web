@@ -10,7 +10,7 @@
   display: grid;
   grid-template-columns: 7fr 5fr;
   grid-template-rows: 1fr 1fr;
-  height: min(100svh, 74vw);
+  height: min(var(--view), 74vw);
 }
 .sheetMark {
   grid-row: 1 / 3;
@@ -126,6 +126,7 @@
 .place img {
   width: 100%;
   height: auto;
+  border-radius: var(--round-picture);
 }
 .place figcaption,
 .model figcaption {
@@ -168,6 +169,7 @@
   cursor: grab;
   touch-action: pan-y;
   overflow: hidden;
+  border-radius: var(--round-picture);
   position: relative;
 }
 .stage:active {
@@ -219,7 +221,7 @@
   justify-content: center;
   align-items: flex-start;
   gap: clamp(16px, 4vw, 72px);
-  height: min(92svh, 62vw);
+  height: min(calc(var(--view) - 24px), 62vw);
   padding: clamp(36px, 6vw, 110px) var(--pad) 0;
   overflow: hidden;
 }
@@ -243,17 +245,17 @@
   background: var(--night);
   color: var(--bone);
   --focus: var(--bone);
-  padding: clamp(72px, 9vw, 160px) var(--pad) var(--pad);
+  padding: clamp(72px, 9vw, 96px) var(--pad) clamp(28px, 4vw, 64px);
 }
 .liveHead {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 24px var(--gutter);
   align-items: end;
-  margin-bottom: clamp(32px, 4vw, 72px);
+  margin-bottom: clamp(32px, 4vw, 40px);
 }
 .liveHead h2 {
-  font-size: clamp(3rem, 7.4vw, 8.5rem);
+  font-size: clamp(3rem, 7.4vw, 5rem);
   line-height: 0.88;
 }
 .liveHead p {
@@ -266,8 +268,10 @@
 .window {
   position: relative;
   aspect-ratio: 16 / 10;
-  max-height: calc(100svh - 40px);
+  max-height: calc(var(--view) - 28px);
   width: 100%;
+  overflow: clip;
+  border-radius: var(--round-picture);
   background: #f6f6f3;
 }
 .window iframe {

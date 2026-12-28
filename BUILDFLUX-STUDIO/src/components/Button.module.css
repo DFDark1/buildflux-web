@@ -13,6 +13,7 @@
   text-align: center;
   white-space: nowrap;
   box-shadow: inset 0 0 0 2px currentColor;
+  border-radius: var(--round);
 }
 .main {
   background: var(--vermilion);

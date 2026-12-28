@@ -19,7 +19,7 @@ const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, cpu: 1, down: 10_000, rtt: 40 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, cpu: 4, down: 1_600, rtt: 150 },
 };
-const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
+const PAGES = ['/', '/work/vanta', '/work/aurel', '/work/margin', '/contact'];
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 const observe = () => {
@@ -76,8 +76,11 @@ for (const [device, d] of Object.entries(DEVICES).filter(([name]) => !process.ar
         await page.getByLabel('Product animation').check({ force: true });
         await page.getByLabel('Your name').pressSequentially('Robin Example', { delay: 25 });
       } else {
-        await page.locator('input[type="range"]').first().focus();
-        for (let k = 0; k < 5; k++) await page.keyboard.press('ArrowLeft');
+        // the line of the comparison, or from link to link where a project has none
+        const line = page.locator('input[type="range"]').first();
+        const compares = await line.count();
+        if (compares) await line.focus();
+        for (let k = 0; k < 5; k++) await page.keyboard.press(compares ? 'ArrowLeft' : 'Tab');
       }
       await page.waitForTimeout(500);
       runs.push({ ...first, ...(await page.evaluate(() => ({ cls: window.__m.cls, inp: window.__m.inp, shifts: window.__m.shifts }))) });

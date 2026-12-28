@@ -19,7 +19,10 @@ const only = process.argv.slice(2);
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 const VIEWPORTS = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 568]];
-const PAGES = ['/', '/work/vanta', '/work/margin', '/contact'];
+const PROJECTS = [['VANTA K75 HE', '/work/vanta'], ['AUREL H1', '/work/aurel'], ['MARGIN', '/work/margin']];
+const PAGES = ['/', ...PROJECTS.map(([, p]) => p), '/contact'];
+/** what can be ordered, as it is called on the first screen and further down */
+const SERVICES = ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences'];
 
 const results = [];
 const browser = await chromium.launch({ args: GL });
@@ -94,15 +97,12 @@ const groups = {
   async routes(check) {
     const get = (p, o) => fetch(BASE + p, { redirect: 'manual', ...o });
     for (const p of PAGES) await check(`${p} answers`, async () => same((await get(p)).status, 200, 'status'));
-    for (const p of ['/work/aurel', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
+    for (const p of ['/work/nothing', '/nowhere']) await check(`${p} does not exist`, async () => same((await get(p)).status, 404, 'status'));
     await check('/work leads to the work', async () => {
       const r = await get('/work');
       is([307, 308].includes(r.status) && r.headers.get('location').endsWith('/#work'), `went to ${r.headers.get('location')}`);
     });
     await check('the live MARGIN build is served', async () => same((await get('/live/margin/index.html')).status, 200, 'status'));
-    await check('unfinished projects are not mentioned anywhere public', async () => {
-      for (const p of [...PAGES, '/sitemap.xml']) is(!/aurel/i.test(await (await get(p)).text()), `found on ${p}`);
-    });
     await check('sitemap lists the public pages', async () => {
       const x = await (await get('/sitemap.xml')).text();
       same((x.match(/<loc>/g) ?? []).length, PAGES.length, 'entries');
@@ -177,13 +177,14 @@ const groups = {
         };
         await inside(page.getByRole('heading', { level: 1, name: 'We make products move.' }), 'the headline');
         await inside(page.getByText('We design and build interactive websites, 3D product visuals and product films.'), 'what the studio does');
-        await inside(page.locator('main header').getByRole('link', { name: 'See our work' }), 'the way to the work');
-        await inside(page.locator('main header').getByRole('link', { name: 'Start a project' }), 'the way to an order');
+        for (const t of SERVICES) await inside(page.locator('main header').getByRole('link', { name: t }), t);
+        const bar = page.getByRole('navigation', { name: 'Main' });
+        await inside(w < 860 ? bar.getByRole('button', { name: 'Menu' }) : bar.getByRole('link', { name: 'Start a project' }), 'the way to an order');
       });
     await page.setViewportSize({ width: 1440, height: 900 });
     await check('every section has a plain name, in this order', async () => {
       const names = await page.$$eval('main h2', (h) => h.map((e) => e.textContent));
-      same(names.join(), 'Work,Showreel,Services,How we work,Studio', 'headings');
+      same(names.join(), 'Our work,Showreel,Services,How we work,Studio', 'headings');
     });
     await check('the work begins right after the first screen, and what can be ordered within six more', async () => {
       const at = await page.evaluate(() => ['work', 'services'].map((id) => document.getElementById(id).getBoundingClientRect().top + scrollY).concat(document.documentElement.scrollHeight).map((y) => +(y / innerHeight).toFixed(1)));
@@ -191,14 +192,14 @@ const groups = {
       return `services after ${at[1]} screens, end after ${at[2]}`;
     });
     await check('every project says that it is an own concept', async () => {
-      is(await page.getByText('Our own concept projects. The brands are invented.').isVisible(), 'not said at the work');
-      for (const p of ['/work/vanta', '/work/margin']) {
+      is(await page.getByText(/^Our own concept projects.*The brands are invented\./).isVisible(), 'not said at the work');
+      for (const [, p] of PROJECTS) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         is(await page.getByText('Self-initiated concept project, 2026. The brand and the product are invented.').isVisible(), `not said on ${p}`);
       }
     });
     await check('no page holds the visitor: nothing is pinned but the bar at the top', async () => {
-      for (const p of ['/', '/work/vanta', '/work/margin']) {
+      for (const p of ['/', ...PROJECTS.map(([, x]) => x)]) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         const stuck = await page.$$eval('main *, footer *', (all) => all.filter((e) => /sticky|fixed/.test(getComputedStyle(e).position) && !e.closest('dialog')).map((e) => e.className));
         is(!stuck.length, `${p}: ${stuck.join()}`);
@@ -207,81 +208,29 @@ const groups = {
     await context.close();
   },
 
+  /** The first screen: the name, what the studio does, and a picture of each of the four things it does. */
   async hero(check) {
-    const { page, context, log } = await open('/', { init: () => {
-      window.hits = [];
-      new MutationObserver((list) => list.forEach((m) => m.attributeName === 'data-hit' && 'hit' in m.target.dataset && window.hits.push(m.target.dataset.letter)))
-        .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-hit'] });
-    } });
-    const lit = () => page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] [data-letter]')].filter((p) => 'lit' in p.dataset).length);
-    await check('the live keyboard takes the place of the picture', async () => {
-      await page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
-      same(await page.locator('canvas').count(), 1, 'canvases');
-    });
-    await check('it types the name, and then rests', async () => {
-      await until(async () => (await lit()) === 10, 'not all letters are lit');
-      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
-    });
-    await check('the visitor types on it, and letters of the name answer', async () => {
-      await page.keyboard.down('KeyF');
-      await page.keyboard.down('Shift');
-      await until(async () => (await keys(page)).held.sort().join() === 'F,LShift', 'not held');
-      await page.keyboard.up('KeyF');
-      await page.keyboard.up('Shift');
-      await until(async () => (await keys(page)).held.length === 0, 'still held');
-      const hits = await page.evaluate(() => [...new Set(window.hits)]);
-      same(hits.join(), '5', 'letters that flashed');
-    });
-    await check('keys give way under the mouse, and a click counts as typing', async () => {
-      const seen = new Set();
-      for (let x = 340; x < 1120; x += 52) {
-        await page.mouse.move(x, 395 + (x - 340) * 0.2);
-        await page.waitForTimeout(30);
-        (await keys(page)).held.forEach((k) => seen.add(k));
-      }
-      is(seen.size >= 8, `only ${[...seen].join(' ')}`);
-      same((await page.evaluate(() => window.hits.length)) > 0 && (await page.evaluate(() => [...new Set(window.hits)].join())), '5', 'hovering made letters flash');
-      await page.mouse.down();
-      await page.mouse.up();
-      await page.mouse.move(700, 880);
-      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
-    });
-    await check('the first button leads to the work', async () => {
-      await page.locator('main header').getByRole('link', { name: 'See our work' }).click();
-      await until(async () => { const b = await page.getByRole('heading', { name: 'Work', exact: true }).boundingBox(); return b.y > 60 && b.y < 500; }, 'the heading is not on screen');
+    const { page, context, log } = await open('/');
+    const spots = () => page.$$eval('main header svg, main header h1, main header p, main header li', (all) => all.filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(' '); }).join(' | '));
+    await check('nothing on it moves or jumps while the page wakes up', async () => {
+      const before = await spots();
+      await page.waitForTimeout(2500);
+      same(await spots(), before, 'positions');
+      same(await page.locator('main header canvas, main header video').count(), 0, 'live pictures');
     });
     await check('no errors, no other hosts', async () => {
       is(!log.errors.length, log.errors.join(' | '));
       is(!log.hosts.size, [...log.hosts].join());
     });
     await context.close();
-
-    // the still picture and the live keyboard have to look the same, or the first screen jumps
-    const { createHash } = await import('node:crypto');
-    const sharp = (await import('sharp')).default;
-    for (const [size, touch] of [[[1440, 900], false], [[1366, 657], false], [[390, 844], true]])
-      await check(`nothing jumps when the live keyboard arrives at ${size.join(' × ')}`, async () => {
-        const [still, live] = await Promise.all([open('/', { size, touch, graphics: false, wait: 1500 }), open('/', { size, touch, wait: 600 })]);
-        await live.page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
-        await live.page.waitForTimeout(2600);
-        const shots = await Promise.all([still, live].map(({ page: p }) => p.addStyleTag({ content: '[class*="_live"]{visibility:hidden!important}' }).then(() => p.screenshot())));
-        const [a, b] = await Promise.all(shots.map((x) => sharp(x).removeAlpha().resize(Math.round(size[0] / 5)).blur(1.2).raw().toBuffer()));
-        is(createHash('md5').update(a).digest('hex') !== createHash('md5').update(b).digest('hex'), 'compared a picture with itself');
-        let sum = 0;
-        for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
-        const mean = sum / a.length;
-        is(mean < 3, `mean difference ${mean.toFixed(2)} of 255`);
-        await Promise.all([still.context.close(), live.context.close()]);
-        return `mean difference ${mean.toFixed(2)} of 255`;
-      });
   },
 
   async home(check) {
     const { page, context, log } = await open('/');
     const apart = () => figure(page, /^(Take it apart|Put it together)$/);
     await check('VANTA comes apart once, when it is seen, and its button puts it together', async () => {
-      await page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
       await bring(page, '#work [class*="_figure"]');
+      await page.waitForSelector('#work [data-live] canvas', { timeout: 20_000 });
       await until(async () => (await keys(page)).t > 20.9, 'it stays closed');
       const button = page.getByRole('button', { name: 'Put it together' });
       await button.click();
@@ -294,8 +243,6 @@ const groups = {
     await check('there is one live keyboard, wherever the visitor is', async () => {
       same(await page.locator('[data-live]').count(), 1, 'live pictures');
       is(await page.locator('#work [data-live]').count(), 'it is not in the work');
-      // the first screen keeps the last picture of it
-      same(await page.locator('main header canvas').count(), 1, 'pictures left on the first screen');
       is(apart, '');
     });
     await check('it is put away when nobody looks', async () => {
@@ -303,9 +250,12 @@ const groups = {
       await page.waitForTimeout(2700);
       same(await page.evaluate(() => document.querySelector('#work [data-live]') === null || document.querySelector('#work canvas').width <= 1), true, 'still drawing');
     });
-    await check('back on the first screen it is there again', async () => {
-      await to(page, 0);
-      await until(async () => (await page.locator('main header [data-live] canvas').count()) === 1 && (await keys(page)).t === 6.75, 'not back');
+    await check('back at the work it is there again, as it was left', async () => {
+      await bring(page, '#work [class*="_figure"]');
+      await until(async () => (await page.locator('#work [data-live] canvas').count()) === 1 && (await keys(page)).t > 20.9, 'not back');
+      same(await page.locator('#work canvas').count(), 1, 'a picture of it lies on top');
+      await page.getByRole('button', { name: 'Put it together' }).click();
+      await until(async () => (await keys(page)).t < 17.3, 'its button does nothing');
     });
     await check('MARGIN shows itself in use, and can be paused', async () => {
       await bring(page, '#work [class*="_window"]');
@@ -315,8 +265,8 @@ const groups = {
       await until(() => v.evaluate((e) => e.paused), 'still playing');
       is(await page.locator('#work').getByRole('button', { name: 'Play' }).isVisible(), 'no way to go on');
     });
-    await check('both projects open from their buttons', async () => {
-      for (const [name, path] of [['VANTA K75 HE', '/work/vanta'], ['MARGIN', '/work/margin']]) same(await page.getByRole('link', { name: `See the project ${name}` }).getAttribute('href'), path, name);
+    await check('every project opens from its button', async () => {
+      for (const [name, path] of PROJECTS) same(await page.getByRole('link', { name: `See the project ${name}` }).getAttribute('href'), path, name);
       is(/index\.html$/.test(await page.locator('#work').getByRole('link', { name: /Try the demo/ }).getAttribute('href')), 'no demo');
     });
     await check('the showreel plays, pauses and opens large', async () => {
@@ -338,7 +288,7 @@ const groups = {
     });
     await check('all four services are open to read, each with a way to ask', async () => {
       await bring(page, '#services');
-      for (const t of ['Interactive websites', '3D product visualization', 'Product animation', 'Digital experiences']) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
+      for (const t of SERVICES) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
       for (const t of ['WebGL development', 'Hard-surface modeling', 'Launch films', 'Interactive product demos']) is(await page.getByText(t, { exact: true }).isVisible(), `${t} hidden`);
       same(await page.locator('#services').getByRole('link', { name: /Ask about this/ }).count(), 4, 'links');
     });
@@ -404,7 +354,7 @@ const groups = {
       await to(page, 0);
       await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Work' }).click();
       await page.waitForURL('**/#work');
-      await until(async () => { const b = await page.getByRole('heading', { name: 'Work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
+      await until(async () => { const b = await page.getByRole('heading', { name: 'Our work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
     });
     await check('a service link arrives with its box ticked', async () => {
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -427,6 +377,23 @@ const groups = {
       await page.getByRole('button', { name: 'Turn it' }).click();
       await until(async () => a !== (await pin()), 'the pin did not move');
     });
+    await check('the pin stays on the model when the window changes', async () => {
+      // where the pin is, as a share of the model's width
+      const share = () => page.evaluate(() => { const [p, m] = ['[class*="modelPin"]', '[class*="_stage"]'].map((q) => document.querySelector(q).getBoundingClientRect()); return (p.left - m.left) / m.width; });
+      // "Turn it" was pressed before this: wait until the model rests
+      let last = NaN;
+      await until(async () => { const x = last; await page.waitForTimeout(700); last = await share(); return Math.abs(last - x) < 0.001; }, 'the model keeps turning');
+      const before = last;
+      const near = async () => Math.abs((await share()) - before) < 0.12;
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await until(near, 'the model rests, and the pin stays behind');
+      await to(page, 0);
+      await page.waitForTimeout(400);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await until(near, 'the model is out of sight, and the pin stays behind');
+      same(await overflow(page), 0, 'sideways overflow');
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await check('the comparison works from the keyboard and with the pointer', async () => {
       const line = page.getByRole('slider', { name: /Compare Version 01/ });
       await line.focus();
@@ -472,6 +439,19 @@ const groups = {
       await until(async () => (await keys(page)).held.join() === 'B', 'not held');
       await page.keyboard.up('KeyB');
       await until(async () => (await keys(page)).held.length === 0, 'still held');
+    });
+    await check('its keys give way under the mouse', async () => {
+      const box = await figure(page, 'Switch it on').boundingBox();
+      const seen = new Set();
+      for (let i = 0; i <= 24; i++) {
+        // along the board, from the upper left to the lower right
+        await page.mouse.move(box.x + box.width * (0.24 + 0.022 * i), box.y + box.height * (0.42 + 0.009 * i));
+        await page.waitForTimeout(30);
+        (await keys(page)).held.forEach((k) => seen.add(k));
+      }
+      is(seen.size >= 8, `only ${[...seen].join(' ')}`);
+      await page.mouse.move(2, 2);
+      await until(async () => (await keys(page)).held.length === 0, 'a key stays down');
     });
     await check('the switch opens when it is seen, and can be pressed', async () => {
       await bring(page, figure(page, 'Press the key'));
@@ -679,7 +659,7 @@ const groups = {
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(600);
       const stops = [];
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 30; i++) {
         await page.keyboard.press('Tab');
         await page.waitForTimeout(40);
         stops.push(await page.evaluate(() => {
@@ -693,7 +673,7 @@ const groups = {
       is(!hidden.length, `not to be seen: ${hidden.join(', ')}`);
       is(stops.every((s) => s.marked), `not marked: ${stops.filter((s) => !s.marked).map((s) => s.name).join(', ')}`);
       const names = stops.map((s) => s.name).join(' > ');
-      const order = ['See our work', 'See the project VANTA', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
+      const order = ['Interactive websites', 'Digital experiences', 'Down to the first project', 'See the project VANTA', 'See the project AUREL', 'See the project MARGIN', 'Watch it large', 'Ask about this: Interactive'].map((n) => names.indexOf(n));
       is(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), names);
     });
     await context.close();
@@ -739,6 +719,135 @@ const groups = {
     });
     await check('no errors', async () => is(!log.errors.length, log.errors.join(' | ')));
     await context.close();
+  },
+
+  /** After the first press the address is already the one of the link. The second press has to lead there as well. */
+  async again(check) {
+    const { page, context } = await open('/', { motion: 'reduce' });
+    const every = async (link, id) => {
+      for (const time of ['first', 'second', 'third']) {
+        await to(page, id === 'top' ? 3000 : 0);
+        await page.waitForTimeout(80);
+        await link.click();
+        await until(() => page.evaluate((i) => Math.abs(i === 'top' ? scrollY : document.getElementById(i).getBoundingClientRect().top) < 2, id), `the ${time} press did nothing`);
+      }
+    };
+    const bar = page.getByRole('navigation', { name: 'Main' });
+    await check('the arrow beside "Our work" leads to the first project every time, whole in the window', async () => {
+      for (const time of ['first', 'second', 'third']) {
+        await to(page, 0);
+        await page.waitForTimeout(80);
+        await page.getByRole('link', { name: /^Down to the first project/ }).click();
+        await until(async () => { const b = await page.locator('#work article').first().boundingBox(); return Math.abs(b.y - 68) < 2 && b.y + b.height <= 900; }, `the ${time} press did nothing`);
+      }
+    });
+    for (const t of SERVICES)
+      await check(`the picture "${t}" leads to that service every time`, async () => {
+        for (const time of ['first', 'second', 'third']) {
+          await to(page, 0);
+          await page.waitForTimeout(80);
+          await page.locator('main header').getByRole('link', { name: t }).click();
+          await until(async () => { const b = await page.locator('#services').getByRole('heading', { name: t }).boundingBox(); return b.y > 68 && b.y + b.height < 900; }, `the ${time} press did nothing`);
+          is((await page.locator('#services li', { has: page.getByRole('heading', { name: t }) }).boundingBox()).y >= 68, 'its picture is under the bar');
+        }
+      });
+    for (const [name, id] of [['Work', 'work'], ['Services', 'services'], ['How we work', 'process'], ['Studio', 'studio']]) await check(`"${name}" in the bar works every time`, () => every(bar.getByRole('link', { name, exact: true }), id));
+    await check('the name in the bar leads to the top every time', () => every(bar.getByRole('link', { name: 'BuildFlux, home' }), 'top'));
+    await context.close();
+  },
+
+  /** On a computer nothing is larger than what can be seen at once: pictures, films, projects with their words, the end of the page. */
+  async whole(check) {
+    const { page, context } = await open('/', { motion: 'reduce' });
+    for (const [w, h] of [[2560, 1300], [1920, 950], [1815, 841], [1536, 730], [1440, 900], [1366, 650], [1280, 720], [1024, 768]])
+      for (const p of ['/', ...PROJECTS.map(([, x]) => x)])
+        await check(`every part of ${p} fits the window at ${w} × ${h}`, async () => {
+          await page.setViewportSize({ width: w, height: h });
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          await page.waitForTimeout(250);
+          const large = await page.evaluate(() => {
+            const seen = innerHeight - document.querySelector('nav[aria-label="Main"]').offsetHeight;
+            const parts = [...document.querySelectorAll('[class*="_frame"], [class*="_box"], [class*="_window"], [class*="_phones"], figure picture, #work article, footer')].map((e) => [e.getBoundingClientRect().height, `${e.tagName} ${e.closest('article, section, figure')?.querySelector('h2, h3, figcaption')?.textContent ?? ''}`]);
+            const first = document.querySelector('main > header');
+            if (first?.offsetHeight > innerHeight + 1) parts.push([first.offsetHeight, 'the first screen']);
+            const reel = document.querySelector('#reel');
+            if (reel) {
+              const b = ['h2', '[class*="_frame"]', 'button'].map((s) => reel.querySelector(s).getBoundingClientRect());
+              parts.push([Math.max(...b.map((x) => x.bottom)) - Math.min(...b.map((x) => x.top)), 'the showreel with its title and buttons']);
+            }
+            return parts.filter(([high]) => high > seen + 1).map(([high, what]) => `${what} (${Math.round(high)} of ${seen})`);
+          });
+          is(!large.length, large.join(', '));
+        });
+    await context.close();
+  },
+
+  /** No picture is shown larger than the file that was loaded for it, unless there is no larger one. */
+  async sharp(check) {
+    for (const [size, scale] of [[[1815, 841], 1], [[1440, 900], 1], [[1440, 900], 2], [[1920, 1080], 1], [[390, 844], 3]]) {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      for (const p of PAGES.filter((x) => x !== '/contact'))
+        await check(`the pictures of ${p} are sharp at ${size.join(' × ')}, ${scale} pixels per point`, async () => {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          const soft = await page.evaluate(async () => {
+            const bad = [];
+            for (const e of document.querySelectorAll('main picture img')) {
+              if (!e.checkVisibility()) continue;
+              e.scrollIntoView({ block: 'center', behavior: 'instant' });
+              await e.decode().catch(() => {});
+              const width = (url) => +url.match(/-(\d+)\.\w+$/)?.[1];
+              const all = [...e.parentElement.querySelectorAll('source')].filter((x) => !x.media || matchMedia(x.media).matches)[0].srcset.split(', ').map((x) => width(x.split(' ')[0]));
+              const r = e.getBoundingClientRect();
+              const file = width(e.currentSrc);
+              // it covers its box, so the longer side decides
+              const shape = e.naturalWidth / e.naturalHeight;
+              const needed = Math.max(r.width, getComputedStyle(e).objectFit === 'cover' ? r.height * shape : 0) * devicePixelRatio;
+              if (file < needed * 0.97 && file < Math.max(...all)) bad.push(`${e.currentSrc.split('/').pop()} for ${Math.round(needed)}`);
+            }
+            return bad;
+          });
+          is(!soft.length, soft.join(', '));
+        });
+      await context.close();
+    }
+  },
+
+  /** Nothing is ever read through the bar at the top, wherever the page is. */
+  async bar(check) {
+    for (const [w, h] of [[1815, 841], [390, 844]]) {
+      const { page, context } = await open('/', { size: [w, h], motion: 'reduce' });
+      for (const p of [...PAGES, '/nowhere'])
+        await check(`the bar has a ground, and can be read, all the way down ${p} at ${w} × ${h}`, async () => {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          await page.addStyleTag({ content: 'nav[aria-label="Main"]{transition:none!important}' });
+          const bad = await page.evaluate(async () => {
+            const bar = document.querySelector('nav[aria-label="Main"]');
+            const parse = (c) => c.match(/[\d.]+/g).map(Number);
+            const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+            const found = [];
+            for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 137) {
+              scrollTo({ top: y, behavior: 'instant' });
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const { backgroundColor, color } = getComputedStyle(bar);
+              const [ground, text] = [parse(backgroundColor), parse(color)];
+              const [a, b] = [light(ground), light(text)].sort((x, z) => z - x);
+              if ((ground[3] ?? 1) < 0.99) found.push(`${y}: ground ${backgroundColor}`);
+              else if ((a + 0.05) / (b + 0.05) < 7) found.push(`${y}: ${color} on ${backgroundColor}`);
+            }
+            return found;
+          });
+          is(!bad.length, `${bad.length} places, first ${bad[0]}`);
+        });
+      await check(`on the home page the bar goes with the section behind it at ${w} × ${h}`, async () => {
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        for (const [id, ground] of [['work', 'dark'], ['project-aurel', 'light'], ['project-margin', 'dark'], ['services', 'light']]) {
+          await page.evaluate((i) => scrollTo({ top: document.getElementById(i).getBoundingClientRect().top + scrollY + 10, behavior: 'instant' }), id);
+          await until(async () => (await page.locator('nav[aria-label="Main"]').getAttribute('data-ground')) === ground, `not ${ground} at ${id}`);
+        }
+      });
+      await context.close();
+    }
   },
 
   /** Large type has large invisible boxes. They must not lie on a link. */
@@ -811,57 +920,38 @@ const groups = {
     await context.close();
   },
 
-  /** On the first screen, words stand on a picture. They must not stand on the product, or on each other. */
+  /** On the first screen nothing lies on anything else, and nothing is cut off, in windows of any shape. */
   async collisions(check) {
     const { page, context } = await open('/', { graphics: false });
-    // the invitation belongs to the live keyboard, and has to have room as well
-    await page.addStyleTag({ content: '[class*="_live"]{visibility:visible!important}' });
-    for (const [w, h] of [[2560, 1440], [1920, 1080], [1920, 940], [1536, 730], [1440, 900], [1366, 657], [1280, 800], [1024, 768], [1024, 1366], [768, 1024], [430, 932], [390, 844], [390, 664], [375, 812], [360, 640], [320, 568]]) {
+    for (const [w, h] of [[2560, 1440], [1920, 1080], [1920, 940], [1815, 841], [1536, 730], [1440, 900], [1366, 657], [1366, 560], [1280, 800], [1024, 768], [1024, 1366], [844, 390], [768, 1024], [430, 932], [390, 844], [390, 664], [375, 812], [360, 640], [320, 568]]) {
       await check(`the first screen at ${w} × ${h}`, async () => {
         await page.setViewportSize({ width: w, height: h });
         await to(page, 0);
         await page.waitForTimeout(200);
-        const found = await page.evaluate(async () => {
+        const found = await page.evaluate(() => {
           const hero = document.querySelector('main header');
-          const wall = hero.querySelector('[class*="_wall"]');
-          const { width: W, height: H } = hero.getBoundingClientRect();
-          // the mask knows where the keyboard is
-          const style = getComputedStyle(wall);
-          const img = new Image();
-          img.src = style.maskImage.match(/url\("?([^")]+)/)[1];
-          await img.decode();
-          const c = Object.assign(document.createElement('canvas'), { width: 400, height: Math.round((400 * img.height) / img.width) });
-          const g = c.getContext('2d', { willReadFrequently: true });
-          g.drawImage(img, 0, 0, c.width, c.height);
-          const a = g.getImageData(0, 0, c.width, c.height).data;
-          const still = hero.querySelector('picture img').getBoundingClientRect();
-          const [across, middle] = [still.left + still.width / 2, still.top + still.height / 2 - hero.getBoundingClientRect().top];
-          const scale = style.maskSize === 'cover' ? Math.max(W / img.width, H / img.height) : still.width / img.width;
-          const board = (x, y) => {
-            const u = Math.floor((((x - across) / scale + img.width / 2) / img.width) * c.width);
-            const v = Math.floor((((y - middle) / scale + img.height / 2) / img.height) * c.height);
-            return u >= 0 && v >= 0 && u < c.width && v < c.height && a[(v * c.width + u) * 4 + 3] < 128;
-          };
-          const lines = (e) => {
+          const whole = hero.getBoundingClientRect();
+          // the words themselves. Letters are lower than the box they stand in
+          const words = (e) => {
             const r = document.createRange();
             r.selectNodeContents(e);
-            // letters are lower than the box they stand in
             return [...r.getClientRects()].filter((b) => b.width > 1).map((b) => [b.left, b.top + b.height * 0.18, b.right, b.bottom - b.height * 0.14]);
           };
-          const texts = { headline: lines(hero.querySelector('h1')), text: lines(hero.querySelector('h1 + div p')), buttons: [...hero.querySelectorAll('h1 + div a')].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }), invitation: [...hero.querySelectorAll('[class*="_live"] span')].filter((e) => e.checkVisibility()).flatMap(lines) };
-          const name = [...hero.querySelectorAll('svg')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((b) => [b.left, b.top, b.right, b.bottom]);
-          const bad = [];
+          const box = (e) => { const b = e.getBoundingClientRect(); return [[b.left, b.top, b.right, b.bottom]]; };
+          const seen = (q) => [...hero.querySelectorAll(q)].filter((e) => e.checkVisibility());
+          const all = [['bar', box(document.querySelector('nav[aria-label="Main"]'))], ...seen('svg').map((e) => ['name', box(e)]), ['headline', words(hero.querySelector('h1'))], ['text', words(hero.querySelector('p'))],
+            ...seen('li').flatMap((li, i) => [[`picture ${i + 1}`, box(li.querySelector('picture'))], ...[...li.querySelectorAll('strong, a > span')].filter((e) => e.checkVisibility()).map((e) => [`words ${i + 1}`, words(e)])])];
           const hit = (p, q) => p[0] < q[2] - 1 && q[0] < p[2] - 1 && p[1] < q[3] - 1 && q[1] < p[3] - 1;
-          const all = Object.entries({ ...texts, name });
+          const bad = [];
           for (const [i, [n, boxes]] of all.entries()) {
             for (const [m, others] of all.slice(i + 1)) if (boxes.some((p) => others.some((q) => hit(p, q)))) bad.push(`${n} on ${m}`);
-            if (n === 'name') continue;
-            if (boxes.some(([l, t, r, b]) => { for (let x = l; x <= r; x += 4) for (let y = t; y <= b; y += 4) if (board(x, y)) return true; return false; })) bad.push(`${n} on the keyboard`);
+            if (n !== 'bar' && boxes.some((b) => b[0] < whole.left - 1 || b[2] > whole.right + 1 || b[3] > whole.bottom + 1)) bad.push(`${n} is cut off`);
           }
-          return { bad, texts: Object.values(texts).map((t) => t.length > 0).join(), board: board(W / 2, H / 2 - H * 0.04) || board(W * 0.4, H * 0.4) };
+          const low = seen('picture').map((e) => Math.round(e.getBoundingClientRect().height)).filter((x) => x < 72);
+          if (low.length) bad.push(`pictures only ${low.join(', ')} px high`);
+          return { bad, count: `${seen('svg').length} name, ${seen('picture').length} pictures, ${all.every(([, b]) => b.length > 0)}` };
         });
-        is(found.board, 'the keyboard was not found');
-        is(/^true,true,true/.test(found.texts), 'texts were not found');
+        same(found.count, '1 name, 4 pictures, true', 'found');
         is(!found.bad.length, found.bad.join(', '));
       });
     }
@@ -875,10 +965,6 @@ const groups = {
       for (const id of ['work', 'reel', 'services', 'process', 'studio']) await bring(page, `#${id}`, 250);
       const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length + [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
       same(n, 0, 'running animations');
-    });
-    await check('the name is complete', async () => {
-      await to(page, 0);
-      same(await page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length), 0, 'dark letters');
     });
     await check('the keyboard can still be taken apart', async () => {
       await page.getByRole('button', { name: 'Take it apart' }).click();
@@ -894,8 +980,7 @@ const groups = {
     await check('without JavaScript the home page can be read', async () => {
       const t = await off.page.locator('main').innerText();
       for (const s of TEXTS) is(t.includes(s), `missing ${s}`);
-      is(await off.page.locator('main header picture img').isVisible(), 'no picture');
-      same(await off.page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length), 0, 'dark letters');
+      for (const s of SERVICES) is(await off.page.locator('main header').getByRole('link', { name: s }).locator('img').isVisible(), `no picture of ${s}`);
     });
     await off.page.goto(`${BASE}/contact`);
     await check('without JavaScript there is still an address', async () => is(await off.page.locator('main a[href^="mailto:"]').first().isVisible(), 'none'));
@@ -907,10 +992,8 @@ const groups = {
     } });
     const weak = await open('/', { wait: 1200, graphics: false });
     for (const [what, { page, log }] of [['without WebGL', flat], ['on a computer without a graphics card', weak]])
-      await check(`${what} the pictures stay, and nobody is told to type`, async () => {
-        await until(() => page.evaluate(() => document.querySelectorAll('[data-shape="wide"] [data-lit]').length === 10), 'the name is not complete');
+      await check(`${what} the pictures stay`, async () => {
         same(await page.locator('[data-live]').count(), 0, 'live pictures');
-        is(!(await page.getByText('This keyboard is live 3D').first().isVisible()), 'it says that it is live');
         await page.getByRole('button', { name: 'Take it apart' }).click();
         await until(() => page.getByAltText(/^The keyboard taken apart/).evaluate((e) => +getComputedStyle(e.parentElement).opacity > 0.98), 'no picture of the inside');
         is(!log.errors.length, log.errors.join(' | '));
@@ -920,19 +1003,39 @@ const groups = {
   },
 
   async loading(check) {
+    for (const size of [[1440, 900], [390, 844]]) {
+      const [empty, full] = await Promise.all([true, false].map(async (block) => {
+        const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        if (block) await page.route(/\.(avif|webp)$/, (r) => r.abort());
+        return { page, context };
+      }));
+      for (const p of PAGES)
+        await check(`nothing on ${p} jumps when the pictures arrive, at ${size.join(' × ')}`, async () => {
+          const [a, b] = await Promise.all([empty, full].map(async ({ page }) => {
+            await page.goto(BASE + p, { waitUntil: 'load' });
+            for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += size[1]) { await to(page, y); await page.waitForTimeout(60); }
+            await page.evaluate(() => document.fonts.ready);
+            return page.evaluate(() => [...document.querySelectorAll('main section, main article, main figure, main li, footer')].map((e) => `${e.id || e.className.split(' ')[0] || e.tagName} ${Math.round(e.getBoundingClientRect().top + scrollY)}`));
+          }));
+          // shapes are written with rounded sizes, which makes a pixel of difference here and there
+          const top = (x) => +x?.split(' ').at(-1);
+          const moved = b.filter((x, i) => !(Math.abs(top(x) - top(a[i])) <= 2));
+          is(b.length === a.length && !moved.length, `${moved.length} places, first ${moved[0]}, before ${a[b.indexOf(moved[0])]}`);
+        });
+      await Promise.all([empty.context.close(), full.context.close()]);
+    }
     let release;
     const held = new Promise((r) => (release = r));
     const slow = await open('/', { wait: 700, chunks: async (route) => { await held; await route.continue().catch(() => {}); } });
-    const dark = (page) => page.evaluate(() => [...document.querySelectorAll('[data-shape="wide"] path')].filter((p) => +getComputedStyle(p).fillOpacity < 1).length);
     await check('before the scripts arrive the first screen is complete', async () => {
       is(await slow.page.getByRole('heading', { level: 1 }).isVisible(), 'no headline');
-      is(await slow.page.locator('main header picture img').evaluate((e) => e.complete && e.naturalWidth > 0), 'no picture');
-      is(await slow.page.locator('main header').getByRole('link', { name: 'See our work' }).isVisible(), 'no button');
+      is(await slow.page.locator('main header picture img').evaluateAll((all) => all.length === 4 && all.every((e) => e.complete && e.naturalWidth > 0)), 'a picture is missing');
     });
-    await check('the name does not wait for them longer than three seconds', async () => until(async () => (await dark(slow.page)) === 0, 'it stays dark'));
     await check('and when they do arrive, the keyboard comes alive', async () => {
       release();
-      await slow.page.waitForSelector('main header [data-live] canvas', { timeout: 20_000 });
+      await bring(slow.page, '#work [class*="_figure"]');
+      await slow.page.waitForSelector('#work [data-live] canvas', { timeout: 20_000 });
     });
     await slow.context.close();
 
@@ -949,7 +1052,7 @@ const groups = {
 
   async axe(check) {
     const source = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
+    for (const [path, motion, places] of [['/', 'no-preference', ['main header', '#work', '#reel', '#services', '#process', 'footer']], ['/', 'reduce', ['main']], ['/work/vanta', 'no-preference', ['main', 'main [aria-pressed]']], ['/work/vanta', 'reduce', ['main']], ['/work/aurel', 'no-preference', ['main']], ['/work/margin', 'no-preference', ['main', '[aria-labelledby="live-title"]']], ['/contact', 'reduce', ['main']], ['/nowhere', 'reduce', ['main']]]) {
       const { page, context } = await open(path, { motion, wait: 1500 });
       await page.evaluate(source);
       for (const place of places)

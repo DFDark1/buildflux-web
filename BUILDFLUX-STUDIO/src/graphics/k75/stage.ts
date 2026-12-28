@@ -152,7 +152,8 @@ export class Keyboard {
     this.stopSize = onResize(place.el, () => {
       this.fit();
       this.draw();
-      if (this.canvas.parentElement === place.el) return;
+      if (place.el.dataset.live !== undefined) return;
+      // also when it comes back to the place it left last: its own copy lies on top of it there
       place.el.append(this.canvas);
       place.el.querySelectorAll('canvas').forEach((c) => c !== this.canvas && c.remove());
       place.el.dataset.live = '';

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Spring, clamp } from '@/animations/math';
 import { onTick } from '@/animations/ticker';
-import { Picture } from '@/components/Picture';
+import { Picture, wholeSizes } from '@/components/Picture';
 import type { Art } from '@/content/types';
 import { useMotion } from '@/hooks/useMotion';
 import styles from './Compare.module.css';
@@ -70,8 +70,8 @@ export function Compare({ before, after, labels }: { before: Art; after: Art; la
         }}
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && follow(e)}
       >
-        <Picture src={after.src} alt={after.alt} className={styles.layer} />
-        <Picture src={before.src} alt={before.alt} className={`${styles.layer} ${styles.before}`} />
+        <Picture sizes={wholeSizes(16 / 9, 116, '120vw')} src={after.src} alt={after.alt} className={styles.layer} />
+        <Picture sizes={wholeSizes(16 / 9, 116, '120vw')} src={before.src} alt={before.alt} className={`${styles.layer} ${styles.before}`} />
         <span className={`${styles.label} ${styles.left}`}>{labels[0]}</span>
         <span className={`${styles.label} ${styles.right}`}>{labels[1]}</span>
         <span className={styles.line} aria-hidden="true">

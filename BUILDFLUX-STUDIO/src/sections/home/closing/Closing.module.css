@@ -76,6 +76,31 @@
     text-underline-offset: 0.3em;
   }
 }
+/* on a computer everything from here to the bottom is seen at once */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .invite {
+    padding-block: clamp(28px, 12svh - 34px, 96px) clamp(20px, 9svh - 28px, 64px);
+  }
+  .line {
+    font-size: clamp(3.1rem, min(11.3vw, 15svh), 7.75rem);
+  }
+  .ask {
+    margin-top: clamp(24px, 4.6svh, 44px);
+  }
+  .start {
+    min-height: 64px;
+    font-size: 2rem;
+  }
+  .links {
+    padding-bottom: clamp(10px, 2svh, 24px);
+  }
+  .name {
+    height: clamp(84px, min(24vw, 36svh - 84px), 320px);
+  }
+  .footer {
+    padding-bottom: clamp(16px, 3svh, 36px);
+  }
+}
 @media (max-width: 699px) {
   .line {
     font-size: 12vw;

@@ -9,12 +9,12 @@ import styles from './Services.module.css';
 export function Services() {
   return (
     <section id="services" className={styles.section} data-scheme="light" aria-labelledby="services-title">
-      <Heading id="services-title" title={servicesIntro.title}>
+      <Heading id="services-title" title={servicesIntro.title} strong>
         {servicesIntro.text}
       </Heading>
       <ul className={styles.list}>
         {services.map((s) => (
-          <li key={s.id} style={{ '--focus-at': s.picture.focus ?? '50% 50%' } as React.CSSProperties}>
+          <li key={s.id} id={s.id} style={{ '--focus-at': s.picture.focus ?? '50% 50%' } as React.CSSProperties}>
             {s.film ? <Film bare className={styles.film} src={s.film} ratio={8 / 5} poster={s.picture} /> : <Picture src={s.picture.src} alt={s.picture.alt} sizes="(max-width: 699px) 100vw, 50vw" className={styles.picture} />}
             <h3 className="wide">{s.title}</h3>
             <p>{s.text}</p>

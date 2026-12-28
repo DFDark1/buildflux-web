@@ -1,0 +1,8 @@
+# 200 MB each, over GitHub's limit of 100 MB per file. scripts/assembly/build_master.py builds the master again.
+blender/scenes/AUREL_H1_master.blend
+blender/checkpoints/*.blend
+
+# Temporary files
+*.blend[0-9]*
+__pycache__/
+*.pyc

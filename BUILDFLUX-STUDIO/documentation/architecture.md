@@ -15,8 +15,13 @@ src/
   utilities/    checking a brief and turning it into an email
 creative/       scripts and Blender scenes that made the pictures, the logo files and the reel
 tests/          unit and browser tests
-public/live/margin/   the finished MARGIN website, unchanged
+public/live/margin/   the finished MARGIN website, with one correction (see below)
 ```
+
+**The correction in the MARGIN copy.** In its closing scene the headline stayed visible when a visitor scrolled back up, and covered the
+pictures that return. It now fades out below 47 % of the scene and comes back on the way down. The change was made in the built files,
+because the source of MARGIN is not in this repository. Carry it over to the source before copying a new build with `margin-assets.mjs`,
+otherwise the overlap is back.
 
 ## Pages
 
@@ -36,7 +41,11 @@ Around them:
 - `camera.ts` turns such a view into a camera for a window of any shape.
 - `keys.ts` knows which key is where on the board and which key of the visitor's keyboard belongs to it. Typing is followed, never intercepted: the page still gets every key press, and text fields are left alone.
 
-`components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest. `sections/home/hero/HeroLive.tsx` is the first screen, where the keyboard types the name. The wall with the letters is cut out where the keyboard stands, with a mask from the same renderer.
+`components/KeyboardFigure.tsx` is one animation in one picture. It plays once when more than half of it is on screen, and its buttons do the rest.
+
+## The first screen
+
+`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in four proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, up to 8:5. Their texts and files come from `content/services.ts`, so a service has the same name and picture in both places.
 
 ## Motion
 
@@ -46,7 +55,7 @@ Around them:
 
 ## Navigation bar
 
-It stays at the top. On a page that begins with something marked `data-over` it has no ground of its own until that is out of sight. On the home page it marks the section on screen. Its ground is 0.4% transparent on purpose: under a fully opaque bar, Chrome 159 leaves out the wrong end of a WebGL picture.
+It stays at the top and always has a ground of its own, so nothing is read through it. On the home page, which begins dark (`data-over`), the ground is dark or light like the section behind it. On all other pages it is paper. On the home page it also marks the section on screen. Its ground is 0.4% transparent on purpose: under a fully opaque bar, Chrome 159 leaves out the wrong end of a WebGL picture.
 
 Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons take their hover colours from that.
 
@@ -58,6 +67,7 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | --- | --- |
 | `vanta-assets.mjs` | all pictures of VANTA, from its approved renders, `creative/scenes/vanta.py` (Blender) and the live keyboard |
 | `vanta-steps.mjs` | the line drawing and the formats for "How we work" |
+| `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
 | `model.mjs` | the still of MARGIN's 3D model |
 | `share.mjs` | the pictures shown when a page is shared |
