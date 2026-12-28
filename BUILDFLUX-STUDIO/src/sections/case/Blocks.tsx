@@ -55,7 +55,7 @@ function Part({ block, place, first = false }: { block: Block; place: Place; fir
         <>
           {block.title && <Text title={block.title} body={block.body} hint={block.hint} place={place} />}
           <div data-after-text>
-            <KeyboardFigure show={block.show} />
+            <KeyboardFigure show={block.show} first={first} />
           </div>
         </>
       );
@@ -90,7 +90,7 @@ function Part({ block, place, first = false }: { block: Block; place: Place; fir
     case 'custom': {
       const Custom = custom[block.id];
       if (!Custom) throw new Error(`No custom block named "${block.id}"`);
-      return <Custom />;
+      return <Custom first={first} />;
     }
   }
 }

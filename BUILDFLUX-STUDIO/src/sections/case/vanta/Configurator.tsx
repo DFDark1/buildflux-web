@@ -41,7 +41,7 @@ function Swatches({ name, title, options, chosen, onChoose }: { name: string; ti
  * VANTA in the colours of the visitor. The keyboard is live: it can be turned, opened and typed on.
  * Without motion or a graphics card there are pictures of the three finished versions instead.
  */
-export function Configurator() {
+export function Configurator({ first: early = false }: { /** the visitor sees it first */ first?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const keyboard = useRef<OnPage | null>(null);
   const steer = useRef<{ to(spot: Spot): void; open(on: boolean): void }>({ to() {}, open() {} });
@@ -177,7 +177,7 @@ export function Configurator() {
   return (
     <section id={PLACE} className={styles.configurator} data-scheme="dark" data-pictures={pictures || undefined} data-after-text aria-label="Make your own keyboard">
       <div className={styles.frame}>
-        <Picture src="vanta/from-colours" tall="vanta/from-colours-tall" tallQuery={PHONE} alt={`${figures.colours.alt} ${editions[0].name}.`} className={styles.before} />
+        <Picture src="vanta/from-colours" tall="vanta/from-colours-tall" tallQuery={PHONE} alt={`${figures.colours.alt} ${editions[0].name}.`} first={early} className={styles.before} />
         {editions.map((e, i) => (
           <Picture key={e.name} src={e.picture} alt={pictures && i === edition ? `${figures.colours.alt} ${e.name}.` : ''} sizes={`${PHONE} 222vw, 75vw`} className={styles.finished} style={{ opacity: i === edition ? 1 : 0 }} />
         ))}

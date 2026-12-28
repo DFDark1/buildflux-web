@@ -19,9 +19,7 @@ import data from './scene.json';
 export interface Place {
   el: HTMLElement;
   view: View;
-  /** 0 Obsidian, 1 Chalk, 2 Cobalt */
-  edition: number;
-  /** colours that the visitor put together, instead of an edition */
+  /** the colours that the visitor put together. Without them it is Obsidian */
   look?: Look;
   /** the live keyboard has come, or gone */
   onLive?(live: boolean): void;
@@ -67,8 +65,8 @@ export class Keyboard {
   private last = 0;
   private times: number[] = [];
   private slow = 0;
-  /** the edition, or the look, that is on or on its way */
-  private worn: number | string = 0;
+  /** the look that is on or on its way. Nothing: Obsidian */
+  private worn = '';
   /** the colours of the three editions as they came with the model */
   private editions?: Float32Array;
   /** how many stops darker the picture is for light colours: before the last change, and after it */
@@ -186,10 +184,10 @@ export class Keyboard {
     }
     // A look of its own is written over Chalk or Cobalt, whichever is not on. Obsidian is what the film
     // falls back to, so it always stays. The next place gets the colours of the editions back
-    const to = place.look ? (product.paint?.to === 1 ? 2 : 1) : place.edition;
+    const to = place.look ? (product.paint?.to === 1 ? 2 : 1) : 0;
     place.look?.colours.forEach((v, i) => (ways[9 * Math.floor(i / 3) + 3 * to + (i % 3)] = v));
     this.dim = [this.dim[1]!, place.look?.dim ?? 0];
-    this.worn = place.look?.id ?? place.edition;
+    this.worn = place.look?.id ?? '';
     product.repaint(to);
     if (atOnce) finish();
   }
@@ -226,7 +224,7 @@ export class Keyboard {
     }
     if (view !== this.drawn) this.dirty = true;
     // a colour chosen while the last one is still on its way waits for it, and makes it hurry
-    const waiting = (place.look?.id ?? place.edition) !== this.worn;
+    const waiting = (place.look?.id ?? '') !== this.worn;
     if (waiting && this.product.paint?.done !== false) this.dress(place);
     const moving = this.product.tick(waiting ? dt * 4 : dt);
     if (!this.dirty && !moving) {
@@ -279,11 +277,6 @@ export class Keyboard {
     this.fit();
     this.draw();
     return file;
-  }
-
-  /** Which colour is on, or on its way. */
-  get edition(): number {
-    return this.product.paint?.to ?? 0;
   }
 
   // -- hands ------------------------------------------------------------------------------------
@@ -340,6 +333,6 @@ export class Keyboard {
 
   /** For the browser checks. */
   get state() {
-    return { t: this.t, goal: this.place?.view.t, held: [...this.product.held.keys()].filter((i) => this.product.held[i]).map((i) => data.keys[i]!.id), edition: this.edition, worn: this.worn, view: this.place?.view, ratio: this.ratio };
+    return { t: this.t, goal: this.place?.view.t, held: [...this.product.held.keys()].filter((i) => this.product.held[i]).map((i) => data.keys[i]!.id), worn: this.worn, view: this.place?.view, ratio: this.ratio };
   }
 }

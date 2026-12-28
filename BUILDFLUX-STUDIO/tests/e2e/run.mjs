@@ -633,7 +633,7 @@ const groups = {
     });
     await check('every picture keeps its own colour, and shows what it showed before', async () => {
       await bring(page, page.locator('[class*="_figure"]', { has: page.getByRole('button', { name: /^(Take it apart|Put it together)$/ }) }).first());
-      await until(async () => (await keys(page)).t === 17.2 && (await keys(page)).worn === 0, 'the closed keyboard is not black');
+      await until(async () => (await keys(page)).t === 17.2 && (await keys(page)).worn === '', 'the closed keyboard is not black');
       await bring(page, '#make-your-own');
       await until(async () => (await keys(page)).t === 26.95 && (await keys(page)).worn === 'navy-sand-lime', 'the chosen colours are gone');
       is((await page.locator('[data-live]').count()) === 1, 'more than one live keyboard');

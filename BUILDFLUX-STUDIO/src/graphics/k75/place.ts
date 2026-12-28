@@ -31,9 +31,7 @@ export interface View {
 
 export interface OnPage {
   want(view: View): void;
-  /** 0 Obsidian, 1 Chalk, 2 Cobalt */
-  repaint(edition: number): void;
-  /** colours of its own instead of an edition */
+  /** other colours than Obsidian's */
   wear(look: Look): void;
   /** the picture as a file, this many pixels wide, or nothing if the live keyboard is not here */
   photo(width: number): Promise<Blob | null>;
@@ -68,7 +66,7 @@ export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', on
   let keyboard: Keyboard | undefined;
   let pixels = 0;
   let over = false;
-  const place: Place = { el, view: first, edition: 0, onLive, onKey, onTooSlow: () => giveUp() };
+  const place: Place = { el, view: first, onLive, onKey, onTooSlow: () => giveUp() };
   const here = () => el.dataset.live !== undefined;
 
   const close = new IntersectionObserver(
@@ -145,7 +143,6 @@ export function keyboardIn(el: HTMLElement, first: View, { near = '120% 0px', on
 
   return {
     want: (v) => (place.view = v),
-    repaint: (edition) => (place.edition = edition),
     wear: (look) => (place.look = look),
     photo: async (width) => (here() && keyboard ? keyboard.photo(width) : null),
     strike: (id, down) => keyboard?.strike(id, down),

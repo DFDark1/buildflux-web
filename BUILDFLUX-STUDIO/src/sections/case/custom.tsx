@@ -9,7 +9,7 @@ import { LiveKeyboard } from './vanta/LiveKeyboard';
 import styles from './Case.module.css';
 
 /** Blocks that only one page needs. Refer to them from a story as { type: 'custom', id }. */
-export const custom: Record<string, ComponentType> = {
+export const custom: Record<string, ComponentType<{ first?: boolean }>> = {
   'margin/mark': MarkSheet,
   'margin/places': Places,
   'margin/phones': Phones,

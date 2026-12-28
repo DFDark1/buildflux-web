@@ -17,7 +17,7 @@ const SHAPES = {
 };
 
 /** The pictures cover boxes that can be higher than wide, so what is loaded has to be wider than the box. */
-const SIZES = '(max-width: 699px) 72vw, (max-aspect-ratio: 86/100) 52vw, (min-height: 1160px) 820px, (min-width: 1650px) 700px, (min-aspect-ratio: 19/10) 30vw, 38vw';
+const SIZES = '(max-width: 699px) 66vw, (max-aspect-ratio: 86/100) 52vw, (min-height: 1160px) 820px, (min-width: 1650px) 700px, (min-aspect-ratio: 19/10) 30vw, 38vw';
 
 /**
  * Who this is, what they do, and all four things that can be ordered, at once. The pictures lead to

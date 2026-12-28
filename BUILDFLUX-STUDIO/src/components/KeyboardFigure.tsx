@@ -19,7 +19,7 @@ const COVER = `${PHONE} 222vw, 100vw`;
  * stays at its end. The buttons play it again, or take it back. The page itself does not move.
  * Without motion or a graphics card there are rendered pictures instead.
  */
-export function KeyboardFigure({ show, fade = false }: { show: FilmMoment; /** begin black at the top, on black ground */ fade?: boolean }) {
+export function KeyboardFigure({ show, fade = false, first = false }: { show: FilmMoment; /** begin black at the top, on black ground */ fade?: boolean; /** the visitor sees it first, so its picture is fetched first */ first?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const keyboard = useRef<OnPage | null>(null);
@@ -103,7 +103,7 @@ export function KeyboardFigure({ show, fade = false }: { show: FilmMoment; /** b
     <div className={styles.figure} data-scheme="dark" data-pictures={pictures || undefined} data-fade={fade || undefined}>
       <div ref={frame} className={styles.frame}>
         {/* where the animation begins, until the live keyboard is here */}
-        {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" className={layer(styles.from!)} />}
+        {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" first={first} className={layer(styles.from!)} />}
         {/* and what it is about, where there is no live keyboard */}
         <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} sizes={COVER} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
         <div ref={host} className={styles.canvas} role="img" aria-label={alt} />
