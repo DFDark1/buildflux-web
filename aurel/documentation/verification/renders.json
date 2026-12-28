@@ -1,0 +1,86 @@
+{
+ "01_Hero": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 5.7,
+  "blown_pct": 0.07,
+  "black_pct": 0.007,
+  "paper": "#E8E1D5"
+ },
+ "02_FrontSilhouette": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 5.7,
+  "blown_pct": 0.081,
+  "black_pct": 0.001,
+  "paper": "#E7E0D4"
+ },
+ "03_SideProfile": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3240,
+   4050
+  ],
+  "mb": 8.5,
+  "blown_pct": 0.238,
+  "black_pct": 0.104,
+  "paper": "#E9E1D5"
+ },
+ "04_LeatherMacro": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 6.2,
+  "blown_pct": 0.034,
+  "black_pct": 0.081,
+  "paper": "#9C8F7E"
+ },
+ "05_MechanicalMacro": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 6.3,
+  "blown_pct": 0.256,
+  "black_pct": 0.641,
+  "paper": "#484036"
+ },
+ "06_TravelPosition": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 5.9,
+  "blown_pct": 0.04,
+  "black_pct": 0.038,
+  "paper": "#DED7CD"
+ },
+ "07_ExplodedAssembly": {
+  "ok": true,
+  "matches_master": true,
+  "size": [
+   3840,
+   2160
+  ],
+  "mb": 6.2,
+  "blown_pct": 0.226,
+  "black_pct": 0.0,
+  "paper": "#F3EBDE"
+ }
+}

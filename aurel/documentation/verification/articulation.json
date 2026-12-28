@@ -1,0 +1,132 @@
+{
+ "relaxed (default)": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   169.7,
+   89.8,
+   198.8
+  ]
+ },
+ "listening, worn": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   237.0,
+   89.8,
+   183.5
+  ]
+ },
+ "folded flat": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   225.5,
+   54.2,
+   198.7
+  ]
+ },
+ "fully extended": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   153.2,
+   89.8,
+   215.8
+  ]
+ },
+ "fully retracted": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   176.4,
+   89.8,
+   195.2
+  ]
+ },
+ "folded flat, retracted": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   229.6,
+   54.2,
+   194.3
+  ]
+ },
+ "tilt +22": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   183.3,
+   89.8,
+   194.6
+  ]
+ },
+ "tilt -22": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   214.7,
+   89.8,
+   203.6
+  ]
+ },
+ "swivel -12, tilt +22": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   186.4,
+   93.2,
+   194.6
+  ]
+ },
+ "swivel 45, tilt -22": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   226.4,
+   94.9,
+   203.5
+  ]
+ },
+ "crown at 37 degrees, keys pressed": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   169.7,
+   89.8,
+   198.8
+  ]
+ },
+ "right cushion removed": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   169.7,
+   89.8,
+   198.8
+  ]
+ },
+ "exploded right cup": {
+  "ok": true,
+  "collisions": {},
+  "axis_error_mm": 0.0,
+  "size_mm": [
+   405.2,
+   89.8,
+   198.8
+  ]
+ }
+}
