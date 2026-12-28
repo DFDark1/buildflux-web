@@ -1,4 +1,4 @@
-import type { PerspectiveCamera } from 'three';
+import type { BufferGeometry, Material, Mesh, PerspectiveCamera } from 'three';
 import type { View } from './place';
 import { aim, type Cam, type Product } from './product';
 import data from './scene.json';
@@ -40,4 +40,14 @@ export function look(camera: PerspectiveCamera, v: View, cam: Cam, aspect: numbe
   for (const i of [0, 5, 8, 9] as const) m[i]! *= v.zoom ?? 1;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   camera.updateMatrixWorld();
+}
+
+/**
+ * The letters lie on the keys like a film. The light model is rounded, so on some keys, Tab for one,
+ * they are a few hundredths of a millimetre too deep. The film never looks straight down, where that
+ * can be seen, but visitors can. This draws them a tenth of a millimetre higher.
+ */
+export function raiseLetters(product: Product) {
+  const letters = product.group.getObjectByName('legends') as Mesh<BufferGeometry, Material> | undefined;
+  if (letters) letters.material.polygonOffsetUnits = -400;
 }

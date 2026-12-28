@@ -49,7 +49,7 @@ export const parts = {
     { id: 'charcoal', name: 'Charcoal', swatch: '#29292d', paint: own(0, 'alpha', 'mod', 'legend') },
     { id: 'white', name: 'White', swatch: '#d2cdc4', paint: own(1, 'alpha', 'mod', 'legend'), dim: 0.3 },
     { id: 'cobalt', name: 'Cobalt', swatch: '#1f3f90', paint: own(2, 'alpha', 'mod', 'legend') },
-    { id: 'sand', name: 'Sand', swatch: '#c3ac86', paint: keys('#c3ac86', '#8f7654', 'dark'), dim: 0.18 },
+    { id: 'sand', name: 'Sand', swatch: '#c3ac86', paint: keys('#c3ac86', '#a3875f', 'dark'), dim: 0.18 },
     { id: 'sage', name: 'Sage', swatch: '#7f8f76', paint: keys('#7f8f76', '#4a5845', 'light'), dim: 0.05 },
     { id: 'plum', name: 'Plum', swatch: '#5b3552', paint: keys('#5b3552', '#2f1a2b', 'light') },
   ],

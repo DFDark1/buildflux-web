@@ -9,7 +9,7 @@
 import { LinearSRGBColorSpace, Matrix4, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { onResize } from '@/animations/resize';
 import { onTick } from '@/animations/ticker';
-import { follow, look } from './camera';
+import { follow, look, raiseLetters } from './camera';
 import { Keys } from './keys';
 import type { Look } from './looks';
 import type { View } from './place';
@@ -103,6 +103,7 @@ export class Keyboard {
 
   private async load() {
     await this.product.load();
+    raiseLetters(this.product);
     this.scene.add(this.product.group);
     this.product.set(6.75);
     await this.renderer.compileAsync(this.scene, this.camera);

@@ -28,7 +28,9 @@ const send = async (page) => {
   await fill(page);
   await page.getByRole('button', { name: /email app/ }).click();
 };
-const press = (name) => (page) => page.getByRole('button', { name, exact: true }).click();
+const choose = async (page) => {
+  for (const name of ['Navy', 'Sand', 'Lime']) await page.getByRole('radio', { name, exact: true }).check({ force: true });
+};
 const figure = (n) => `[class*="_figure"] >> nth=${n}`;
 
 /** [name, what it shows, where, preparation]. Something lower than the window is put in its middle, otherwise its top at the top. */
@@ -42,13 +44,14 @@ const HOME = [
   ['7-services', 'Services', '#services'],
   ['8-how-we-work', 'How we work', '#process'],
   ['9-studio', 'Studio', '#studio'],
-  ['10-end', 'The end of every page', 'footer'],
+  ['10-good-to-know', 'Good to know', '#questions'],
+  ['11-end', 'The end of every page', 'footer'],
 ];
 const VANTA = [
   ['vanta-1', 'VANTA K75 HE', 'main'],
   ['vanta-2-switch', 'The switch, cut open', figure(1)],
   ['vanta-3-inside', 'What is inside', figure(2)],
-  ['vanta-4-colours', 'Three colours', figure(3), press('Cobalt')],
+  ['vanta-4-your-own', 'Make your own', '#make-your-own', choose],
   ['vanta-5-compare', 'Blender and browser', 'figure:has(input[type="range"])'],
 ];
 const AUREL = [
@@ -65,6 +68,11 @@ const MARGIN = [
   ['margin-4-compare', 'Two versions, one line', 'figure:has(input[type="range"])'],
   ['margin-5-phones', 'The product on phones', '[aria-label="MARGIN on a phone"]'],
 ];
+const SERVICES = Object.fromEntries(['interactive-websites', '3d-product-visualization', 'product-animation', 'digital-experiences'].map((s) => [`/services/${s}`, [[`service-${s}`, `The page of a service: ${s.replaceAll('-', ' ')}`, 'main']]]));
+const PORTFOLIO = [
+  ['portfolio-1', 'The portfolio for marketplaces, without an address', 'main'],
+  ['portfolio-2-end', 'It says where to answer instead', 'footer'],
+];
 const CONTACT = [
   ['contact-1', 'Start a project', 'main'],
   ['contact-2-brief', 'The brief fills in while somebody writes', 'form', fill],
@@ -75,8 +83,8 @@ const LOST = [['404', 'A page that does not exist', 'main']];
 const DESKTOP = { size: [1440, 900], scale: 2 };
 const PHONE = { size: [390, 844], scale: 2, touch: true };
 const SETS = [
-  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
-  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'main header', (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, '/contact': CONTACT, '/nowhere': LOST } },
+  { folder: 'desktop', ...DESKTOP, pages: { '/': HOME, '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, ...SERVICES, '/portfolio': PORTFOLIO, '/contact': CONTACT, '/nowhere': LOST } },
+  { folder: 'phone', ...PHONE, pages: { '/': [...HOME, ['menu', 'The menu', 'main header', (p) => p.getByRole('button', { name: 'Menu' }).tap()]], '/work/vanta': VANTA, '/work/aurel': AUREL, '/work/margin': MARGIN, ...SERVICES, '/portfolio': PORTFOLIO, '/contact': CONTACT, '/nowhere': LOST } },
   ...[[1920, 1080], [1366, 657], [1024, 768], [768, 1024], [430, 932], [375, 812], [320, 568]].map(([w, h]) => ({
     folder: 'other-sizes', prefix: `${w}x${h}-`, size: [w, h], scale: w > 1400 ? 1 : 2, touch: w < 1100,
     pages: { '/': HOME.filter(([n]) => /^(1|2|4|7|8)-/.test(n)), '/work/vanta': VANTA.slice(0, 1), '/work/aurel': AUREL.slice(0, 1), '/contact': CONTACT.slice(0, 1) },
@@ -95,8 +103,9 @@ const settle = async (page) => {
     // the same moment as half a second ago: the animation is over
     const s = k.state;
     const before = window.lastMoment;
-    window.lastMoment = s.t;
-    return s.t === before && s.t === s.goal && !s.held.length && k.product.paint?.done !== false;
+    const now = `${s.t} ${s.view?.az}`;
+    window.lastMoment = now;
+    return now === before && s.t === s.goal && !s.held.length && k.product.paint?.done !== false;
   }, null, { timeout: 25_000, polling: 500 }).catch(() => {});
   await page.waitForTimeout(900);
   await page.evaluate(() => {

@@ -1,6 +1,6 @@
 /** VANTA's keyboard for pictures: any moment of the film, any view, any size. Runs in the browser that vanta-live.mjs opens. */
 import { LinearSRGBColorSpace, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
-import { follow, look } from '../../src/graphics/k75/camera';
+import { follow, look, raiseLetters } from '../../src/graphics/k75/camera';
 import { choiceOf, lookOf } from '../../src/graphics/k75/looks';
 import type { View } from '../../src/graphics/k75/place';
 import { Product } from '../../src/graphics/k75/product';
@@ -62,5 +62,6 @@ async function draw(v: View, w: number, h: number, over = 2, keys: Record<number
 
 product.load().then(() => {
   scene.add(product.group);
+  raiseLetters(product);
   Object.assign(window, { k75: { draw } });
 });
