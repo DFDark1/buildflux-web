@@ -89,8 +89,8 @@ This is the question that ended the first version of the site. Both versions, me
 | --- | --- | --- |
 | Length of the home page | 21 screens | 10 screens |
 | Screens on which the page stands still while something happens | 11 | 0 |
-| Until the first project is named and described | 2.5 screens | 1.3 screens |
-| Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.4 screens |
+| Until the first project is named and described | 2.5 screens | 1.4 screens |
+| Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.3 screens |
 | Headings that name their section | few | all |
 
 These are counts, not proof. **Nobody outside has been asked yet.** Ten seconds with somebody who does not know BuildFlux will say more than this table.
