@@ -8,15 +8,15 @@ export const margin: Project = {
   name: 'MARGIN',
   status: 'published',
   order: 3,
-  summary: 'A tool where design teams comment on pictures, compare versions and approve them. I invented the company and built the product, so you can try it.',
+  summary: 'A tool where design teams comment on pictures, compare versions and approve them. The company is invented. The product works, and you can try it.',
   kind: 'A review tool for design teams',
-  did: 'I designed the brand and the interface, made the artwork inside it and built a demo that you can use yourself.',
+  did: 'The brand, the interface and the artwork inside it, with a demo that you can use yourself.',
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Brand identity', 'Interface design', 'Product demonstration', '3D artwork', 'Motion', 'Frontend development'],
   shows: ['digital', 'websites'],
   world: { ground: '#1a2df0', text: '#ffffff', scheme: 'dark', accent: '#caff49' },
-  card: 'margin/app-board',
+  card: { src: 'margin/app-board' },
   hero: {
     wide: { src: 'margin/ui-hero', alt: 'The MARGIN website: the headline “Feedback belongs on the work” across a cobalt picture of a steel sculpture.' },
     tall: { src: 'margin/ui-mobile-hero', alt: '' },
@@ -70,7 +70,7 @@ export const margin: Project = {
     {
       type: 'text',
       title: 'Something to review',
-      body: ['A review tool filled with placeholders proves nothing. So I also made the work inside it: an advertising campaign, packaging, a magazine and a moving logo. All of it was designed, modelled and rendered for this project.'],
+      body: ['A review tool filled with placeholders proves nothing. So the work inside it is real as well: an advertising campaign, packaging, a magazine and a moving logo. All of it was designed, modelled and rendered for this project.'],
     },
     {
       type: 'full',

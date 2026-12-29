@@ -261,10 +261,10 @@ export function Inquiry() {
             </button>
             <p id="send-note">
               {server ? (
-                <>The brief goes straight to my inbox.</>
+                <>The brief goes straight to the inbox.</>
               ) : (
                 <>
-                  This opens a new email to me with your brief in it. <strong>Nothing is sent until you press send there.</strong>
+                  This opens a new email with your brief in it. <strong>Nothing is sent until you press send there.</strong>
                 </>
               )}{' '}
               You can also write to <a href={`mailto:${inquiry.to}`}>{inquiry.to}</a>.
@@ -280,7 +280,7 @@ export function Inquiry() {
                     ? state.copied
                       ? 'Your brief is long, so it has been copied. Paste it into the email and press send.'
                       : 'Your brief is too long for some email apps. Copy it with the button above, paste it into the email and press send.'
-                    : 'The brief is already in the email. Press send there and it reaches me.'}{' '}
+                    : 'The brief is already in the email. Press send there and it is on its way.'}{' '}
                   Nothing has been sent from this page.
                 </p>
                 <p>
@@ -290,8 +290,8 @@ export function Inquiry() {
             )}
             {state.at === 'received' && (
               <>
-                <h2>I have your brief.</h2>
-                <p>I will answer by email to {brief.email}.</p>
+                <h2>Your brief has arrived.</h2>
+                <p>The answer comes by email to {brief.email}.</p>
               </>
             )}
             {state.at === 'failed' && (

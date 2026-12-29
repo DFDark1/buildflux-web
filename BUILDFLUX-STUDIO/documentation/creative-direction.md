@@ -10,27 +10,30 @@ Everything that turns, opens, lights up or changes colour is a product in a pict
 
 ## One person
 
-BuildFlux is one person, and the site is told by that person: "I", never "we", in every sentence, title, message and film description. It is said on the first screen ("BuildFlux is one person: me."), in large letters in "About me", and in the first answer under "Good to know". A unit test and the group `person` of the browser checks look for every "we", "our" and "us".
+BuildFlux is one person, and the site says so where it matters: beside the headline, as the heading of a section ("One person"), and in the first answer under "Good to know". It never says "we".
+
+It does not say "I" all the time either. For one day it did, 57 times on the home page, and it sounded forced. Now "I", "me" and "my" stand only where somebody would really say them: "I make products move.", "I do all four of these jobs myself", "I do, from the first message to the last file", "Tell me what you're building". Every other sentence is about the product or the reader. A unit test looks for every "we", "our" and "us", and the group `person` of the browser checks allows no more than six "I", "me" and "my" on a page.
 
 What the site does not say: a name, a face, where that person lives, since when they do this, or what kind of business it is. Nobody has given these facts, so nothing stands in for them.
 
 ## Rules
 
 - The first screen answers three questions: who is this, what do they do, where do I go.
-- Every section has a plain name: My work, Showreel, Services, How I work, About me, Good to know. One sentence beside it says what is in it.
+- Every section has a plain name: Recent work, Showreel, Services, How it works, One person, Good to know. One sentence beside it says what is in it.
 - A heading outweighs the pictures below it. "Services" is larger and has a line under it, because the first picture there has large words of its own.
 - Corners are a little round: 8 px on buttons and fields, up to 14 px on pictures and films. What touches the edge of the window stays straight. The two sizes are `--round` and `--round-picture`.
 - Nothing is pinned, nothing slides over anything else, and nothing appears only when the visitor scrolls to the right place.
 - A product moves once, when it is seen, for less than five seconds. After that it rests until somebody presses its button. The button says what will happen: "Take it apart", "Press the key", "Cobalt".
 - The main action of a screen is a filled vermilion button. Everything else is quieter.
 - Nothing has to be opened to be read.
-- No film begins with an empty picture, and no column stays empty beside a product. Where there is room, it says something: what I did, what one gets, what I need, which project the showreel is showing.
+- No film begins with an empty picture, and no column stays empty beside a product. Where there is room, it says something: what went into a project, what one gets, what one has to send, which project the showreel is showing.
+- A picture may lose some of its ground when it fills its place, but never a part of the product.
 - Pictures reach from one side of the page to the other. In a low window a photograph loses a little of its ground above and below. Pictures of which nothing may be cut, like a program with words in it, stay whole on a coloured panel that is as wide as the page (`ground` in the content).
 - On a computer every part is whole in the window: a project with its words, its picture and its buttons, the showreel, every picture of a case study, the end of the page. Large windows get wider margins, not larger content. The limits are `--page` and `--view` in `src/styles/tokens.css`, and the group `whole` of the browser checks watches them.
 
 ## The first screen
 
-The name across the window, "I make products move." with two sentences beside it that say who that is, and below them a picture of each of the four things that can be ordered, with its name and a few words. All of it is in the window at once, on a phone as well.
+The name across the window, "I make products move." with one sentence beside it that says who that is, and below them a picture of each of the four things that can be ordered, with its name and a few words. All of it is in the window at once, on a phone as well.
 
 Until December 2026 the live keyboard stood in front of the name. That showed one product and the brand, and visitors had to scroll to learn what BuildFlux does. The keyboard they can type on is now in "Work" and on VANTA's own page.
 
@@ -48,25 +51,25 @@ Paper `#F1EFEA`, ink `#0C0C0D`, and vermilion `#FF4D24` for the way forward: but
 
 ## Work
 
-The section begins with a dark band between the dark first screen and the black of VANTA. White was too hard a contrast there. The arrow beside "My work" says that the work follows below, and leads to the first project.
+The section begins with a dark band between the dark first screen and the black of VANTA. White was too hard a contrast there. The arrow beside "Recent work" says that the work follows below, and leads to the first project.
 
-Each project gets a block in its own colour, always in the same order: name, what it is, what I did (on computers also as a list), a button, and then the thing itself. A keyboard and headphones explain themselves. MARGIN does not, so what it is stands there in its own lime (`accent` in the project file). VANTA comes apart, and "Make your own" leads to the place where visitors put together their own version of it. AUREL is a photograph with the words in its free space. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it. They end with the four services, those that the project shows first, because somebody who has read that far may want something like it. Then comes the next project, with its picture.
+Each project gets a block in its own colour, always in the same order: name, what it is, what is special about it, on computers a list of what went into it, a button, and then the thing itself. A keyboard and headphones explain themselves. MARGIN does not, so what it is stands there in its own lime (`accent` in the project file). VANTA comes apart, and "Make your own" leads to the place where visitors put together their own version of it. AUREL is a photograph with the words in its free space. MARGIN is used by somebody. On the project pages the order is the same, with the facts beside it. They end with the four services, those that the project shows first, because somebody who has read that far may want something like it. Then comes the next project, with its picture.
 
-All of them are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation, including the graphics card it was measured on. The numbers on AUREL's page are from its documentation too, and the page says that its circuit board does not work. There are no client logos, quotes, numbers or awards, because there are none to show.
+All of them are called self-initiated concept projects wherever they appear, with the note that brand and product are invented. Every number on VANTA's page is from the project's own documentation. What only a technician would ask, like the graphics card it was measured on, is not on the page. The numbers on AUREL's page are from its documentation too, and the page says that its circuit board does not work. There are no client logos, quotes, numbers or awards, because there are none to show.
 
 ## Services
 
-Each of the four says in one sentence what it is, then what the customer gets and what is needed to begin. Prices are not shown. The first answer to "What does it cost?" is that it depends on how much has to be made, and that a budget helps.
+Each of the four says in one sentence what it is, then what the customer gets and what the customer sends. Prices are not shown. The first answer to "What does it cost?" is that it depends on how much has to be made, and that a budget helps.
 
-Behind each of them is a page of its own, for people who want to know more and for search engines. It is made like a project page and shows only my own work. Two of the pages begin with the live keyboard, because a product that comes apart in the browser says more than a description of it.
+Behind each of them is a page of its own, for people who want to know more and for search engines. It is made like a project page and shows only finished work. Two of the pages begin with the live keyboard, because a product that comes apart in the browser says more than a description of it.
 
-## How I work
+## How it works
 
 The same keyboard four times, from the same camera: a line drawing, a model in clay, the finished product, the files a customer gets. All four come from the project's own Blender scene.
 
-## About me
+## One person
 
-Four jobs in large letters: Designer, 3D artist, Animator, Developer. Beside them a picture of a photo studio that exists only in 3D. Below them how it is to work with one person.
+The heading says it, and below it stand the four jobs in large letters: Designer, 3D artist, Animator, Developer. Beside them a picture of a photo studio that exists only in 3D. Below them how it is to work with one person.
 
 ## The end of every page
 

@@ -6,7 +6,7 @@
 export interface Place {
   home: string;
   project: (slug: string) => string;
-  /** may this place say how to reach me? */
+  /** may this place name an address? */
   contact: boolean;
 }
 
@@ -23,8 +23,8 @@ export const portfolio = {
     { label: 'Work', href: '/portfolio#work' },
     { label: 'Showreel', href: '/portfolio#reel' },
     { label: 'Services', href: '/portfolio#services' },
-    { label: 'How I work', href: '/portfolio#process' },
+    { label: 'How it works', href: '/portfolio#process' },
   ],
   end: ['Seen something', 'you need?'],
-  reply: 'Write to me on the platform where you found this page. I answer there.',
+  reply: 'Write to me on the platform where you found this page.',
 } as const;

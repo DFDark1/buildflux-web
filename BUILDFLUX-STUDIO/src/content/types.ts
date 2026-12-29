@@ -36,11 +36,11 @@ export interface Project {
   order: number;
   /** what the product is, in a few words */
   kind: string;
-  /** for the home page: what I did, in one sentence */
+  /** for the home page: what was done, in one sentence */
   did: string;
   /** for the project's own page */
   summary: string;
-  /** Every project so far is my own. It says so wherever it appears. */
+  /** No project so far was made for a client. It says so wherever it appears. */
   origin: 'Self-initiated concept project';
   year: number;
   scope: string[];
@@ -49,8 +49,8 @@ export interface Project {
   /** the project's colours, for its place on the home page and the link to it */
   /** `accent`: what the product is stands out in this colour, for products that a picture alone does not explain */
   world: { ground: string; text: string; scheme: 'light' | 'dark'; accent?: string };
-  /** a picture for the link to it at the end of the project before */
-  card: string;
+  /** a picture for the link to it at the end of the project before. `fades`: its ground has the project's colour, so its edges go over into it */
+  card: { src: string; focus?: string; fades?: boolean };
   /** a picture for landscape and one for portrait screens */
   hero?: { wide: Art; tall: Art };
   /** what the project page shows first, right below the facts */

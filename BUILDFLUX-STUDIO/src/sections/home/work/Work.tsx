@@ -26,7 +26,7 @@ const SHOWN: Record<string, ComponentType> = {
   ),
 };
 
-/** Every project in its own colours, always in the same order: name, what it is, what I did, and then the thing itself. */
+/** Every project in its own colours, always in the same order: name, what it is, what went into it, and then the thing itself. */
 export function Work({ place = WEBSITE }: { place?: Place }) {
   return (
     <section id="work" className={styles.section} data-scheme="dark" aria-labelledby="work-title">
@@ -64,7 +64,7 @@ function Entry({ project: p, place }: { project: Project; place: Place }) {
         <p className={styles.did}>{p.did}</p>
         {/* on a computer there is a whole column beside the product. On a phone this is on the project's page */}
         <dl className={styles.scope}>
-          <dt>What I did</dt>
+          <dt>What went into it</dt>
           {p.scope.map((s) => (
             <dd key={s}>{s}</dd>
           ))}

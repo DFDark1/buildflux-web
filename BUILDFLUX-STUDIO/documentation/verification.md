@@ -7,12 +7,12 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 142 of 142 pass |
-| Browser checks (`npm run test:e2e`) | 473 of 473 pass |
+| Unit tests (`npm test`) | 148 of 148 pass |
+| Browser checks (`npm run test:e2e`) | 485 of 485 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 29 December 2026 all 473 browser checks were repeated against www.buildflux.dev and pass there too |
+| The published site | on 29 December 2026 all 473 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -20,9 +20,9 @@ What the browser checks cover:
 | --- | --- | --- |
 | routes | 24 | pages, 404, redirects, titles, share pictures, sitemap, robots, links between them |
 | links | 2 | every link on every page leads somewhere |
-| clear | 12 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, nothing pinned, how far down the services are |
+| clear | 13 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, no heading that runs into the words beside it, nothing pinned, how far down the services are |
 | hero | 2 | nothing on the first screen moves while the page wakes up |
-| person | 15 | every page, the portfolio and the 404 page say "I" and never "we", also in titles, alt texts and what search engines get, and so does the form when something is missing |
+| person | 15 | no page, not even the portfolio and the 404 page, says "we", also in titles, alt texts and what search engines get, nor does the form when something is missing. And no page says "I", "me" or "my" more than six times |
 | home | 17 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and that it really runs when it is made large, that it says which project is seen and jumps to each of them, services with what one gets, what was done for each project, one person and four jobs, the questions, steps, the marked section in the bar |
 | services | 13 | the page of each service, its first picture, the way to a brief with the right box ticked, and back from the projects. The showreel, the comparison and the demo work there as they do elsewhere |
 | portfolio | 7 | every link from `/portfolio` stays inside, and no page there names an address, has a form or offers one, on the page or in its source. It stays out of search engines |
@@ -35,6 +35,7 @@ What the browser checks cover:
 | phone | 7 | menu, films cut for the phone, also when the showreel is made large, touch targets of 44 px, turning the phone |
 | again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
 | whole | 64 | every part of the home page and of all projects fits the window, and every picture reaches from side to side, at eight computer sizes |
+| products | 11 | no product is cut off in any picture, on every page and at ten window sizes. It knows where in each picture the product stands |
 | sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
 | bar | 24 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
 | reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
@@ -111,12 +112,12 @@ What this round changed, among other things:
 | On project pages at 1440 × 900 pictures were loaded too small and looked soft | the browser is told their real size |
 | On phones a page jumped when a picture in upright format arrived | its place has the right shape from the start |
 | Over the first screen the bar had no ground, and pictures slid through its words | it always has one, dark or light like the section behind it |
-| "Work" was a white strip between two dark sections, and one word that explained little | a taller dark band, "My work", with an arrow that leads to the first project |
+| "Work" was a white strip between two dark sections, and one word that explained little | a taller dark band, "Recent work", with an arrow that leads to the first project |
 | It was easy to miss what MARGIN is | the line that says it is larger and in MARGIN's lime |
 | A short film looped without a way to stop it | it plays once |
 | The logo on the brief looked broken until the form was filled in | the preview says what it is, with the complete logo |
 | On many screens a black gap stood between the name and the headline, and the pictures below were small | the pictures and the name take that height |
-| Beside each project most of a column was empty | it says what I did |
+| Beside each project most of a column was empty | it says what went into it |
 | The showreel began as a black box, almost a whole screen of it on a phone, and AUREL was missing | it begins with AUREL's volume wheel |
 | The services were a list of terms | each says what one gets and what is needed, and has a page of its own |
 | Nobody said what happens after a brief, what it costs or why the brands are invented | "What happens next" and "Good to know" |
@@ -124,10 +125,14 @@ What this round changed, among other things:
 | From an address with a query, links to a place on the same page changed the address and stayed where they were | `Go.tsx` goes there itself |
 | If the window changed at the moment MARGIN's model left the screen, its pin stayed behind | the pin is moved along once more |
 | "Watch it large" showed a still picture. The film was asked to play before it had its file, and on a service page the player hung below the window, with its buttons out of reach. The checks had only asked whether a player opens | the film goes on where the small one was and fills the window. On phones it is the upright cut. The checks ask whether it runs |
-| The site said "we", although BuildFlux is one person | it says "I" everywhere, and who that is on the first screen and in "About me" |
+| The site said "we", although BuildFlux is one person | it says who that is on the first screen and in a section of its own, "One person" |
+| Then it said "I" in almost every sentence, 57 times on the home page, which sounded forced | five times, where somebody would really say it. The other sentences are about the product or the reader |
+| The headphones were cut off at the headband and below in the link to their page, and the keyboard on very large screens and on phones without live 3D | pictures with more ground around the product, upright ones for phones, and a check that measures it |
+| "Something like this for your product?" was half a sentence | "Want something like this for your product?" |
+| VANTA's page named the graphics card of a measurement, which no customer needs | "on the same computer" |
 | In low windows, which most laptops have, the pictures of the project pages stopped at different places and left an empty strip on the right | they reach from side to side, or stand on a panel that does |
 | Beside the showreel was a hole, and nothing said which project was on | the three projects stand there, the one that is seen is marked, and each can be jumped to |
-| "Next project", "What else I do" and the end of every page were almost empty | a picture of the next project, a picture of each service, and three steps that say how it begins |
+| "Next project", "Other services" and the end of every page were almost empty | a picture of the next project, a picture of each service, and three steps that say how it begins |
 | The photograph of the headphones faded into a ground of another colour, with faint stripes, and stood far to the right | the ground has the colours of the photograph's own edges, and the headphones stand in the middle of their space |
 | On a phone the four steps took four screens | they are on one, with small pictures beside the words |
 | "28 seconds" was wrong on phones, where the film is shorter | "half a minute" |
@@ -145,7 +150,7 @@ What this round changed, among other things:
 
 - AUREL H1 has photographs only. In the showreel the camera moves over them. There is no film of it and no version for the browser.
 - The colours in "Make your own" beyond the three finishes were chosen by eye for this site. They are not part of the approved product.
-- All three projects are my own concepts, and the site says so. There is no work for clients to show yet.
+- All three projects are BuildFlux's own concepts, and the site says so. There is no work for clients to show yet.
 - `/api/inquiry` has no rate limit of its own. Add one at the host before switching to server delivery.
 - There is no legal notice and no privacy page. See [Privacy and legal](privacy-and-legal.md).
 - MARGIN's demonstration is a separate finished site of about 15 MB in this repository. Visitors load only what they open.

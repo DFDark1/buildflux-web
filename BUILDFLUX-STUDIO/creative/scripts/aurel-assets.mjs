@@ -20,9 +20,11 @@ const WIDE = [640, 1200, 1800, 2560];
 //            picture                               widths                       part of the picture: x, y, w, h
 const pictures = {
   hero: ['final/01_Hero', [640, 960, 1440, 1920, 2880, 3840]],
-  // the headphones in the middle, for phones and for the picture of the service
+  // the headphones in the middle, for phones
   'hero-tall': ['final/01_Hero', [480, 800, 1200, 1728], [1676, 0, 1728, 2160]],
-  card: ['final/01_Hero', [480, 800, 1200, 1800, 2600], [1160, 110, 2680, 1675]],
+  // the same with so much ground around them that no frame, from square to very wide, cuts them off. The empty ground
+  // goes on for 401 pixels beyond the right edge of the photograph, in the colours that it has at this edge
+  whole: ['final/01_Hero', [480, 800, 1200, 1800, 2600, 3456], [785, 0, 3456, 2160]],
   front: ['final/02_FrontSilhouette', WIDE],
   side: ['final/03_SideProfile', [480, 900, 1400, 2000]],
   leather: ['final/04_LeatherMacro', WIDE],
@@ -35,6 +37,8 @@ sharp.concurrency(2);
 for (const [name, [src, widths, part]] of Object.entries(pictures)) {
   if (only.length && !only.includes(name)) continue;
   let img = sharp(path.join(project, `${src}.png`)).removeAlpha();
+  const beyond = part ? part[0] + part[2] - (await img.metadata()).width : 0;
+  if (beyond > 0) img = sharp(await img.extend({ right: beyond, extendWith: 'copy' }).png({ compressionLevel: 1 }).toBuffer());
   if (part) img = img.extract({ left: part[0], top: part[1], width: part[2], height: part[3] });
   img = sharp(await img.png({ compressionLevel: 1 }).toBuffer());
   const { width, height } = await img.metadata();

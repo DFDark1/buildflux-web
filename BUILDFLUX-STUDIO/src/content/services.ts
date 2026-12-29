@@ -28,16 +28,16 @@ export interface Service {
 
 export const servicesIntro = {
   title: 'Services',
-  text: 'Four things you can order from me, one by one or together.',
+  text: 'Four things you can order, one by one or together.',
   get: 'You get',
-  need: 'I need',
+  need: 'You send',
   more: 'More about this',
   ask: 'Ask about this',
   /** at the end of a project, and of a service */
-  alike: 'Something like this for your product?',
-  order: 'This is what you can order from me, one by one or together.',
-  others: 'What else I do',
-  together: 'Each of these can be ordered by itself or together with the others.',
+  alike: 'Want something like this for your product?',
+  order: 'Four things you can order, one by one or together.',
+  others: 'Other services',
+  together: 'Each of them can be ordered by itself or together with the others.',
 } as const;
 
 const EXPLODED: Art = { src: 'aurel/inside', alt: 'One ear cup taken apart along a line: cushion, plates, speaker, magnet, circuit board, frame, metal shell and plate float beside each other.' };
@@ -103,18 +103,18 @@ export const services: Service[] = [
     text: 'Photorealistic pictures of your product, built around the details that make it different.',
     capabilities: ['Hard-surface modeling', 'Product rendering', 'Material development', 'Product variations', 'Studio lighting'],
     get: 'Finished pictures in every size you need: website, shop, print and social media.',
-    need: 'A CAD file. Without one, photos and measurements are enough to model it.',
-    picture: { src: 'aurel/card', alt: 'Rendered headphones in brushed champagne metal and ivory leather, floating above a light ground.' },
+    need: 'A CAD file, or photos and measurements if there is none.',
+    picture: { src: 'aurel/whole', alt: 'Rendered headphones in brushed champagne metal and ivory leather, floating above a light ground.', focus: '50% 30%' },
     page: {
       intro: 'Pictures of your product that look like photographs, made from a 3D model. The product does not have to exist yet.',
-      first: { type: 'full', art: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' }, tall: 'aurel/hero-tall', caption: 'AUREL H1. Not a photograph: I modelled and lit every part of this picture.', focus: '50% 25%' },
+      first: { type: 'full', art: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' }, tall: 'aurel/hero-tall', caption: 'AUREL H1. Not a photograph: every part of this picture was modelled and lit.', focus: '50% 25%' },
       story: [
         {
           type: 'text',
           title: 'Close enough to touch',
           body: [
             'From a distance, most renders look fine. The difference is up close: the grain of the leather, the thread in the seam, the light that runs along an edge.',
-            'That is where I spend the time, because that is where people decide whether they believe a picture.',
+            'That is where most of the time goes, because that is where people decide whether they believe a picture.',
           ],
           link: { label: 'See the whole project', project: 'aurel' },
         },
@@ -146,8 +146,9 @@ export const services: Service[] = [
     text: 'Films that show how a product looks, moves and works inside.',
     capabilities: ['Product commercials', 'Exploded-view animations', 'Mechanical demonstrations', 'Launch films', 'Social media product sequences'],
     get: 'A finished film, cut for your website and for social media, wide and upright.',
-    need: 'A CAD file or a product I can model, and the one thing the film has to explain.',
-    picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '72% 50%' },
+    need: 'A CAD file, or photos and measurements, and the one thing the film has to explain.',
+    picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '78% 50%' },
+    card: { src: 'vanta/open', focus: '50% 45%' },
     film: '/video/service-animation.mp4?v=2',
     page: {
       intro: 'Short films that show how your product looks, how it moves and what is inside it.',
@@ -158,7 +159,7 @@ export const services: Service[] = [
           title: 'Taken apart',
           body: [
             'An exploded view shows in four seconds what a page of text cannot: how much is in there, and how it fits together.',
-            'For this keyboard I modelled all 917 parts, down to the screws, because a product that opens has to be complete inside.',
+            'All 917 parts of this keyboard were modelled, down to the screws, because a product that opens has to be complete inside.',
           ],
           link: { label: 'See the whole project', project: 'vanta' },
         },
@@ -171,7 +172,7 @@ export const services: Service[] = [
         {
           type: 'text',
           title: 'For the launch, and for the feed',
-          body: ['The same scenes can become a film for your website, a short one for social media and an upright one for phones. This is my own showreel. It was made that way.'],
+          body: ['The same scenes can become a film for your website, a short one for social media and an upright one for phones. This showreel was made that way.'],
         },
         { type: 'custom', id: 'studio/reel' },
       ],
@@ -208,7 +209,7 @@ export const services: Service[] = [
         {
           type: 'text',
           title: 'A look of its own',
-          body: ['Software is easier to remember when it does not look like all the rest. For MARGIN I also made the name, the sign and the shapes that everything in the program is cut from.'],
+          body: ['Software is easier to remember when it does not look like all the rest. MARGIN has its own name, its own sign, and one shape that everything in the program is cut from.'],
         },
         { type: 'custom', id: 'margin/mark' },
         {

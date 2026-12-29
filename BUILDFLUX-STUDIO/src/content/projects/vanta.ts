@@ -7,15 +7,15 @@ export const vanta: Project = {
   status: 'published',
   order: 1,
   kind: 'A magnetic keyboard',
-  did: 'I designed it down to the last screw, lit it like a photograph and brought it into the browser, where it comes apart.',
-  summary: 'A keyboard I designed to show how a product can explain itself on a website: you can type on it, look inside it and change its colour.',
+  did: 'Designed down to the last screw, lit like a photograph and brought into the browser, where it comes apart.',
+  summary: 'A keyboard that explains itself on a website: you can type on it, look inside it and change its colour.',
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Animation', 'Real-time 3D', 'Configurator'],
   shows: ['animation', 'websites', 'visualization'],
   also: { place: 'make-your-own', label: 'Make your own' },
   world: { ground: '#000000', text: '#f1efea', scheme: 'dark' },
-  card: 'vanta/obsidian',
+  card: { src: 'vanta/obsidian', fades: true },
   hero: {
     wide: { src: 'vanta/hero', alt: 'A compact black keyboard with a bright line of light along its front edge. Esc and Enter are orange, and three small orange bars glow beside the arrow keys.' },
     tall: { src: 'vanta/home-tall', alt: '' },
@@ -43,7 +43,7 @@ export const vanta: Project = {
       title: 'What is inside',
       body: [
         'Eleven layers and eight screws. The metal plate that holds the switches floats between twelve silicone mounts and never touches the case.',
-        'I modelled all 917 parts, because a product that comes apart on a screen has to be complete inside.',
+        'All 917 parts are modelled, because a product that comes apart on a screen has to be complete inside.',
       ],
     },
     {
@@ -57,7 +57,7 @@ export const vanta: Project = {
     { type: 'custom', id: 'vanta/configurator' },
     {
       type: 'text',
-      title: 'How I made it look real',
+      title: 'Why it looks real',
       body: [
         'A black object in a dark room is only visible where it reflects something. So every lamp was placed for one surface: one draws the line along the front edge, one lies on the tops of the keys, one on their fronts, one on the floor.',
         'Every key also sits up to 0.04 mm out of place, on purpose. Real keyboards do, and a perfect grid looks like a drawing.',
@@ -88,8 +88,8 @@ export const vanta: Project = {
       type: 'text',
       title: 'From minutes to milliseconds',
       body: [
-        'Blender, the program I make my pictures with, needed three and a half to ten minutes for one of them. A browser has sixteen milliseconds. So I rebuilt the photo studio for the browser: the same lamps, with the same size, position and brightness.',
-        'On the same graphics card, a Radeon RX 5500 XT, this view now takes five milliseconds at 1920 × 1080. Drag the line and compare.',
+        'Blender, the program behind these pictures, needed three and a half to ten minutes for one of them. A browser has sixteen milliseconds. So the photo studio was rebuilt for the browser: the same lamps, with the same size, position and brightness.',
+        'On the same computer, the browser now needs five milliseconds for this view. Drag the line and compare.',
       ],
     },
     {

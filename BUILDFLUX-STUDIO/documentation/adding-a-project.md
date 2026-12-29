@@ -32,10 +32,10 @@ export const aurel: Project = {
   // ...
   status: 'published',
   kind: 'Over-ear headphones',
-  did: 'One plain sentence: what I did with it.',
-  scope: ['Product design', '3D model'], // in one or two words each: what I did
+  did: 'One plain sentence: what is special about it.',
+  scope: ['Product design', '3D model'], // in one or two words each: what went into it
   shows: ['visualization'], // which services it is an example of, the most important one first
-  card: 'aurel/card', // the picture at the end of the project before it
+  card: { src: 'aurel/whole' }, // the picture at the end of the project before it, 16:9
   hero: {
     wide: { src: 'aurel/hero', alt: 'What the picture shows, in one sentence.' },
     tall: { src: 'aurel/hero-tall', alt: '' },

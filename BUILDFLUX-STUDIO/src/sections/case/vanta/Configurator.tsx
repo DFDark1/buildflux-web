@@ -179,7 +179,7 @@ export function Configurator({ first: early = false }: { /** the visitor sees it
       <div className={styles.frame}>
         <Picture src="vanta/from-colours" tall="vanta/from-colours-tall" tallQuery={PHONE} alt={`${figures.colours.alt} ${editions[0].name}.`} first={early} className={styles.before} />
         {editions.map((e, i) => (
-          <Picture key={e.name} src={e.picture} alt={pictures && i === edition ? `${figures.colours.alt} ${e.name}.` : ''} sizes={`${PHONE} 222vw, 75vw`} className={styles.finished} style={{ opacity: i === edition ? 1 : 0 }} />
+          <Picture key={e.name} src={e.picture} tall={`${e.picture}-tall`} tallQuery={PHONE} alt={pictures && i === edition ? `${figures.colours.alt} ${e.name}.` : ''} sizes="75vw" tallSizes="100vw" className={styles.finished} style={{ opacity: i === edition ? 1 : 0 }} />
         ))}
         <div ref={host} className={styles.canvas} role="img" aria-label={`The keyboard as you put it together: ${words}`} />
         <div className={styles.views} role="group" aria-label="View">

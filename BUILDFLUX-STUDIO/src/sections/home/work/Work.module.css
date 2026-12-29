@@ -15,7 +15,8 @@
   display: flex;
   align-items: center;
   gap: 0.28em;
-  font-size: clamp(3.4rem, 8.4vw, 8.5rem);
+  /* the title and its arrow fill a phone, and on a computer they leave room before the words beside them */
+  font-size: clamp(2.3rem, 12vw, 4.4rem);
 }
 .title h2 {
   line-height: 0.88;
@@ -124,6 +125,11 @@
 .photo img {
   width: 100%;
   height: auto;
+}
+@media (min-width: 860px) {
+  .title {
+    font-size: clamp(3.8rem, 7.3vw, 7.5rem);
+  }
 }
 @media (max-width: 859px) {
   .intro,

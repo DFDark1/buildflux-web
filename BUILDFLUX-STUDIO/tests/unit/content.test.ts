@@ -21,7 +21,7 @@ const art = (b: Block): string[] => {
   if (b.type === 'compare') return [b.before.src, b.after.src];
   if (b.type === 'film') return [b.poster.src];
   if (b.type === 'custom' && b.id === 'vanta/configurator') return ['vanta/from-colours', 'vanta/from-colours-tall'];
-  if (b.type === 'moment') return [`vanta/${b.show}`, `vanta/from-${b.show}`, `vanta/from-${b.show}-tall`];
+  if (b.type === 'moment') return [`vanta/${b.show}`, `vanta/${b.show}-tall`, `vanta/from-${b.show}`, `vanta/from-${b.show}-tall`];
   return [];
 };
 
@@ -40,7 +40,7 @@ describe('BuildFlux is one person', () => {
     expect(found).toEqual([]);
   });
   it('and it says so at once, wherever somebody may arrive', () => {
-    for (const text of [hero.text, about.lead, site.description, portfolio.description, questions.list[0].answer]) expect(text).toMatch(/one person/);
+    for (const text of [hero.text, about.title, site.description, portfolio.description, questions.list[0].answer]) expect(text).toMatch(/one person/i);
     expect(hero.title.join(' ')).toMatch(/^I /);
   });
 });
@@ -117,9 +117,9 @@ describe('pictures', () => {
     ...published.flatMap((p) => [p.hero!.wide.src, p.hero!.tall.src, ...(p.first ? art(p.first) : []), ...p.story!.flatMap(art)]),
     ...services.flatMap((s) => [s.picture.src, ...(s.card ? [s.card.src] : []), ...art(s.page.first), ...s.page.story.flatMap(art)]),
     ...steps.steps.map((s) => s.picture.src),
-    ...editions.map((e) => e.picture),
+    ...editions.flatMap((e) => [e.picture, `${e.picture}-tall`]),
     about.set.src,
-    ...published.map((p) => p.card),
+    ...published.map((p) => p.card.src),
     reel.poster,
     reel.posterTall,
   ];

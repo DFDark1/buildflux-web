@@ -36,8 +36,8 @@ There is room for these links in the last line of the footer (`src/sections/home
 
 | Material | Source |
 | --- | --- |
-| MARGIN: identity, interface, artwork, films | my own project |
-| VANTA K75 HE: product, wordmark, model, film, live keyboard | my own project |
+| MARGIN: identity, interface, artwork, films | made by BuildFlux |
+| VANTA K75 HE: product, wordmark, model, film, live keyboard | made by BuildFlux |
 | Further renders of the same scenes | made for this site from the scene files of MARGIN and VANTA |
 | Mona Sans, as "BF Sans" | SIL Open Font License 1.1, licence in `src/fonts` |
 | Special Gothic | SIL Open Font License 1.1, licence in `src/fonts` |

@@ -43,6 +43,14 @@ const live = {
   chalk: [...wide('colours', moments.colours.from), { edition: 1 }],
   cobalt: [...wide('colours', moments.colours.from), { edition: 2 }],
   browser: [{ t: 6.75 }, 2560, 1440],
+  // what phones see where there is no live 3D: the wide pictures would lose both sides there. The key is down and the sensor glows
+  'inside-tall': tall('inside', moments.inside.to),
+  'obsidian-tall': tall('colours', moments.colours.from),
+  'chalk-tall': [...tall('colours', moments.colours.from), { edition: 1 }],
+  'cobalt-tall': [...tall('colours', moments.colours.from), { edition: 2 }],
+  'switch-tall': [figureView('switch', true, 12.6), 1120, 1400],
+  // with so much ground around it that no frame of the first screen, from upright to very wide, cuts it off
+  open: [{ ...figureView('inside', false, moments.inside.to), dist: 0.885 }, 2400, 2000],
 };
 const drawn = Object.entries(live).filter(([name]) => wanted(name));
 if (drawn.length) {
@@ -57,7 +65,8 @@ const fromLive = (name, widths) => [`${stills}/live-${name}.png`, widths];
 const pictures = {
   'home-tall': fromLive('home-tall', [600, 1000, 1600, 2400]),
   ...Object.fromEntries(['from-light', 'from-switch', 'from-inside', 'from-colours', 'obsidian', 'chalk', 'cobalt'].map((n) => [n, fromLive(n, [640, 1200, 1920])])),
-  ...Object.fromEntries(['from-light-tall', 'from-switch-tall', 'from-inside-tall', 'from-colours-tall'].map((n) => [n, fromLive(n, [480, 1120])])),
+  ...Object.fromEntries(['from-light-tall', 'from-switch-tall', 'from-inside-tall', 'from-colours-tall', 'inside-tall', 'switch-tall', 'obsidian-tall', 'chalk-tall', 'cobalt-tall'].map((n) => [n, fromLive(n, [480, 1120])])),
+  open: fromLive('open', [480, 800, 1200, 1800, 2400]),
   hero: [`${stills}/hero.png`, [640, 960, 1440, 1920, 2880]],
   switch: [`${stills}/switch.png`, [640, 1200, 1800, 2560]],
   inside: [`${stills}/inside.png`, [640, 1200, 1800, 2880]],

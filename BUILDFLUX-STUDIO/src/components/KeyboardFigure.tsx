@@ -11,8 +11,12 @@ import { useMotion } from '@/hooks/useMotion';
 import styles from './KeyboardFigure.module.css';
 
 const PHONE = `(max-width: ${NARROW_FIGURE - 1}px)`;
-/** on phones these wide pictures cover a tall frame, so they are much wider than the window */
-const COVER = `${PHONE} 222vw, 100vw`;
+/** what each of them is about: a wide picture, and an upright one for phones, in which the product is whole as well */
+const ABOUT: Record<FilmMoment, [string, string]> = {
+  light: ['vanta/hero', 'vanta/from-light-tall'],
+  switch: ['vanta/switch', 'vanta/switch-tall'],
+  inside: ['vanta/inside', 'vanta/inside-tall'],
+};
 
 /**
  * One of VANTA's animations in a picture. It plays once, when most of the picture is on screen, and
@@ -105,7 +109,7 @@ export function KeyboardFigure({ show, fade = false, first = false }: { show: Fi
         {/* where the animation begins, until the live keyboard is here */}
         {waits ? <Picture src="vanta/from-light" tall="vanta/from-light-tall" tallQuery={PHONE} alt="" first className={layer(styles.from!)} /> : <Picture src={`vanta/from-${show}`} tall={`vanta/from-${show}-tall`} tallQuery={PHONE} alt="" first={first} className={layer(styles.from!)} />}
         {/* and what it is about, where there is no live keyboard */}
-        <Picture src={waits ? 'vanta/hero' : `vanta/${show}`} alt={alt} sizes={COVER} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
+        <Picture src={ABOUT[show][0]} tall={ABOUT[show][1]} tallQuery={PHONE} alt={alt} className={layer(styles.to!)} style={{ opacity: show !== 'inside' || open ? 1 : 0 }} />
         <div ref={host} className={styles.canvas} role="img" aria-label={alt} />
       </div>
       <div className={styles.controls}>

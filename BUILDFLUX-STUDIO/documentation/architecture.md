@@ -78,7 +78,7 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | Script | What it makes |
 | --- | --- |
 | `vanta-assets.mjs` | all pictures of VANTA, from its approved renders, `creative/scenes/vanta.py` (Blender) and the live keyboard |
-| `vanta-steps.mjs` | the line drawing and the formats for "How I work" |
+| `vanta-steps.mjs` | the line drawing and the formats for "How it works" |
 | `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
 | `margin-square.mjs` | MARGIN's website in an almost square window, for the first screen |

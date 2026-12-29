@@ -199,7 +199,7 @@ const groups = {
     await context.close();
   },
 
-  /** BuildFlux is one person. Every page says "I", and none of them says "we", also where only machines and screen readers look. */
+  /** BuildFlux is one person, so no page says "we", also where only machines and screen readers look. And none is about "I, I, I": six times on a page is the most. */
   async person(check) {
     const { page, context } = await open('/', { motion: 'reduce' });
     for (const p of [...PAGES, ...PORTFOLIO, '/nowhere'])
@@ -212,13 +212,15 @@ const groups = {
         });
         const group = text.match(/.{0,40}\b(we|us|our|ours|ourselves|we’(re|ll|ve))\b.{0,40}/gi);
         is(!group, group?.join(' | '));
-        is(/\b(I|me|my)\b/.test(text), 'nobody speaks');
+        const own = text.match(/.{0,30}\b(I|[Mm]e|[Mm]y|myself)\b.{0,30}/g) ?? [];
+        is(own.length <= 6, `${own.length} times: ${own.join(' | ')}`);
+        return `${own.length} times I, me or my`;
       });
     await check('what the form answers is told by one person as well', async () => {
       await page.goto(`${BASE}/contact`, { waitUntil: 'load' });
       await page.getByRole('button', { name: /email app/ }).click();
       const text = await page.locator('main').innerText();
-      is(/Tell me about the project/.test(text) && /so I know who I am writing to/.test(text) && !/\b(we|us|our)\b/i.test(text), text.match(/.{0,30}\b(we|us|our)\b.{0,30}/i)?.[0] ?? 'other messages');
+      is(/Tell me about the project/.test(text) && /Add your name/.test(text) && !/\b(we|us|our)\b/i.test(text), text.match(/.{0,30}\b(we|us|our)\b.{0,30}/i)?.[0] ?? 'other messages');
     });
     await context.close();
   },
@@ -236,7 +238,7 @@ const groups = {
           is(b && b.y >= 0 && b.y + b.height <= h && b.x >= 0 && b.x + b.width <= w, `${what} is not on the first screen`);
         };
         await inside(page.getByRole('heading', { level: 1, name: 'I make products move.' }), 'the headline');
-        await inside(page.getByText('BuildFlux is one person: me. I design and build interactive websites, 3D product visuals and product films.'), 'who it is and what they do');
+        await inside(page.getByText('BuildFlux is one person, designing and building interactive websites, 3D product visuals and product films.'), 'who it is and what they do');
         for (const t of SERVICES) await inside(page.locator('main header').getByRole('link', { name: t }), t);
         const bar = page.getByRole('navigation', { name: 'Main' });
         await inside(w < 860 ? bar.getByRole('button', { name: 'Menu' }) : bar.getByRole('link', { name: 'Start a project' }), 'the way to an order');
@@ -244,7 +246,7 @@ const groups = {
     await page.setViewportSize({ width: 1440, height: 900 });
     await check('every section has a plain name, in this order', async () => {
       const names = await page.$$eval('main h2', (h) => h.map((e) => e.textContent));
-      same(names.join(), 'My work,Showreel,Services,How I work,About me,Good to know', 'headings');
+      same(names.join(), 'Recent work,Showreel,Services,How it works,One person,Good to know', 'headings');
     });
     await check('the work begins right after the first screen, and what can be ordered within six more', async () => {
       const at = await page.evaluate(() => ['work', 'services'].map((id) => document.getElementById(id).getBoundingClientRect().top + scrollY).concat(document.documentElement.scrollHeight).map((y) => +(y / innerHeight).toFixed(1)));
@@ -252,11 +254,29 @@ const groups = {
       return `services after ${at[1]} screens, end after ${at[2]}`;
     });
     await check('every project says that it is an own concept', async () => {
-      is(await page.getByText(/^My own concept projects.*The brands are invented\./).isVisible(), 'not said at the work');
+      is(await page.getByText(/^Three concept projects.*The brands are invented\./).isVisible(), 'not said at the work');
       for (const [, p] of PROJECTS) {
         await page.goto(BASE + p, { waitUntil: 'load' });
         is(await page.getByText('Self-initiated concept project, 2026. The brand and the product are invented.').isVisible(), `not said on ${p}`);
       }
+    });
+    await check('no heading runs into the words beside it, in any window', async () => {
+      await page.goto(BASE, { waitUntil: 'load' });
+      for (const w of [2560, 1905, 1440, 1280, 1100, 1000, 860, 700, 390, 320]) {
+        await page.setViewportSize({ width: w, height: 900 });
+        await page.waitForTimeout(80);
+        const near = await page.$$eval('main h2', (all) => all.flatMap((h) => {
+          const box = h.closest('[class*="_intro"], [class*="_head"]');
+          const words = box?.querySelector(':scope > p');
+          if (!words) return [];
+          const range = document.createRange();
+          range.selectNodeContents(h.parentElement.matches('[class*="_title"]') ? h.parentElement : h);
+          const [a, b] = [range.getBoundingClientRect(), words.getBoundingClientRect()];
+          return b.top < a.bottom - 14 && b.bottom > a.top + 14 && b.left < a.right + 24 ? [`${h.textContent}: ${Math.round(b.left - a.right)} px`] : a.right > innerWidth ? [`${h.textContent} leaves the window`] : [];
+        }));
+        is(!near.length, `at ${w}: ${near.join(', ')}`);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
     });
     await check('no page holds the visitor: nothing is pinned but the bar at the top', async () => {
       for (const p of PAGES.filter((x) => x !== '/contact')) {
@@ -354,7 +374,7 @@ const groups = {
     });
     await check('who does it is said in large letters: one person, four jobs', async () => {
       const about = page.locator('#about');
-      is(await about.getByText('BuildFlux is one person, not an agency.').isVisible(), 'not said');
+      is((await about.getByRole('heading', { name: 'One person', exact: true }).isVisible()) && (await about.getByText('BuildFlux is not an agency.').isVisible()), 'not said');
       for (const t of ['Designer', '3D artist', 'Animator', 'Developer']) is((await about.getByText(t, { exact: true }).evaluate((e) => parseFloat(getComputedStyle(e).fontSize))) >= 32, `${t} is small`);
     });
     await check('the end of the page says how it begins', async () => {
@@ -371,14 +391,14 @@ const groups = {
       for (const t of SERVICES) is(await page.getByRole('heading', { name: t }).isVisible(), `${t} hidden`);
       for (const t of ['WebGL development', 'Hard-surface modeling', 'Launch films', 'Interactive product demos']) is(await page.getByText(t, { exact: true }).isVisible(), `${t} hidden`);
       same(await page.locator('#services').getByRole('link', { name: /Ask about this/ }).count(), 4, 'links');
-      for (const t of ['You get', 'I need']) same(await page.locator('#services').getByText(t, { exact: true }).count(), 4, t);
+      for (const t of ['You get', 'You send']) same(await page.locator('#services').getByText(t, { exact: true }).count(), 4, t);
       for (const [name, path] of ORDERS) same(await page.locator('#services').getByRole('link', { name: new RegExp(`More about this.*${name}`) }).getAttribute('href'), path, name);
     });
     await check('on a computer every project says what was done, beside the product', async () => {
       for (const t of ['Real-time 3D', 'Moving joints', 'Interface design']) is(await page.locator('#work').getByText(t, { exact: true }).isVisible(), `${t} hidden`);
     });
     await check('the usual questions are answered without a click', async () => {
-      for (const t of ['Who will I work with?', 'Can one person do all of that?', 'Do I have to talk on the phone?', 'What does it cost?', 'Why are the brands in your work invented?']) is(await page.locator('#questions').getByText(t).isVisible(), `${t} hidden`);
+      for (const t of ['Who does the work?', 'Can one person do all of that?', 'Are there any calls?', 'What does it cost?', 'Why are the brands invented?']) is(await page.locator('#questions').getByText(t).isVisible(), `${t} hidden`);
       same(await page.locator('#questions dt').count(), await page.locator('#questions dd').count(), 'answers');
     });
     await check('the four steps are there without scrolling through them', async () => {
@@ -390,7 +410,7 @@ const groups = {
     });
     await check('the bar marks where the visitor is', async () => {
       const bar = page.getByRole('navigation', { name: 'Main' });
-      for (const [id, name] of [['work', 'Work'], ['services', 'Services'], ['process', 'How I work'], ['about', 'About me']]) {
+      for (const [id, name] of [['work', 'Work'], ['services', 'Services'], ['process', 'How it works'], ['about', 'About']]) {
         await bar.getByRole('link', { name, exact: true }).click();
         await until(async () => (await bar.locator('[aria-current]').allInnerTexts()).join() === name, `${name} is not marked`);
         await until(() => page.evaluate((i) => { const t = document.querySelector(`#${i} h2`).getBoundingClientRect().top; return t > 60 && t < innerHeight * 0.6; }, id), `${name} is not on screen`);
@@ -443,7 +463,7 @@ const groups = {
       await to(page, 0);
       await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Work' }).click();
       await page.waitForURL('**/#work');
-      await until(async () => { const b = await page.getByRole('heading', { name: 'My work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
+      await until(async () => { const b = await page.getByRole('heading', { name: 'Recent work', exact: true }).boundingBox(); return b && b.y > 60 && b.y < 500; }, 'not at the work');
     });
     await check('a service link arrives with its box ticked', async () => {
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -464,7 +484,7 @@ const groups = {
         await page.waitForURL(`**${path}`);
         await until(() => page.getByRole('heading', { level: 1, name }).isVisible(), 'no title');
         same(await page.evaluate(() => Math.round(scrollY)), 0, 'scroll');
-        for (const t of ['You get', 'I need']) is(await page.locator('article header').getByText(t, { exact: true }).isVisible(), `${t} is missing`);
+        for (const t of ['You get', 'You send']) is(await page.locator('article header').getByText(t, { exact: true }).isVisible(), `${t} is missing`);
         const first = await page.locator('main [class*="_first"]').boundingBox();
         is(first.y < 520 && first.height > 300, `the first picture begins at ${Math.round(first.y)}`);
         same(await page.locator('[aria-labelledby="order-title"] a').count(), 3, 'other services');
@@ -560,7 +580,7 @@ const groups = {
     await check('its bar and its pictures lead to its own sections', async () => {
       await page.goto(`${BASE}/portfolio`, { waitUntil: 'load' });
       const bar = page.getByRole('navigation', { name: 'Main' });
-      for (const [name, id] of [['Work', 'work'], ['Showreel', 'reel'], ['Services', 'services'], ['How I work', 'process']]) {
+      for (const [name, id] of [['Work', 'work'], ['Showreel', 'reel'], ['Services', 'services'], ['How it works', 'process']]) {
         await bar.getByRole('link', { name, exact: true }).click();
         await until(() => page.evaluate((i) => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 2 || i === 'process', id), `${name} does not lead there`);
         same(new URL(page.url()).pathname, '/portfolio', 'page');
@@ -942,7 +962,7 @@ const groups = {
     await check('the page does not claim to have sent anything', async () => {
       const t = await page.getByRole('status').first().innerText();
       is(/Nothing has been sent from this page/.test(t), t);
-      is(!/I have your brief|thank you|sent successfully/i.test(await page.locator('main').innerText()), 'claims success');
+      is(!/your brief has arrived|thank you|sent successfully/i.test(await page.locator('main').innerText()), 'claims success');
     });
     await check('everything written is still there afterwards', async () => same(await page.getByLabel('Your name').inputValue(), 'Robin Example', 'name'));
     await check('nothing was transmitted', async () => {
@@ -1012,7 +1032,7 @@ const groups = {
       await page.getByRole('button', { name: 'Menu' }).tap();
       const d = page.getByRole('dialog', { name: 'Menu' });
       is(await d.isVisible(), 'closed');
-      for (const l of ['Work', 'Services', 'How I work', 'About me', 'Start a project']) is(await d.getByRole('link', { name: l, exact: true }).isVisible(), `${l} missing`);
+      for (const l of ['Work', 'Services', 'How it works', 'About', 'Start a project']) is(await d.getByRole('link', { name: l, exact: true }).isVisible(), `${l} missing`);
       await page.keyboard.press('Escape');
       await until(async () => !(await d.isVisible()), 'still open');
     });
@@ -1061,7 +1081,7 @@ const groups = {
       }
     };
     const bar = page.getByRole('navigation', { name: 'Main' });
-    await check('the arrow beside "My work" leads to the first project every time, whole in the window', async () => {
+    await check('the arrow beside "Recent work" leads to the first project every time, whole in the window', async () => {
       for (const time of ['first', 'second', 'third']) {
         await to(page, 0);
         await page.waitForTimeout(80);
@@ -1079,7 +1099,7 @@ const groups = {
           is((await page.locator('#services li', { has: page.getByRole('heading', { name: t }) }).boundingBox()).y >= 68, 'its picture is under the bar');
         }
       });
-    for (const [name, id] of [['Work', 'work'], ['Services', 'services'], ['How I work', 'process'], ['About me', 'about']]) await check(`"${name}" in the bar works every time`, () => every(bar.getByRole('link', { name, exact: true }), id));
+    for (const [name, id] of [['Work', 'work'], ['Services', 'services'], ['How it works', 'process'], ['About', 'about']]) await check(`"${name}" in the bar works every time`, () => every(bar.getByRole('link', { name, exact: true }), id));
     await check('the name in the bar leads to the top every time', () => every(bar.getByRole('link', { name: 'BuildFlux, home' }), 'top'));
     await context.close();
   },
@@ -1115,6 +1135,50 @@ const groups = {
           });
           is(!short.length, `not from side to side: ${short.join(', ')}`);
         });
+    await context.close();
+  },
+
+  /** A picture may lose some of its ground when it fills its place, but never a part of the product. */
+  async products(check) {
+    // where the product stands in its picture: left, top, right, bottom
+    const STANDS = {
+      'aurel/whole': [0.298, 0.076, 0.702, 0.815], 'aurel/hero': [0.473, 0.076, 0.836, 0.815], 'aurel/front': [0.307, 0.099, 0.688, 0.884], 'aurel/side': [0.257, 0.088, 0.727, 0.91],
+      'aurel/flat': [0.237, 0.139, 0.779, 0.818], 'aurel/inside': [0.051, 0.203, 0.922, 0.751], 'aurel/positions': [0.03, 0.05, 0.97, 0.93],
+      'vanta/obsidian-tall': [0.02, 0.256, 0.951, 0.695], 'vanta/chalk-tall': [0.01, 0.254, 0.955, 0.703], 'vanta/cobalt-tall': [0.035, 0.254, 0.948, 0.695],
+      'vanta/open': [0.197, 0.167, 0.784, 0.807], 'vanta/inside-tall': [0.086, 0.204, 0.885, 0.776], 'vanta/switch-tall': [0.154, 0.282, 0.864, 0.881], 'vanta/from-light-tall': [0.051, 0.319, 0.969, 0.62], 'vanta/hero': [0.106, 0.276, 0.905, 0.7],
+      'vanta/inside': [0.361, 0.061, 0.882, 0.901], 'vanta/obsidian': [0.098, 0.098, 0.867, 0.905], 'vanta/chalk': [0.096, 0.096, 0.875, 0.919], 'vanta/cobalt': [0.098, 0.098, 0.873, 0.889],
+      'vanta/overhead': [0.061, 0.163, 0.932, 0.825], 'vanta/underside': [0.088, 0.096, 0.894, 0.901], 'vanta/blender': [0.107, 0.203, 0.906, 0.759], 'vanta/browser': [0.107, 0.203, 0.906, 0.759],
+    };
+    const { page, context } = await open('/', { motion: 'reduce' });
+    const seen = new Set();
+    for (const [w, h] of [[2560, 1300], [1905, 918], [1623, 800], [1440, 900], [1366, 650], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 568]])
+      await check(`no product is cut off at ${w} × ${h}`, async () => {
+        await page.setViewportSize({ width: w, height: h });
+        for (const p of [...PAGES.filter((x) => x !== '/contact'), '/portfolio']) {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          const found = await page.evaluate((stands) => [...document.querySelectorAll('picture img')].flatMap((e) => {
+            // the picture that belongs to this window, whether it has been loaded or not. An upright one says its own size
+            const source = [...e.parentElement.querySelectorAll('source')].find((x) => !x.media || matchMedia(x.media).matches);
+            const name = source.srcset.match(/projects\/([\w-]+\/[\w-]+?)-\d+\.\w+ /)?.[1];
+            const at = stands[name];
+            const box = e.getBoundingClientRect();
+            if (!at || !e.checkVisibility() || !box.width) return [];
+            const { objectFit, objectPosition } = getComputedStyle(e);
+            const [x, y] = objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+            const sized = source.hasAttribute('width') ? source : e;
+            const own = sized.getAttribute('width') / sized.getAttribute('height');
+            const place = box.width / box.height;
+            const [wide, high] = objectFit === 'cover' ? [Math.min(1, place / own), Math.min(1, own / place)] : [1, 1];
+            const [left, top] = [(1 - wide) * x, (1 - high) * y];
+            const less = Math.max(left - at[0], top - at[1], at[2] - left - wide, at[3] - top - high);
+            return [[name, less, Math.round(box.width), Math.round(box.height)]];
+          }), STANDS);
+          found.forEach(([n]) => seen.add(n));
+          const cut = found.filter(([, less]) => less > 0.012);
+          is(!cut.length, `${p}: ${cut.map(([n, less, a, b]) => `${n} loses ${(less * 100).toFixed(1)} % at ${a} × ${b}`).join(', ')}`);
+        }
+      });
+    await check('and all of these pictures were looked at', async () => same(Object.keys(STANDS).filter((n) => !seen.has(n)).join(), '', 'not found'));
     await context.close();
   },
 
@@ -1318,7 +1382,7 @@ const groups = {
   },
 
   async plain(check) {
-    const TEXTS = ['I make', 'BuildFlux is one person: me.', 'My own concept projects', 'A magnetic keyboard', 'A review tool for design teams', 'Four things you can order', 'Everything happens in writing', 'BuildFlux is one person, not an agency.', 'That depends on how much has to be made.'];
+    const TEXTS = ['I make', 'BuildFlux is one person', 'Three concept projects', 'A magnetic keyboard', 'A review tool for design teams', 'Four things you can order', 'Everything happens in writing', 'BuildFlux is not an agency.', 'That depends on how much has to be made.'];
     const off = await open('/', { js: false, wait: 200 });
     await check('without JavaScript the home page can be read', async () => {
       const t = await off.page.locator('main').innerText();
@@ -1385,7 +1449,7 @@ const groups = {
     const broken = await open('/', { wait: 1500, chunks: (route) => route.abort() });
     await check('if they never arrive, the page can be read and used', async () => {
       same(await broken.page.evaluate(() => document.documentElement.dataset.motion), 'off', 'motion');
-      for (const t of ['I make', 'My own concept projects', 'Four things you can order', 'Everything happens in writing']) is(await broken.page.getByText(t).first().isVisible(), `${t} hidden`);
+      for (const t of ['I make', 'Three concept projects', 'Four things you can order', 'Everything happens in writing']) is(await broken.page.getByText(t).first().isVisible(), `${t} hidden`);
       is(await broken.page.getByAltText(/^The keyboard taken apart|^The whole keyboard/).first().isVisible(), 'no picture of VANTA');
       await broken.page.getByRole('link', { name: 'See the project MARGIN' }).click();
       await broken.page.waitForURL('**/work/margin');

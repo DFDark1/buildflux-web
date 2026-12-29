@@ -37,10 +37,10 @@ export function checkField(b: Brief, field: Field): string | undefined {
       return n < 20 ? 'A little more, please. What is the product, and what should people see?' : undefined;
     }
     case 'name':
-      return b.name.trim() ? undefined : 'Add your name so I know who I am writing to.';
+      return b.name.trim() ? undefined : 'Add your name, so that the answer can begin with it.';
     case 'email': {
       const e = b.email.trim();
-      if (!e) return 'Add your email address. It is the only way I can answer.';
+      if (!e) return 'Add your email address. The answer goes there.';
       if (!e.includes('@')) return 'This address is missing an @.';
       return EMAIL.test(e) ? undefined : 'Check the part after the @. It should look like company.com.';
     }

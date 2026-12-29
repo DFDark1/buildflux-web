@@ -13,7 +13,7 @@ import styles from './Nav.module.css';
  * The bar stays where it is on every page, and always has a ground of its own, so nothing is read
  * through it. On the home page, which begins dark (data-over), the ground is dark or light like the
  * section behind it, and the bar marks the section on screen. On the other pages it is paper.
- * In the portfolio for marketplaces it shows no way to contact me (see content/place.ts).
+ * In the portfolio for marketplaces it shows no address (see content/place.ts).
  */
 export function Nav() {
   const bar = useRef<HTMLElement>(null);

@@ -25,10 +25,12 @@ const browser = await chromium.launch();
 async function firstScreen() {
   const first = document.querySelector('header[data-over]');
   document.body.replaceChildren(first);
+  // the name and the sentence are so large that the pictures below are almost square: narrower ones would cut the products off
   first.style.cssText = 'height:630px;min-height:0;padding:40px 44px 40px;gap:26px';
+  first.querySelector('svg').style.height = '150px';
   for (const e of first.querySelectorAll('p, li strong, li span')) e.remove();
   const words = first.querySelector('h1');
-  words.style.cssText = 'font-size:66px;white-space:nowrap;grid-column:1/-1';
+  words.style.cssText = 'font-size:92px;white-space:nowrap;grid-column:1/-1';
   for (const s of words.querySelectorAll('span')) s.style.display = 'inline';
   Object.assign(first.querySelector('ul').style, { gridTemplateRows: 'minmax(0,1fr)', columnGap: '16px' });
   for (const e of first.querySelectorAll('li, li a')) Object.assign(e.style, { gridRow: 'span 1', minHeight: 0 });

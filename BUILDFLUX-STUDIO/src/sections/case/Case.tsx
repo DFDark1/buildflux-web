@@ -43,7 +43,7 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
               </dd>
             </div>
             <div>
-              <dt>What I did</dt>
+              <dt>What went into it</dt>
               <dd>{scope.join(', ')}</dd>
             </div>
           </dl>
@@ -67,7 +67,7 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
               {next.kind} <Arrow />
             </span>
           </div>
-          <Picture src={next.card} alt="" sizes="(max-width: 699px) 100vw, 45vw" />
+          <Picture src={next.card.src} alt="" sizes="(max-width: 699px) 100vw, 45vw" className={next.card.fades ? styles.fades : undefined} style={{ '--focus-at': next.card.focus } as CSSProperties} />
         </Go>
       )}
     </article>

@@ -3,7 +3,7 @@ const NEW = '?v=3';
 
 export const reel = {
   title: 'Showreel',
-  text: 'My three projects in half a minute. I modelled, lit and built everything in it.',
+  text: 'Three projects in half a minute. Everything in it was modelled, lit and built from scratch.',
   /** silent and light, for the page. They begin in the middle of the film, because it opens in black. The second one is cut for phones */
   loop: `/video/reel-loop.mp4${NEW}`,
   loopTall: `/video/reel-loop-tall.mp4${NEW}`,

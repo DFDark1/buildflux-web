@@ -31,12 +31,12 @@ Everything a person would want to change without touching code is in `src/conten
 | `home.ts` | the words of the first screen and the introduction to the work |
 | `services.ts` | the four services: their pictures and few words on the first screen, the section further down, and the page each of them has under `/services` |
 | `questions.ts` | "Good to know": what people ask before they write, with the answers |
-| `place.ts` | the portfolio for marketplaces under `/portfolio`: the same work without any way to contact me |
+| `place.ts` | the portfolio for marketplaces under `/portfolio`: the same work without any address |
 | `process.ts`, `about.ts`, `closing.ts`, `reel.ts` | the other sections of the home page |
 | `vanta.ts` | which moments VANTA's animations show, and what their buttons say |
 | `inquiry.ts` | the services people can choose, what happens after a brief, and the texts of the contact page |
 
-BuildFlux is one person, so every text says "I". `npm test` fails if one of them says "we".
+BuildFlux is one person, so no text says "we", and `npm test` fails if one does. "I" is for the few places where somebody would really say it. The other sentences are about the product or the reader.
 
 Colours, type sizes and spacing are in `src/styles/tokens.css`.
 
@@ -50,7 +50,7 @@ npm run typecheck
 npm run lint
 npm test                  # unit tests
 npm run build && npm start
-npm run test:e2e          # in a second terminal: 473 checks in a real browser
+npm run test:e2e          # in a second terminal: 485 checks in a real browser
 ```
 
 The browser checks need [Playwright](https://playwright.dev) with Chromium (`npm i -g playwright && npx playwright install chromium`).

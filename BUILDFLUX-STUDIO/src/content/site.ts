@@ -1,8 +1,9 @@
 /**
  * Everything about BuildFlux that may need editing, in one place.
  *
- * BuildFlux is one person. So the site says "I" and never "we", on every page, in every title and in
- * every error message. The unit tests and the browser checks look for it.
+ * BuildFlux is one person, so the site never says "we". It says "I" only where somebody would really
+ * say it: in the headline, where it is about who does the work, and in an answer. All other sentences
+ * are about the product or the reader. The unit tests and the browser checks look for both.
  */
 
 /** Set NEXT_PUBLIC_SITE_URL when the site has a domain. Until then search engines are asked to stay away. */
@@ -22,8 +23,8 @@ export const site = {
 export const navigation = [
   { label: 'Work', href: '/#work' },
   { label: 'Services', href: '/#services' },
-  { label: 'How I work', href: '/#process' },
-  { label: 'About me', href: '/#about' },
+  { label: 'How it works', href: '/#process' },
+  { label: 'About', href: '/#about' },
 ] as const;
 
 export const cta = { label: 'Start a project', href: '/contact' } as const;

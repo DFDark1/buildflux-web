@@ -19,7 +19,7 @@ const SCENES = [
   ['/', 'work', { scroll: '#work' }],
   ['/', 'showreel', { scroll: '#reel' }],
   ['/', 'services', { scroll: '#services' }],
-  ['/', 'how I work and about me', { scroll: '#process' }],
+  ['/', 'how it works and who does it', { scroll: '#process' }],
   ['/', 'the end', { scroll: 'footer' }],
   ['/work/vanta', 'light, playing', { press: 'Switch it on' }],
   ['/work/vanta', 'switch, playing', { press: 'Play again' }],

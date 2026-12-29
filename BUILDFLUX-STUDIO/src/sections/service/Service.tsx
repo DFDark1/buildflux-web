@@ -5,7 +5,7 @@ import { First, Story } from '../case/Blocks';
 import { Offers } from '../case/Offers';
 import styles from '../case/Case.module.css';
 
-/** The page of one service. It begins like the page of a project: where you are, what it is, what you get. Then examples, from my own work. */
+/** The page of one service. It begins like the page of a project: where you are, what it is, what you get. Then examples. */
 export function Service({ service: s }: { service: Content }) {
   return (
     <article>

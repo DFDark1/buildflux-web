@@ -6,7 +6,7 @@
   padding: 0 var(--pad) var(--section);
 }
 .offers h2 {
-  max-width: 11em;
+  max-width: 12.5em;
   font-size: clamp(1.9rem, 3.5vw, 2.875rem);
   font-weight: 600;
   font-stretch: 112%;
