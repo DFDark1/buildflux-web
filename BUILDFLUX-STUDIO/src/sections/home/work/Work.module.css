@@ -62,6 +62,9 @@
   gap: 18px var(--gutter);
   padding: 0 var(--pad);
 }
+.name {
+  grid-row: 1 / 3;
+}
 .about h3 {
   font-size: clamp(2.1rem, 4.6vw, 3.75rem);
   line-height: 0.94;
@@ -82,7 +85,7 @@
   letter-spacing: -0.035em;
   line-height: 1.06;
 }
-.about > div:last-child > p {
+.did {
   max-width: 28em;
   font-size: var(--t-lead);
   line-height: 1.3;
@@ -96,7 +99,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
 }
 /* the program in a window, not as a full screen: it should look like software */
 .window {
@@ -114,7 +116,7 @@
 /* a photograph on paper of its own: the ground has the colour of that paper, and the edge between them fades */
 .photo {
   --down: linear-gradient(transparent, #000 14%);
-  --across: linear-gradient(90deg, transparent, #000 30%, #000 94%, transparent);
+  --across: linear-gradient(90deg, transparent, #000 16%, #000 92%, transparent);
   display: block;
   margin-top: 8px;
   mask-image: var(--down);
@@ -127,6 +129,9 @@
   .intro,
   .about {
     grid-template-columns: 1fr;
+  }
+  .name {
+    grid-row: auto;
   }
 }
 /* where there is no room for two columns, the words stay above the product */
@@ -156,16 +161,17 @@
   .about {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
+    gap: 24px;
     padding: 0;
   }
   .window {
     --most: calc(var(--view) - 2 * var(--edge) - 66px);
     padding: 0;
   }
+  /* the list stands above the buttons, level with the lower edge of the product */
   .scope {
     display: block;
+    margin-top: auto;
     font-size: var(--t-body);
     line-height: 1.5;
   }
@@ -181,13 +187,18 @@
     position: relative;
     height: min(var(--view), 45vw, 800px);
   }
+  .entry:has(> .photo) {
+    background:
+      linear-gradient(#e6dfd3, #e6dfd3 12%, #e7e0d5 25%, #e7e0d5 38%, #e8e1d6 50%, #e8e1d6 63%, #e8e1d5 75%, #ebe4d6 88%, #f4eddf) left / 50% 100% no-repeat,
+      linear-gradient(#e4dcd1, #e4dcd1 12%, #e5ddd2 25%, #e5ddd2 50%, #e4dcd1 63%, #e0d9ce 75%, #d9d2c6 88%, #ebe4d7) right / 50% 100% no-repeat;
+  }
   .entry:has(> .photo) .about {
     position: relative;
     z-index: 1;
   }
   .photo {
     position: absolute;
-    inset: 0 calc(var(--pad) - clamp(16px, 2.5vw, 44px)) 0 auto;
+    inset: 0 calc(var(--pad) + 5vw) 0 auto;
     height: 100%;
     aspect-ratio: 16 / 9;
     margin: 0;
@@ -217,8 +228,11 @@
     content: ', ';
   }
 }
-@media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 719px) {
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 639px) {
   .scope {
     display: none;
+  }
+  .actions {
+    margin-top: auto;
   }
 }

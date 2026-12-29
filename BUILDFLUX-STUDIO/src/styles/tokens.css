@@ -27,7 +27,7 @@
   /* what can be seen of a page at once. On a computer no picture, film or demo is higher than this */
   --view: calc(100svh - var(--nav));
   /* on a computer: the column of words beside a product, and the space between */
-  --words: clamp(17rem, 21vw, 21.5rem);
+  --words: clamp(19.25rem, 21vw, 21.5rem); /* never too narrow for two buttons beside each other */
   --between: clamp(28px, 3.2vw, 60px);
 
   /* corners: a little round, never enough to become a shape of its own. What touches the edge of the window stays straight */

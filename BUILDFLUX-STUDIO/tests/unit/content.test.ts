@@ -2,14 +2,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mediaEntry, mediaFile } from '@/components/Picture';
+import { about } from '@/content/about';
+import { hero } from '@/content/home';
 import { inquiry } from '@/content/inquiry';
 import { PORTFOLIO, WEBSITE, placeOf, portfolio } from '@/content/place';
 import { process as steps } from '@/content/process';
 import { findProject, nextProject, projects, published } from '@/content/projects';
 import { questions } from '@/content/questions';
 import { reel } from '@/content/reel';
-import { findService, serviceById, services } from '@/content/services';
-import { studio } from '@/content/studio';
+import { findService, services, servicesFor } from '@/content/services';
+import { site } from '@/content/site';
 import type { Block } from '@/content/types';
 import { editions, moments } from '@/content/vanta';
 
@@ -23,9 +25,28 @@ const art = (b: Block): string[] => {
   return [];
 };
 
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+
+describe('BuildFlux is one person', () => {
+  it('so nothing on the site, in its titles, messages or film descriptions says "we"', () => {
+    const texts = [...files('src').filter((f) => /\.tsx?$/.test(f)), ...files('public/video').filter((f) => f.endsWith('.vtt'))];
+    const found = texts.flatMap((f) =>
+      readFileSync(f, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '')
+        .split('\n')
+        .filter((line) => /\b(we|us|our|ours|ourselves|we’re|we’ll|we’ve)\b/i.test(line))
+        .map((line) => `${f}: ${line.trim()}`),
+    );
+    expect(found).toEqual([]);
+  });
+  it('and it says so at once, wherever somebody may arrive', () => {
+    for (const text of [hero.text, about.lead, site.description, portfolio.description, questions.list[0].answer]) expect(text).toMatch(/one person/);
+    expect(hero.title.join(' ')).toMatch(/^I /);
+  });
+});
+
 describe('projects that are not finished', () => {
   it('they are not public, and no visible text mentions them', () => {
-    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const sources = files('src').filter((f) => /\.(tsx?|css|json)$/.test(f));
     for (const { slug } of projects.filter((p) => p.status !== 'published')) {
       expect(findProject(slug)).toBeUndefined();
@@ -68,7 +89,12 @@ describe('every service says what it is, what one gets and what is needed', () =
     for (const slug of linked) expect(findProject(slug)).toBeDefined();
   });
   it('every project shows at least one of them, and every one of them has a project', () => {
-    for (const p of published) expect(p.shows.map((id) => serviceById(id)).every(Boolean) && p.shows.length).toBeTruthy();
+    for (const p of published) {
+      expect(p.shows.length).toBeGreaterThan(0);
+      // all four are linked at the end of its page, those that it shows first
+      expect(servicesFor(p.shows).map((s) => s.id).slice(0, p.shows.length)).toEqual(p.shows);
+      expect(servicesFor(p.shows)).toHaveLength(services.length);
+    }
     expect(new Set(published.flatMap((p) => p.shows)).size).toBe(services.length);
   });
 });
@@ -92,7 +118,8 @@ describe('pictures', () => {
     ...services.flatMap((s) => [s.picture.src, ...(s.card ? [s.card.src] : []), ...art(s.page.first), ...s.page.story.flatMap(art)]),
     ...steps.steps.map((s) => s.picture.src),
     ...editions.map((e) => e.picture),
-    studio.set.src,
+    about.set.src,
+    ...published.map((p) => p.card),
     reel.poster,
     reel.posterTall,
   ];
@@ -110,6 +137,14 @@ describe('the showreel', () => {
     const cues = readFileSync(path.join('public', description.split('?')[0]!), 'utf8').split('\n\n').slice(1);
     const aurel = cues.find((c) => c.includes('AUREL'))!.match(/00:(\d+\.\d+) -->/)![1]!;
     expect(Math.abs(+aurel - reel.begins)).toBeLessThan(0.002);
+    // what is marked below the film is what the description says at that moment, give or take two frames
+    const start = (words: RegExp) => +cues.find((c) => words.test(c))!.match(/00:(\d+\.\d+) -->/)![1]!;
+    const told = [0, start(/steel and brass/), start(/AUREL/), start(/Magazines/)];
+    reel.seen.forEach(([from], i) => expect(Math.abs(from - told[i]!)).toBeLessThan(0.1));
+    expect(Math.abs(reel.name[film === reel.film ? 'wide' : 'tall'] - start(/name BUILDFLUX/))).toBeLessThan(0.05);
+  });
+  it('one can jump to every project, by the name and the words it has everywhere', () => {
+    expect(reel.parts.map(({ slug, name, kind }) => ({ slug, name, kind }))).toEqual(published.map(({ slug, name, kind }) => ({ slug, name, kind })));
   });
 });
 

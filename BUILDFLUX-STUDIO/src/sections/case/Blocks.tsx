@@ -41,6 +41,8 @@ function Text({ title, body, list, hint, link, place }: TextBlock) {
   );
 }
 
+/** a picture as wide as the page */
+const WIDE = '(min-width: 1000px) min(97vw, 1560px), 100vw';
 const shape = (src: string) => mediaEntry(src).w / mediaEntry(src).h;
 /** The stylesheet needs to know the shape of a picture to fit it into the window. */
 const ratio = ({ w, h }: { w: number; h: number }) => ({ '--ratio': (w / h).toFixed(4) }) as CSSProperties;
@@ -61,8 +63,8 @@ function Part({ block, place, first = false }: { block: Block; place: Place; fir
       );
     case 'full':
       return (
-        <figure className={styles.full} style={ratio(mediaEntry(block.art.src))}>
-          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} sizes={wholeSizes(shape(block.art.src), 178)} tallSizes="100vw" />
+        <figure className={`${styles.full} ${block.ground ? styles.panel : ''}`} style={{ ...ratio(mediaEntry(block.art.src)), '--panel': block.ground, '--focus-at': block.focus } as CSSProperties}>
+          <Picture src={block.art.src} tall={block.tall} alt={block.art.alt} first={first} sizes={block.ground ? wholeSizes(shape(block.art.src), 160) : WIDE} tallSizes="100vw" />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );
@@ -79,7 +81,7 @@ function Part({ block, place, first = false }: { block: Block; place: Place; fir
       );
     }
     case 'compare':
-      return <Compare before={block.before} after={block.after} labels={block.labels} />;
+      return <Compare before={block.before} after={block.after} labels={block.labels} caption={block.caption} ground={block.ground} />;
     case 'film':
       return (
         <figure className={styles.full} style={ratio({ w: block.ratio, h: 1 })}>

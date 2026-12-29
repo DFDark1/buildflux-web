@@ -70,7 +70,7 @@
   max-width: 31em;
 }
 .first figure {
-  margin: 0;
+  margin-block: 0;
 }
 .picture img {
   width: 100%;
@@ -152,52 +152,35 @@
   grid-column: 1 / -1;
 }
 
-/* what this can be for the reader */
-.order {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: 20px var(--gutter);
-  padding: 0 var(--pad) var(--section);
-}
-.order h2 {
-  font-size: clamp(1.9rem, 3.5vw, 2.875rem);
-  font-weight: 600;
-  font-stretch: 112%;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-}
-.order p {
-  font-size: var(--t-body);
-  line-height: 1.44;
-}
-.order ul {
-  display: grid;
-  justify-items: start;
-}
-.order li a {
-  font-size: var(--t-lede);
-  min-height: 52px;
-}
-.order li p {
-  margin: 2px 0 14px;
-  color: var(--ink-2);
-}
 .film {
   padding: 0 var(--pad);
 }
 
 .next {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px var(--gutter);
+  align-items: center;
   background: var(--ground);
   color: var(--on);
-  padding: clamp(56px, 8vw, 88px) var(--pad);
+  padding: clamp(32px, 3.4vw, 52px) var(--pad);
+}
+.next img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--round-picture);
 }
 .next strong {
   display: block;
   margin: 0.08em 0 0.12em;
-  font-size: clamp(2.9rem, 9.4vw, 6rem);
+  font-size: clamp(2.9rem, 6.4vw, 6rem);
 }
 .next span {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
   font-size: var(--t-lead);
 }
 @media (hover: hover) {
@@ -216,21 +199,44 @@
   }
   .full,
   .pair {
-    --wide: min(100% - 2 * var(--pad), calc(var(--most) * var(--ratio)));
+    /* a picture and one line below it fill the window */
+    --fit: calc(var(--view) - 40px);
     --round-picture: clamp(10px, 0.9vw, 14px);
   }
-  /* where a picture is narrower than the page, it begins where the words begin */
-  .full > *,
-  .pair {
+  /* from one side of the page to the other. In a low window a little of the ground above and below is not shown, but never more than a photograph can lose */
+  .full {
+    margin-inline: var(--pad);
+  }
+  .full > * {
     display: block;
-    width: var(--wide);
+  }
+  .full img {
+    max-height: max(var(--fit), calc((100vw - 2 * var(--pad)) / 2.25));
+    object-fit: cover;
+    object-position: var(--focus-at, 50% 50%);
+  }
+  .panel picture {
+    --inset: clamp(18px, 2.2vw, 36px);
+    display: grid;
+    justify-items: center;
+    padding: var(--inset);
+    border-radius: var(--round-picture);
+    background: var(--panel);
+  }
+  .panel img {
+    width: min(100%, calc((var(--fit) - 2 * var(--inset)) * var(--ratio)));
+    max-height: none;
+    border-radius: var(--round);
+  }
+  .pair {
+    width: min(100% - 2 * var(--pad), calc(var(--most) * var(--ratio)));
     margin-inline: var(--pad) auto;
   }
   .film > * {
-    margin-inline: 0 auto;
+    width: 100%;
   }
-  .pair {
-    display: grid;
+  .film > :first-child {
+    max-height: calc(var(--view) - 130px);
   }
   .full figcaption,
   .pair figcaption {
@@ -248,7 +254,7 @@
 @media (max-width: 699px) {
   .facts,
   .text,
-  .order,
+  .next,
   .pair {
     grid-template-columns: 1fr;
   }

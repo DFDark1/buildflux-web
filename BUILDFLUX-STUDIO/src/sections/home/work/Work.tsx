@@ -26,7 +26,7 @@ const SHOWN: Record<string, ComponentType> = {
   ),
 };
 
-/** Every project in its own colours, always in the same order: name, what it is, what we did, and then the thing itself. */
+/** Every project in its own colours, always in the same order: name, what it is, what I did, and then the thing itself. */
 export function Work({ place = WEBSITE }: { place?: Place }) {
   return (
     <section id="work" className={styles.section} data-scheme="dark" aria-labelledby="work-title">
@@ -55,37 +55,35 @@ function Entry({ project: p, place }: { project: Project; place: Place }) {
   return (
     <article id={`project-${p.slug}`} className={styles.entry} data-scheme={p.world.scheme} data-accent={p.world.accent ? '' : undefined} style={{ '--ground': p.world.ground, '--on': p.world.text, '--accent': p.world.accent } as CSSProperties} aria-labelledby={`work-${p.slug}`}>
       <div className={styles.about}>
-        <div>
+        <div className={styles.name}>
           <h3 id={`work-${p.slug}`} className="wide">
             {p.name}
           </h3>
           <p>{p.kind}</p>
         </div>
+        <p className={styles.did}>{p.did}</p>
         {/* on a computer there is a whole column beside the product. On a phone this is on the project's page */}
         <dl className={styles.scope}>
-          <dt>What we did</dt>
+          <dt>What I did</dt>
           {p.scope.map((s) => (
             <dd key={s}>{s}</dd>
           ))}
         </dl>
-        <div>
-          <p>{p.did}</p>
-          <div className={styles.actions}>
-            <ButtonLink main href={place.project(p.slug)}>
-              See the project<span className="sr-only"> {p.name}</span>
+        <div className={styles.actions}>
+          <ButtonLink main href={place.project(p.slug)}>
+            See the project<span className="sr-only"> {p.name}</span>
+          </ButtonLink>
+          {p.also && (
+            <ButtonLink href={`${place.project(p.slug)}#${p.also.place}`}>
+              {p.also.label}
+              <span className="sr-only"> {p.name}</span>
             </ButtonLink>
-            {p.also && (
-              <ButtonLink href={`${place.project(p.slug)}#${p.also.place}`}>
-                {p.also.label}
-                <span className="sr-only"> {p.name}</span>
-              </ButtonLink>
-            )}
-            {p.live && (
-              <ButtonLink external href={p.live.href}>
-                {p.live.label}
-              </ButtonLink>
-            )}
-          </div>
+          )}
+          {p.live && (
+            <ButtonLink external href={p.live.href}>
+              {p.live.label}
+            </ButtonLink>
+          )}
         </div>
       </div>
       {Shown ? <Shown /> : <Picture src={p.hero!.wide.src} tall={p.hero!.tall.src} alt={p.hero!.wide.alt} className={styles.picture} />}

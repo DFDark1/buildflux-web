@@ -4,7 +4,7 @@ import { Inquiry } from '@/sections/contact/Inquiry';
 import { Closing } from '@/sections/home/closing/Closing';
 
 const title = 'Start a project';
-const description = 'Send BuildFlux a written brief for an interactive website, 3D product visualization, product animation or software demonstration. No calls needed.';
+const description = 'Send me a written brief for an interactive website, 3D product visualization, product animation or software demonstration. You write to one person, and no calls are needed.';
 
 export const metadata: Metadata = {
   title,

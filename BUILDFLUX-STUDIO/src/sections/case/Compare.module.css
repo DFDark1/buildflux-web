@@ -11,12 +11,36 @@
   user-select: none;
   -webkit-user-select: none;
 }
+.compare figcaption {
+  padding: 12px var(--pad) 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+/* like every other picture: see .full in Case.module.css */
 @media (min-width: 1000px) {
+  .compare {
+    --fit: calc(var(--view) - 40px);
+    margin-inline: var(--pad);
+  }
+  .compare figcaption {
+    padding-inline: 0;
+  }
   .box {
-    width: min(100% - 2 * var(--pad), calc((var(--view) - 48px) * 3 / 2));
-    max-height: none;
-    margin-inline: var(--pad) auto;
+    aspect-ratio: var(--ratio);
+    max-height: max(var(--fit), calc((100vw - 2 * var(--pad)) / 2.25));
     border-radius: var(--round-picture);
+  }
+  .panel .ground {
+    --inset: clamp(18px, 2.2vw, 36px);
+    padding: var(--inset);
+    border-radius: var(--round-picture);
+    background: var(--panel);
+  }
+  .panel .box {
+    width: min(100%, calc((var(--fit) - 2 * var(--inset)) * var(--ratio)));
+    max-height: none;
+    margin-inline: auto;
+    border-radius: var(--round);
   }
 }
 .layer,

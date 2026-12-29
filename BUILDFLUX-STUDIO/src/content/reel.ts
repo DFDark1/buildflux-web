@@ -3,7 +3,7 @@ const NEW = '?v=3';
 
 export const reel = {
   title: 'Showreel',
-  text: 'Our three projects in 28 seconds. Everything in it was modelled, lit and built by us.',
+  text: 'My three projects in half a minute. I modelled, lit and built everything in it.',
   /** silent and light, for the page. They begin in the middle of the film, because it opens in black. The second one is cut for phones */
   loop: `/video/reel-loop.mp4${NEW}`,
   loopTall: `/video/reel-loop-tall.mp4${NEW}`,
@@ -12,6 +12,20 @@ export const reel = {
   filmTall: `/video/reel-tall.mp4${NEW}`,
   /** the second of the large films at which the ones on the page begin: the first picture of AUREL. compose.mjs prints it */
   begins: 316 / 24,
+  /** what one can jump to, in seconds of the large films */
+  parts: [
+    { slug: 'vanta', name: 'VANTA K75 HE', kind: 'A magnetic keyboard', from: 0 },
+    { slug: 'aurel', name: 'AUREL H1', kind: 'Over-ear headphones', from: 316 / 24 },
+    { slug: 'margin', name: 'MARGIN', kind: 'A review tool for design teams', from: 442 / 24 },
+  ],
+  /** which project is seen from which second on. MARGIN's artwork comes before AUREL as well, and at the end there is only the name */
+  seen: [
+    [0, 'vanta'],
+    [224 / 24, 'margin'],
+    [316 / 24, 'aurel'],
+    [441 / 24, 'margin'],
+  ],
+  name: { wide: 583 / 24, tall: 530 / 24 },
   poster: 'studio/reel',
   posterTall: 'studio/reel-tall',
   alt: 'A still from the BuildFlux showreel: the volume wheel of the AUREL headphones, between champagne metal and an ivory leather cushion.',

@@ -12,7 +12,7 @@ export function Sheet({ brief }: { brief: Brief }) {
   return (
     <aside className={styles.wrap} aria-labelledby="sheet-title">
       <h2 id="sheet-title">Your brief</h2>
-      <p>This is what you will send us. It fills in while you write.</p>
+      <p>This is what you will send me. It fills in while you write.</p>
       <div className={styles.sheet}>
         <Wordmark height={26} />
         <p className={styles.needs}>{needs.length ? needs.join(', ') : <Blank>What you need</Blank>}</p>

@@ -12,7 +12,7 @@ const DRAFT = 'buildflux-brief';
 type State =
   | { at: 'writing' }
   | { at: 'sending' }
-  /** the email application was asked to open. Nothing has been sent by us */
+  /** the email application was asked to open. Nothing has been sent from here */
   | { at: 'handed over'; paste: boolean; copied: boolean }
   /** only ever set by a positive answer from the server */
   | { at: 'received' }
@@ -261,10 +261,10 @@ export function Inquiry() {
             </button>
             <p id="send-note">
               {server ? (
-                <>The brief goes straight to our inbox.</>
+                <>The brief goes straight to my inbox.</>
               ) : (
                 <>
-                  This opens a new email to us with your brief in it. <strong>Nothing is sent until you press send there.</strong>
+                  This opens a new email to me with your brief in it. <strong>Nothing is sent until you press send there.</strong>
                 </>
               )}{' '}
               You can also write to <a href={`mailto:${inquiry.to}`}>{inquiry.to}</a>.
@@ -278,9 +278,9 @@ export function Inquiry() {
                 <p>
                   {state.paste
                     ? state.copied
-                      ? 'Your brief is long, so we copied it. Paste it into the email and press send.'
+                      ? 'Your brief is long, so it has been copied. Paste it into the email and press send.'
                       : 'Your brief is too long for some email apps. Copy it with the button above, paste it into the email and press send.'
-                    : 'The brief is already in the email. Press send there and it reaches us.'}{' '}
+                    : 'The brief is already in the email. Press send there and it reaches me.'}{' '}
                   Nothing has been sent from this page.
                 </p>
                 <p>
@@ -290,8 +290,8 @@ export function Inquiry() {
             )}
             {state.at === 'received' && (
               <>
-                <h2>We have your brief.</h2>
-                <p>We will answer by email to {brief.email}.</p>
+                <h2>I have your brief.</h2>
+                <p>I will answer by email to {brief.email}.</p>
               </>
             )}
             {state.at === 'failed' && (

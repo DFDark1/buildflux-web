@@ -9,7 +9,7 @@ This is a description of what the site does, for the person who writes or checks
 | Cookies | none |
 | Analytics, advertising, tracking | none |
 | Requests to other companies | none. Fonts, pictures, films and scripts come from the site itself, and the Content-Security-Policy blocks everything else |
-| Contact form | works in the visitor's browser. Nothing is sent to the studio's server. On request it opens an email in the visitor's own application |
+| Contact form | works in the visitor's browser. Nothing is sent to a server. On request it opens an email in the visitor's own application |
 | Stored on the visitor's device | the unfinished brief, in `sessionStorage` under `buildflux-brief`, until the tab is closed. In the MARGIN demonstration under `/live/margin/`: comments and approvals people make there, in `localStorage` under `margin-demo`, until they reset the demo or clear their browser |
 | Read from the visitor's device | whether it asks for less motion or less data, and the name of its graphics driver, to choose between live 3D and pictures. None of it leaves the browser |
 | Make your own | the colours somebody chooses stay in the page. "Copy the link" puts them into an address, and "Save the picture" makes a file, both on the visitor's own device |
@@ -36,8 +36,8 @@ There is room for these links in the last line of the footer (`src/sections/home
 
 | Material | Source |
 | --- | --- |
-| MARGIN: identity, interface, artwork, films | the studio's own project |
-| VANTA K75 HE: product, wordmark, model, film, live keyboard | the studio's own project |
+| MARGIN: identity, interface, artwork, films | my own project |
+| VANTA K75 HE: product, wordmark, model, film, live keyboard | my own project |
 | Further renders of the same scenes | made for this site from the scene files of MARGIN and VANTA |
 | Mona Sans, as "BF Sans" | SIL Open Font License 1.1, licence in `src/fonts` |
 | Special Gothic | SIL Open Font License 1.1, licence in `src/fonts` |

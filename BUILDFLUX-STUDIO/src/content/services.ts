@@ -1,3 +1,4 @@
+import { PAPER } from './projects/margin';
 import type { Art, Block } from './types';
 
 /** The four things that can be ordered. `id` is also the address of its place on the home page: /#websites */
@@ -13,7 +14,7 @@ export interface Service {
   /** one sentence for the home page */
   text: string;
   capabilities: readonly string[];
-  /** what the customer has in the end, and what we need to begin */
+  /** what the customer has in the end, and what is needed to begin */
   get: string;
   need: string;
   picture: { src: string; alt: string; focus?: string };
@@ -27,11 +28,16 @@ export interface Service {
 
 export const servicesIntro = {
   title: 'Services',
-  text: 'Four things you can order from us, one by one or together.',
+  text: 'Four things you can order from me, one by one or together.',
   get: 'You get',
-  need: 'We need',
+  need: 'I need',
   more: 'More about this',
   ask: 'Ask about this',
+  /** at the end of a project, and of a service */
+  alike: 'Something like this for your product?',
+  order: 'This is what you can order from me, one by one or together.',
+  others: 'What else I do',
+  together: 'Each of these can be ordered by itself or together with the others.',
 } as const;
 
 const EXPLODED: Art = { src: 'aurel/inside', alt: 'One ear cup taken apart along a line: cushion, plates, speaker, magnet, circuit board, frame, metal shell and plate float beside each other.' };
@@ -42,7 +48,7 @@ export const services: Service[] = [
     slug: 'interactive-websites',
     title: 'Interactive websites',
     short: 'Websites that move and react',
-    text: 'High-end websites that combine good design, motion and real-time interaction.',
+    text: 'Websites that people use instead of only reading them, with motion, live 3D and a design made for your product.',
     capabilities: ['Product landing pages', '3D product configurators', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
     get: 'A finished website that works on phones and computers, with its code.',
     need: 'Your texts, your logo, and your product as a CAD file, as photos or as an idea.',
@@ -69,14 +75,14 @@ export const services: Service[] = [
             'Phones that are too weak for live 3D get rendered pictures of the same thing. Nobody sees an empty box.',
           ],
         },
-        { type: 'compare', before: { src: 'vanta/blender', alt: 'The keyboard as rendered in Blender.' }, after: { src: 'vanta/browser', alt: 'The keyboard as drawn live in the browser. The two pictures are hard to tell apart.' }, labels: ['Rendered picture', 'Live in the browser'] },
+        { type: 'compare', before: { src: 'vanta/blender', alt: 'The keyboard as rendered in Blender.' }, after: { src: 'vanta/browser', alt: 'The keyboard as drawn live in the browser. The two pictures are hard to tell apart.' }, labels: ['Rendered picture', 'Live in the browser'], caption: 'Drag the line. On the left the keyboard as a rendered picture, on the right the one that your browser draws.' },
         {
           type: 'text',
           title: 'Websites for software',
           body: ['MARGIN is a review tool for design teams. Its website does not list features. It lets visitors do the thing itself: put a comment on a picture, and see that it stays there.'],
           link: { label: 'See the whole project', project: 'margin' },
         },
-        { type: 'full', art: { src: 'margin/ui-hero', alt: 'The MARGIN website: the headline “Feedback belongs on the work” across a cobalt picture of a steel sculpture.' }, tall: 'margin/ui-mobile-hero' },
+        { type: 'full', art: { src: 'margin/ui-hero', alt: 'The MARGIN website: the headline “Feedback belongs on the work” across a cobalt picture of a steel sculpture.' }, tall: 'margin/ui-mobile-hero', caption: 'The first screen of MARGIN’s website. The headline itself has a comment on it.', ground: PAPER },
         {
           type: 'text',
           title: 'What it is built with',
@@ -101,18 +107,18 @@ export const services: Service[] = [
     picture: { src: 'aurel/card', alt: 'Rendered headphones in brushed champagne metal and ivory leather, floating above a light ground.' },
     page: {
       intro: 'Pictures of your product that look like photographs, made from a 3D model. The product does not have to exist yet.',
-      first: { type: 'full', art: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' }, tall: 'aurel/hero-tall', caption: 'AUREL H1. Not a photograph: every part of this picture was modelled and lit by us.' },
+      first: { type: 'full', art: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' }, tall: 'aurel/hero-tall', caption: 'AUREL H1. Not a photograph: I modelled and lit every part of this picture.', focus: '50% 25%' },
       story: [
         {
           type: 'text',
           title: 'Close enough to touch',
           body: [
             'From a distance, most renders look fine. The difference is up close: the grain of the leather, the thread in the seam, the light that runs along an edge.',
-            'That is where we spend the time, because that is where people decide whether they believe a picture.',
+            'That is where I spend the time, because that is where people decide whether they believe a picture.',
           ],
           link: { label: 'See the whole project', project: 'aurel' },
         },
-        { type: 'full', art: { src: 'aurel/leather', alt: 'Very close view of an ivory leather cushion with fine grain, small folds and a twisted seam.' } },
+        { type: 'full', art: { src: 'aurel/leather', alt: 'Very close view of an ivory leather cushion with fine grain, small folds and a twisted seam.' }, caption: 'The leather cushion of AUREL H1. The folds were not drawn, they were simulated.' },
         {
           type: 'text',
           title: 'One model, every version',
@@ -140,7 +146,7 @@ export const services: Service[] = [
     text: 'Films that show how a product looks, moves and works inside.',
     capabilities: ['Product commercials', 'Exploded-view animations', 'Mechanical demonstrations', 'Launch films', 'Social media product sequences'],
     get: 'A finished film, cut for your website and for social media, wide and upright.',
-    need: 'A CAD file or a product we can model, and the one thing the film has to explain.',
+    need: 'A CAD file or a product I can model, and the one thing the film has to explain.',
     picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '72% 50%' },
     film: '/video/service-animation.mp4?v=2',
     page: {
@@ -152,7 +158,7 @@ export const services: Service[] = [
           title: 'Taken apart',
           body: [
             'An exploded view shows in four seconds what a page of text cannot: how much is in there, and how it fits together.',
-            'For this keyboard we modelled all 917 parts, down to the screws, because a product that opens has to be complete inside.',
+            'For this keyboard I modelled all 917 parts, down to the screws, because a product that opens has to be complete inside.',
           ],
           link: { label: 'See the whole project', project: 'vanta' },
         },
@@ -165,7 +171,7 @@ export const services: Service[] = [
         {
           type: 'text',
           title: 'For the launch, and for the feed',
-          body: ['The same scenes can become a film for your website, a short one for social media and an upright one for phones. This is our own showreel. It was made that way.'],
+          body: ['The same scenes can become a film for your website, a short one for social media and an upright one for phones. This is my own showreel. It was made that way.'],
         },
         { type: 'custom', id: 'studio/reel' },
       ],
@@ -198,11 +204,11 @@ export const services: Service[] = [
           ],
           link: { label: 'See the whole project', project: 'margin' },
         },
-        { type: 'full', art: { src: 'margin/ui-board', alt: 'The project board of the MARGIN application with four pieces of work, each with its review status.' }, tall: 'margin/ui-mobile-comments' },
+        { type: 'full', art: { src: 'margin/ui-board', alt: 'The project board of the MARGIN application with four pieces of work, each with its review status.' }, tall: 'margin/ui-mobile-comments', caption: 'The work inside the demo is real too: a campaign, a magazine, packaging and a moving logo.', ground: PAPER },
         {
           type: 'text',
           title: 'A look of its own',
-          body: ['Software is easier to remember when it does not look like all the rest. For MARGIN we also made the name, the sign and the shapes that everything in the program is cut from.'],
+          body: ['Software is easier to remember when it does not look like all the rest. For MARGIN I also made the name, the sign and the shapes that everything in the program is cut from.'],
         },
         { type: 'custom', id: 'margin/mark' },
         {
@@ -221,4 +227,5 @@ export const services: Service[] = [
 ];
 
 export const findService = (slug: string) => services.find((s) => s.slug === slug);
-export const serviceById = (id: ServiceId) => services.find((s) => s.id === id)!;
+/** All four, those that a project shows first. */
+export const servicesFor = (shown: readonly ServiceId[]) => [...services].sort((a, b) => (shown.indexOf(a.id) + 1 || 9) - (shown.indexOf(b.id) + 1 || 9));

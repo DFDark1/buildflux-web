@@ -1,18 +1,22 @@
 import type { Project } from '../types';
 
+/** the ground behind MARGIN's screens, the same as behind its phones */
+export const PAPER = '#dad8ff';
+
 export const margin: Project = {
   slug: 'margin',
   name: 'MARGIN',
   status: 'published',
   order: 3,
-  summary: 'A tool where design teams comment on pictures, compare versions and approve them. We invented the company and built the product, so you can try it.',
+  summary: 'A tool where design teams comment on pictures, compare versions and approve them. I invented the company and built the product, so you can try it.',
   kind: 'A review tool for design teams',
-  did: 'We designed the brand and the interface, made the artwork inside it and built a demo that you can use yourself.',
+  did: 'I designed the brand and the interface, made the artwork inside it and built a demo that you can use yourself.',
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Brand identity', 'Interface design', 'Product demonstration', '3D artwork', 'Motion', 'Frontend development'],
   shows: ['digital', 'websites'],
   world: { ground: '#1a2df0', text: '#ffffff', scheme: 'dark', accent: '#caff49' },
+  card: 'margin/app-board',
   hero: {
     wide: { src: 'margin/ui-hero', alt: 'The MARGIN website: the headline “Feedback belongs on the work” across a cobalt picture of a steel sculpture.' },
     tall: { src: 'margin/ui-mobile-hero', alt: '' },
@@ -22,6 +26,7 @@ export const margin: Project = {
     art: { src: 'margin/ui-annotation', alt: 'Commenting in MARGIN. Numbered pins sit on a picture, and beside it are the comments that belong to them.' },
     tall: 'margin/ui-mobile-comments',
     caption: 'Comments in MARGIN. Every one of them is tied to its place in the picture.',
+    ground: PAPER,
   },
   share: '/share/margin.jpg',
   live: { href: '/live/margin/index.html', label: 'Try the demo' },
@@ -51,6 +56,7 @@ export const margin: Project = {
       before: { src: 'margin/form03-landscape-v1', alt: 'Version 01: an all-steel sculpture in soft light, overlapping the title.' },
       after: { src: 'margin/form03-landscape-v2', alt: 'Version 02: the sculpture moved clear of the title, two tubes in brass, hard light and a strong shadow.' },
       labels: ['Version 01', 'Version 02'],
+      ground: PAPER,
     },
     {
       type: 'text',
@@ -64,12 +70,13 @@ export const margin: Project = {
     {
       type: 'text',
       title: 'Something to review',
-      body: ['A review tool filled with placeholders proves nothing. So we also made the work inside it: an advertising campaign, packaging, a magazine and a moving logo. All of it was designed, modelled and rendered for this project.'],
+      body: ['A review tool filled with placeholders proves nothing. So I also made the work inside it: an advertising campaign, packaging, a magazine and a moving logo. All of it was designed, modelled and rendered for this project.'],
     },
     {
       type: 'full',
       art: { src: 'margin/ui-board', alt: 'The project board of the MARGIN application with four pieces of work, each with its review status.' },
       caption: 'The four pieces in the program, each at a different point of its review.',
+      ground: PAPER,
     },
     {
       type: 'pair',

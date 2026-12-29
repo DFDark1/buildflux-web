@@ -1,0 +1,65 @@
+.section {
+  padding-top: var(--section);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(36px, 3.4vw, 52px) var(--gutter);
+  padding: 0 var(--pad);
+}
+.grid img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--round-picture);
+}
+.grid figcaption {
+  padding-top: 12px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+/* as high as the picture beside them */
+.jobs {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 34px;
+}
+.jobs dt {
+  font-size: clamp(2rem, 3.1vw, 3rem);
+  font-weight: 600;
+  font-stretch: 118%;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.jobs dd {
+  margin-top: 0.5em;
+  max-width: 33em;
+  font-size: var(--t-body);
+  line-height: 1.38;
+}
+.notes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px clamp(20px, 2.6vw, 44px);
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+.notes dt {
+  font-weight: 620;
+  font-stretch: 106%;
+}
+.notes dd {
+  margin-top: 0.3em;
+  max-width: 28em;
+}
+@media (max-width: 859px) {
+  .grid,
+  .notes {
+    grid-template-columns: 1fr;
+  }
+  .jobs {
+    padding-bottom: 0;
+  }
+}

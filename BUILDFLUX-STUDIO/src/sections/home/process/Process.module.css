@@ -36,8 +36,29 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* on a phone: a small picture, and the words beside it. All four steps are on one screen */
 @media (max-width: 699px) {
   .steps {
     grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+  .steps picture {
+    grid-row: 1 / 3;
+  }
+  .steps img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .steps h3 {
+    margin-top: 0;
+  }
+  .steps p {
+    margin-top: 0.4em;
   }
 }

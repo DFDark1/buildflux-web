@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
-import { ArrowLink } from '@/components/ArrowLink';
+import { Arrow } from '@/components/ArrowLink';
 import { ButtonLink } from '@/components/Button';
 import { Go } from '@/components/Go';
 import { Picture } from '@/components/Picture';
 import { WEBSITE, type Place } from '@/content/place';
-import { serviceById } from '@/content/services';
+import { servicesFor, servicesIntro } from '@/content/services';
 import type { Project } from '@/content/types';
 import { First, Story } from './Blocks';
+import { Offers } from './Offers';
 import styles from './Case.module.css';
 
 /** Every project page begins the same way: where you are, the name, what it is and what was done. Then the thing itself. */
@@ -42,7 +43,7 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
               </dd>
             </div>
             <div>
-              <dt>What we did</dt>
+              <dt>What I did</dt>
               <dd>{scope.join(', ')}</dd>
             </div>
           </dl>
@@ -56,26 +57,17 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
         </div>
       )}
       <Story blocks={project.story!} place={place} />
-      {place.contact && (
-        <section className={styles.order} data-scheme="light" aria-labelledby="order-title">
-          <h2 id="order-title">Something like this for your product?</h2>
-          <div>
-            <p>{shows.length > 1 ? 'This is what you can order from us, one by one or together:' : 'This is what you can order from us:'}</p>
-            <ul>
-              {shows.map((id) => (
-                <li key={id}>
-                  <ArrowLink href={`/services/${serviceById(id).slug}`}>{serviceById(id).title}</ArrowLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {place.contact && <Offers title={servicesIntro.alike} text={servicesIntro.order} services={servicesFor(shows)} />}
       {next && (
         <Go className={styles.next} href={place.project(next.slug)} style={{ '--ground': next.world.ground, '--on': next.world.text } as CSSProperties} data-scheme={next.world.scheme}>
-          <span>Next project</span>
-          <strong className="wide">{next.name}</strong>
-          <span>{next.kind}</span>
+          <div>
+            <span>Next project</span>
+            <strong className="wide">{next.name}</strong>
+            <span>
+              {next.kind} <Arrow />
+            </span>
+          </div>
+          <Picture src={next.card} alt="" sizes="(max-width: 699px) 100vw, 45vw" />
         </Go>
       )}
     </article>

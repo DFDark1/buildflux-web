@@ -33,14 +33,14 @@ export function checkField(b: Brief, field: Field): string | undefined {
       return b.services.length ? undefined : 'Choose at least one. “Something else” is fine.';
     case 'description': {
       const n = b.description.trim().length;
-      if (!n) return 'Tell us about the project. Two sentences are enough.';
+      if (!n) return 'Tell me about the project. Two sentences are enough.';
       return n < 20 ? 'A little more, please. What is the product, and what should people see?' : undefined;
     }
     case 'name':
-      return b.name.trim() ? undefined : 'Add your name so we know who we are writing to.';
+      return b.name.trim() ? undefined : 'Add your name so I know who I am writing to.';
     case 'email': {
       const e = b.email.trim();
-      if (!e) return 'Add your email address. It is the only way we can answer.';
+      if (!e) return 'Add your email address. It is the only way I can answer.';
       if (!e.includes('@')) return 'This address is missing an @.';
       return EMAIL.test(e) ? undefined : 'Check the part after the @. It should look like company.com.';
     }

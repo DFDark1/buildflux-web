@@ -6,7 +6,7 @@ import { cta, navigation, site } from '@/content/site';
 import { Name } from './Name';
 import styles from './Closing.module.css';
 
-/** The end of every page: the invitation, and the name. In the portfolio for marketplaces it says where to answer instead. */
+/** The end of every page: the invitation, how it goes on, and the name. In the portfolio for marketplaces it says where to answer instead. */
 export function Closing({ invite = true, place = WEBSITE }: { invite?: boolean; place?: Place }) {
   const line = place.contact ? closing.line : portfolio.end;
   return (
@@ -17,11 +17,21 @@ export function Closing({ invite = true, place = WEBSITE }: { invite?: boolean; 
             <span>{line[0]}</span> <span>{line[1]}</span>
           </h2>
           <div className={styles.ask}>
-            <p>{place.contact ? closing.text : portfolio.reply}</p>
-            {place.contact && (
-              <ButtonLink main href={cta.href} className={`wide ${styles.start}`}>
-                {cta.label}
-              </ButtonLink>
+            {place.contact ? (
+              <>
+                <ol className={styles.steps}>
+                  {closing.steps.map((s) => (
+                    <li key={s.title}>
+                      <strong>{s.title}</strong> {s.text}
+                    </li>
+                  ))}
+                </ol>
+                <ButtonLink main href={cta.href} className={`wide ${styles.start}`}>
+                  {cta.label}
+                </ButtonLink>
+              </>
+            ) : (
+              <p>{portfolio.reply}</p>
             )}
           </div>
         </section>

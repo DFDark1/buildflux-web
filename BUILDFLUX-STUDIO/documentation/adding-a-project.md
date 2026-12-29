@@ -32,9 +32,10 @@ export const aurel: Project = {
   // ...
   status: 'published',
   kind: 'Over-ear headphones',
-  did: 'One plain sentence: what we did with it.',
-  scope: ['Product design', '3D model'], // in one or two words each: what we did
+  did: 'One plain sentence: what I did with it.',
+  scope: ['Product design', '3D model'], // in one or two words each: what I did
   shows: ['visualization'], // which services it is an example of, the most important one first
+  card: 'aurel/card', // the picture at the end of the project before it
   hero: {
     wide: { src: 'aurel/hero', alt: 'What the picture shows, in one sentence.' },
     tall: { src: 'aurel/hero-tall', alt: '' },
@@ -49,7 +50,7 @@ export const aurel: Project = {
 };
 ```
 
-The blocks are `text`, `full`, `pair`, `compare` (two versions with a line to drag), `film`, `moment` (one of VANTA's animations) and `custom`. They can be used in any order. A `custom` block is a component that only one page needs, registered in `src/sections/case/custom.tsx`.
+The blocks are `text`, `full`, `pair`, `compare` (two versions with a line to drag), `film`, `moment` (one of VANTA's animations) and `custom`. They can be used in any order. `full` and `compare` are as wide as the page. If nothing of a picture may be cut off in a low window, give it a `ground`: it then stays whole, on a panel of that colour. A `custom` block is a component that only one page needs, registered in `src/sections/case/custom.tsx`.
 
 `first` puts a block directly below the facts, in place of the wide picture. `live` adds a button to a working demo: `{ href: '/live/aurel/index.html', label: 'Try the demo' }`. Files in `public/live/aurel/` are served as they are.
 

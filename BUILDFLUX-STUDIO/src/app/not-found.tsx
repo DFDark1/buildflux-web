@@ -15,7 +15,7 @@ export default function NotFound() {
           <div>
             <p>The link is old or has a typing error in it. From here you can go on to:</p>
             <ButtonLink main href="/#work">
-              Our work
+              My work
             </ButtonLink>
             <ButtonLink href="/">Home page</ButtonLink>
           </div>

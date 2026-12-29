@@ -7,13 +7,14 @@ export const aurel: Project = {
   status: 'published',
   order: 2,
   kind: 'Over-ear headphones',
-  did: 'We designed them down to the last stitch and photographed them like a real pair, without a camera.',
-  summary: 'Headphones we designed ourselves, to show how close a picture can come to leather, metal and cloth before a product exists.',
+  did: 'I designed them down to the last stitch and photographed them like a real pair, without a camera.',
+  summary: 'Headphones I designed to show how close a picture can come to leather, metal and cloth before a product exists.',
   origin: 'Self-initiated concept project',
   year: 2026,
   scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Moving joints'],
   shows: ['visualization'],
   world: { ground: '#e8e0d5', text: '#1b1713', scheme: 'light' },
+  card: 'aurel/card',
   hero: {
     wide: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' },
     tall: { src: 'aurel/hero-tall', alt: '' },
@@ -22,7 +23,8 @@ export const aurel: Project = {
     type: 'full',
     art: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground. One cup shows its cushion, the other its oval brushed plate and the volume wheel.' },
     tall: 'aurel/hero-tall',
-    caption: 'Not a photograph: every part of this picture was modelled and lit by us.',
+    caption: 'Not a photograph: I modelled and lit every part of this picture.',
+    focus: '50% 25%',
   },
   share: '/share/aurel.jpg',
   meta: {
@@ -34,7 +36,7 @@ export const aurel: Project = {
       type: 'text',
       title: 'Leather that folds by itself',
       body: [
-        'Nobody drew the wrinkles in this leather. We laid a sheet with a little too much material over the foam and let it settle until the surplus folded.',
+        'Nobody drew the wrinkles in this leather. I laid a sheet with a little too much material over the foam and let it settle until the surplus folded.',
         'So the folds are where real leather would crease, next to the seams, and the left cushion is not a copy of the right one.',
       ],
     },
@@ -80,7 +82,7 @@ export const aurel: Project = {
       title: 'It moves like a real pair',
       body: [
         'The headband pulls out by 25 mm on each side, the cups tilt in their arches and turn flat for a bag. The cushions come off.',
-        'We tested thirteen positions, to be sure that no part runs into another one.',
+        'I tested thirteen positions, to be sure that no part runs into another one.',
       ],
       list: [
         { term: 'Size', detail: '199 mm high and 170 mm wide' },
@@ -91,12 +93,13 @@ export const aurel: Project = {
     {
       type: 'full',
       art: { src: 'aurel/flat', alt: 'The headphones lying on a table with both cups turned flat, so that the brushed plates with the AUREL lettering face up. The woven inside of the headband is visible.' },
-      caption: 'Turned flat.',
+      caption: 'Turned flat, as it would lie in a bag.',
     },
     {
       type: 'full',
       art: { src: 'aurel/positions', alt: 'Six small pictures of the headphones: at rest, opened wide as if worn, pulled out, turned flat, with one cushion taken off, and with one cup taken apart.' },
       caption: 'At rest, worn, pulled out, turned flat, one cushion off, one cup taken apart.',
+      ground: '#e7e4de',
     },
   ],
 };

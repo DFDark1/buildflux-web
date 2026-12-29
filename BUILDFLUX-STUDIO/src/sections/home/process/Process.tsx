@@ -13,7 +13,7 @@ export function Process() {
       <ol className={styles.steps}>
         {process.steps.map((s, i) => (
           <li key={s.id}>
-            <Picture src={s.picture.src} alt={s.picture.alt} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 25vw" />
+            <Picture src={s.picture.src} alt={s.picture.alt} sizes="(max-width: 699px) 116px, (max-width: 1099px) 50vw, 25vw" />
             <h3>
               <span>{i + 1}</span> {s.name}
             </h3>

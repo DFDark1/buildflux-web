@@ -10,15 +10,15 @@ export const inquiry = {
   mode: (process.env.NEXT_PUBLIC_INQUIRY_MODE === 'server' ? 'server' : 'email-app') as 'server' | 'email-app',
 
   title: 'Start a project',
-  intro: ['Let’s make something worth showing.', 'Tell us what you are building. A few plain sentences are enough to start. We answer in writing.'],
+  intro: ['Let’s make something worth showing.', 'Tell me what you are building. A few plain sentences are enough to start. I answer in writing.'],
 
   /** What a visitor can expect. Change it when the way of working changes: people will rely on it. */
   next: {
     title: 'What happens next',
     steps: [
-      { title: 'We read it', text: 'and write back, with questions or with a first idea.' },
-      { title: 'You get an offer in writing', text: 'It says what we make, by when, and what it costs.' },
-      { title: 'You decide', text: 'We begin when you say yes. Until then it costs nothing.' },
+      { title: 'I read it', text: 'and write back, with questions or with a first idea.' },
+      { title: 'You get an offer in writing', text: 'It says what I make, by when, and what it costs.' },
+      { title: 'You decide', text: 'I begin when you say yes. Until then it costs nothing.' },
     ],
   },
 

@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import { services } from '@/content/services';
 import { site } from '@/content/site';
+import { About } from '@/sections/home/about/About';
 import { Closing } from '@/sections/home/closing/Closing';
 import { Hero } from '@/sections/home/hero/Hero';
 import { Process } from '@/sections/home/process/Process';
 import { Questions } from '@/sections/home/questions/Questions';
 import { Reel } from '@/sections/home/reel/Reel';
 import { Services } from '@/sections/home/services/Services';
-import { Studio } from '@/sections/home/studio/Studio';
 import { Work } from '@/sections/home/work/Work';
 
-const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'BUILDFLUX in large letters, below it “We make products move.” and four pictures: a website, headphones, a keyboard taken apart and a 3D program.' };
+const share = { url: '/share/home.jpg', width: 1200, height: 630, alt: 'BUILDFLUX in large letters, below it “I make products move.” and four pictures: a website, headphones, a keyboard taken apart and a 3D program.' };
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -36,7 +36,7 @@ export default function Home() {
         <Reel />
         <Services />
         <Process />
-        <Studio />
+        <About />
         <Questions />
       </main>
       <Closing />

@@ -29,7 +29,7 @@ Any host that runs Node.js works too: `npm install && npm run build && npm start
 - [ ] Read the promises on `/contact` ("What happens next") and under "Good to know" on the home page, and change what does not hold
 - [ ] Send yourself a test brief from `/contact`
 - [ ] Look at the site on real phones, and in Safari and Firefox. The numbers in [Verification](verification.md) come from an emulated phone
-- [ ] Show the home page to somebody who does not know the studio, and ask them after ten seconds what it does
+- [ ] Show the home page to somebody who does not know BuildFlux, and ask them after ten seconds who that is and what they do
 - [ ] Read the texts once more as if you were a client
 - [ ] Test the share pictures by sending the link to yourself
 - [ ] Submit `https://www.buildflux.dev/sitemap.xml` to the search engines

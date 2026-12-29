@@ -30,6 +30,22 @@ export function ReelFilm({ className }: { className?: string }) {
   const film = useRef<HTMLVideoElement>(null);
   const small = useRef<HTMLVideoElement>(null);
   const [large, setLarge] = useState<Large>();
+  /** the project that is seen now. Nothing until the film runs, and where it never does */
+  const [seen, setSeen] = useState<string>();
+
+  const look = (seconds: number) => {
+    const s = small.current;
+    // the length is not known in the first moment, and not while the cut for phones takes the place of the other one
+    if (!s?.duration) return;
+    const at = (reel.begins + seconds) % s.duration;
+    const end = s.videoHeight > s.videoWidth ? reel.name.tall : reel.name.wide;
+    setSeen(at >= end ? '' : reel.seen.findLast(([from]) => at >= from)![1]);
+  };
+  const jump = (to: number) => {
+    const s = small.current;
+    if (!s?.duration) return;
+    s.currentTime = (to - reel.begins + s.duration) % s.duration;
+  };
 
   const enlarge = () => {
     const tall = matchMedia(TALL).matches;
@@ -60,6 +76,29 @@ export function ReelFilm({ className }: { className?: string }) {
         poster={{ src: reel.poster, alt: reel.alt }}
         rest={Boolean(large)}
         handle={small}
+        onTime={look}
+        below={
+          <ul className={styles.parts} aria-label="In this film">
+            {reel.parts.map((p) => {
+              const words = (
+                <>
+                  <strong>{p.name}</strong> <span>{p.kind}</span>
+                </>
+              );
+              return (
+                <li key={p.slug} data-seen={seen === p.slug ? '' : undefined}>
+                  {seen === undefined ? (
+                    <div>{words}</div>
+                  ) : (
+                    <button type="button" aria-current={seen === p.slug || undefined} onClick={() => jump(p.from)}>
+                      {words}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        }
       >
         <Button main onClick={enlarge}>
           {reel.open}

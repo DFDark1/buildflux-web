@@ -6,7 +6,7 @@
 export interface Place {
   home: string;
   project: (slug: string) => string;
-  /** may this place say how to reach the studio? */
+  /** may this place say how to reach me? */
   contact: boolean;
 }
 
@@ -18,13 +18,13 @@ export const placeOf = (path: string) => (path === PORTFOLIO.home || path.starts
 /** What the portfolio says instead of an address. */
 export const portfolio = {
   title: 'Portfolio',
-  description: 'Interactive websites, 3D product pictures and product films by BuildFlux.',
+  description: 'Interactive websites, 3D product pictures and product films. BuildFlux is one person.',
   navigation: [
     { label: 'Work', href: '/portfolio#work' },
     { label: 'Showreel', href: '/portfolio#reel' },
     { label: 'Services', href: '/portfolio#services' },
-    { label: 'How we work', href: '/portfolio#process' },
+    { label: 'How I work', href: '/portfolio#process' },
   ],
   end: ['Seen something', 'you need?'],
-  reply: 'Write to us on the platform where you found this page. We answer there.',
+  reply: 'Write to me on the platform where you found this page. I answer there.',
 } as const;

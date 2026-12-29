@@ -17,6 +17,10 @@ interface Props {
   tall?: { src: string; poster: string; ratio: number };
   /** more buttons beside Pause */
   children?: ReactNode;
+  /** between the film and its buttons */
+  below?: ReactNode;
+  /** where the film is, in seconds, four times a second while it runs */
+  onTime?: (seconds: number) => void;
   /** no controls of its own, for films shorter than five seconds. They play once each time they come into view */
   bare?: boolean;
   /** something else is on top: rest */
@@ -30,7 +34,7 @@ interface Props {
 export const TALL = '(max-width: 699px)';
 
 /** A silent film that plays while it is on screen. It can be paused, and rests for people who prefer less motion. */
-export function Film({ src, poster, ratio, tall, children, bare = false, rest = false, handle, className = '' }: Props) {
+export function Film({ src, poster, ratio, tall, children, below, onTime, bare = false, rest = false, handle, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const own = useRef<HTMLVideoElement>(null);
   const video = handle ?? own;
@@ -64,8 +68,9 @@ export function Film({ src, poster, ratio, tall, children, bare = false, rest = 
     <div className={className} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>
       <div ref={box} className={styles.frame}>
         <Picture src={poster.src} tall={tall?.poster} tallQuery={TALL} alt={poster.alt} sizes={wholeSizes(ratio, 100)} tallSizes="115vw" />
-        {near && <video ref={video} src={phone ? tall!.src : src} muted loop={!bare} playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
+        {near && <video ref={video} src={phone ? tall!.src : src} muted loop={!bare} playsInline preload="auto" aria-hidden="true" tabIndex={-1} onTimeUpdate={onTime && ((e) => onTime(e.currentTarget.currentTime))} />}
       </div>
+      {below}
       {!bare && (near || children) && (
         <div className={styles.controls}>
           {children}

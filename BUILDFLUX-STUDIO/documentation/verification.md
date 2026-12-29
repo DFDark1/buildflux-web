@@ -7,12 +7,12 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 139 of 139 pass |
-| Browser checks (`npm run test:e2e`) | 454 of 454 pass |
-| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (seven positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
+| Unit tests (`npm test`) | 142 of 142 pass |
+| Browser checks (`npm run test:e2e`) | 473 of 473 pass |
+| axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 29 December 2026 all 450 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
+| The published site | on 29 December 2026, 257 of the 454 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. The run was stopped before the rest. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -22,7 +22,8 @@ What the browser checks cover:
 | links | 2 | every link on every page leads somewhere |
 | clear | 12 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, nothing pinned, how far down the services are |
 | hero | 2 | nothing on the first screen moves while the page wakes up |
-| home | 14 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and that it really runs when it is made large, services with what one gets, what we did for each project, the questions, steps, the marked section in the bar |
+| person | 15 | every page, the portfolio and the 404 page say "I" and never "we", also in titles, alt texts and what search engines get, and so does the form when something is missing |
+| home | 17 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and that it really runs when it is made large, that it says which project is seen and jumps to each of them, services with what one gets, what was done for each project, one person and four jobs, the questions, steps, the marked section in the bar |
 | services | 13 | the page of each service, its first picture, the way to a brief with the right box ticked, and back from the projects. The showreel, the comparison and the demo work there as they do elsewhere |
 | portfolio | 7 | every link from `/portfolio` stays inside, and no page there names an address, has a form or offers one, on the page or in its source. It stays out of search engines |
 | configurator | 10 | "Make your own": links that open the right version, drag and click, views, taking it apart, the saved picture, only with the keyboard, nonsense in the address, on a phone |
@@ -33,7 +34,7 @@ What the browser checks cover:
 | keyboard | 2 | skip link, reading order, visible focus that is never under the bar |
 | phone | 7 | menu, films cut for the phone, also when the showreel is made large, touch targets of 44 px, turning the phone |
 | again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
-| whole | 64 | every part of the home page and of all projects fits the window, at eight computer sizes |
+| whole | 64 | every part of the home page and of all projects fits the window, and every picture reaches from side to side, at eight computer sizes |
 | sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
 | bar | 24 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
 | reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
@@ -42,7 +43,7 @@ What the browser checks cover:
 | calm | 4 | less motion: nothing live, nothing moving, everything readable. The showreel still runs for those who ask for it |
 | plain | 4 | no JavaScript, no WebGL, no graphics card |
 | loading | 21 | nothing jumps when the pictures arrive, slow scripts, scripts that never arrive |
-| axe | 21 | accessibility rules |
+| axe | 22 | accessibility rules |
 
 ### Inquiry
 
@@ -63,18 +64,18 @@ Measured with `tests/perf/measure.mjs` in Chromium. *Phone* is an emulation of a
 | | Largest paint | Layout shift, whole page scrolled | Interaction | Blocking | First load |
 | --- | --- | --- | --- | --- | --- |
 | Target | < 2.5 s | < 0.1 | < 200 ms | | < 2 MB |
-| Home, desktop | 0.30 s | 0.0026 | 40 ms | 0 ms | 481 KB |
-| Home, phone | 1.07 s | 0.0007 | 64 ms | 232 ms | 516 KB |
-| VANTA, desktop | 0.25 s | 0.0017 | 24 ms | 0 ms | 431 KB |
-| VANTA, phone | 0.72 s | 0.0016 | 32 ms | 171 ms | 425 KB |
-| AUREL, desktop | 0.22 s | 0 | 16 ms | 0 ms | 342 KB |
-| AUREL, phone | 0.77 s | 0.0016 | 32 ms | 98 ms | 343 KB |
-| MARGIN, desktop | 0.25 s | 0.0017 | 24 ms | 0 ms | 418 KB |
-| MARGIN, phone | 0.96 s | 0.0016 | 32 ms | 186 ms | 356 KB |
-| Product animation, desktop | 0.26 s | 0.001 | 16 ms | 0 ms | 449 KB |
-| Product animation, phone | 0.76 s | 0.0002 | 24 ms | 138 ms | 486 KB |
-| Contact, desktop | 0.20 s | 0 | 24 ms | 0 ms | 280 KB |
-| Contact, phone | 0.70 s | 0.0005 | 40 ms | 163 ms | 275 KB |
+| Home, desktop | 0.28 s | 0.0005 | 40 ms | 0 ms | 484 KB |
+| Home, phone | 1.07 s | 0.0007 | 56 ms | 172 ms | 518 KB |
+| VANTA, desktop | 0.25 s | 0.0017 | 32 ms | 0 ms | 435 KB |
+| VANTA, phone | 0.68 s | 0.0016 | 32 ms | 144 ms | 429 KB |
+| AUREL, desktop | 0.24 s | 0 | 16 ms | 0 ms | 346 KB |
+| AUREL, phone | 0.78 s | 0.0016 | 24 ms | 78 ms | 346 KB |
+| MARGIN, desktop | 0.24 s | 0.0017 | 24 ms | 0 ms | 422 KB |
+| MARGIN, phone | 0.95 s | 0.0016 | 32 ms | 167 ms | 360 KB |
+| Product animation, desktop | 0.26 s | 0.0011 | 16 ms | 0 ms | 452 KB |
+| Product animation, phone | 0.74 s | 0.0002 | 24 ms | 131 ms | 489 KB |
+| Contact, desktop | 0.20 s | 0 | 24 ms | 0 ms | 282 KB |
+| Contact, phone | 0.66 s | 0.0005 | 32 ms | 87 ms | 277 KB |
 
 Devices with a graphics card load about 520 KB more for the live keyboard, after the page is there.
 
@@ -92,7 +93,7 @@ This is the question that ended the first version of the site. Both versions, me
 | Until what can be ordered | more than 11 screens | on the first screen, in detail after 4.4 screens |
 | Headings that name their section | few | all |
 
-These are counts, not proof. **Nobody outside has been asked yet.** Ten seconds with somebody who does not know the studio will say more than this table.
+These are counts, not proof. **Nobody outside has been asked yet.** Ten seconds with somebody who does not know BuildFlux will say more than this table.
 
 What this round changed, among other things:
 
@@ -102,7 +103,7 @@ What this round changed, among other things:
 | The large title of a project page lay invisibly on the link above it, so clicks missed | the link is on top, and every link on every page is now checked |
 | The first picture of VANTA's page was black until it was in the middle of the screen | it is lit from the start, and "Switch it on" plays the animation |
 | Chrome 159 left out a strip of live pictures under the menu bar | the bar is 0.4% transparent |
-| The first screen showed one product and the brand, not what the studio does | all four services are on it, with a picture each |
+| The first screen showed one product and the brand, not what BuildFlux does | all four services are on it, with a picture each |
 | Links to a place on the page worked once, and never again | `Go.tsx` goes there itself when the address is already the right one |
 | On computers much was larger than the window | every part fits, large windows get wider margins |
 | After scrolling away from the keyboard and back, a still copy lay on top of it and its button seemed to do nothing | the copy goes when the keyboard returns |
@@ -110,19 +111,26 @@ What this round changed, among other things:
 | On project pages at 1440 × 900 pictures were loaded too small and looked soft | the browser is told their real size |
 | On phones a page jumped when a picture in upright format arrived | its place has the right shape from the start |
 | Over the first screen the bar had no ground, and pictures slid through its words | it always has one, dark or light like the section behind it |
-| "Work" was a white strip between two dark sections, and one word that explained little | a taller dark band, "Our work", with an arrow that leads to the first project |
+| "Work" was a white strip between two dark sections, and one word that explained little | a taller dark band, "My work", with an arrow that leads to the first project |
 | It was easy to miss what MARGIN is | the line that says it is larger and in MARGIN's lime |
 | A short film looped without a way to stop it | it plays once |
 | The logo on the brief looked broken until the form was filled in | the preview says what it is, with the complete logo |
 | On many screens a black gap stood between the name and the headline, and the pictures below were small | the pictures and the name take that height |
-| Beside each project most of a column was empty | it says what we did |
+| Beside each project most of a column was empty | it says what I did |
 | The showreel began as a black box, almost a whole screen of it on a phone, and AUREL was missing | it begins with AUREL's volume wheel |
-| The services were a list of terms | each says what one gets and what we need, and has a page of its own |
+| The services were a list of terms | each says what one gets and what is needed, and has a page of its own |
 | Nobody said what happens after a brief, what it costs or why the brands are invented | "What happens next" and "Good to know" |
 | Project pages ended without a way on for somebody who wants the same | they name the services they are an example of |
 | From an address with a query, links to a place on the same page changed the address and stayed where they were | `Go.tsx` goes there itself |
 | If the window changed at the moment MARGIN's model left the screen, its pin stayed behind | the pin is moved along once more |
 | "Watch it large" showed a still picture. The film was asked to play before it had its file, and on a service page the player hung below the window, with its buttons out of reach. The checks had only asked whether a player opens | the film goes on where the small one was and fills the window. On phones it is the upright cut. The checks ask whether it runs |
+| The site said "we", although BuildFlux is one person | it says "I" everywhere, and who that is on the first screen and in "About me" |
+| In low windows, which most laptops have, the pictures of the project pages stopped at different places and left an empty strip on the right | they reach from side to side, or stand on a panel that does |
+| Beside the showreel was a hole, and nothing said which project was on | the three projects stand there, the one that is seen is marked, and each can be jumped to |
+| "Next project", "What else I do" and the end of every page were almost empty | a picture of the next project, a picture of each service, and three steps that say how it begins |
+| The photograph of the headphones faded into a ground of another colour, with faint stripes, and stood far to the right | the ground has the colours of the photograph's own edges, and the headphones stand in the middle of their space |
+| On a phone the four steps took four screens | they are on one, with small pictures beside the words |
+| "28 seconds" was wrong on phones, where the film is shorter | "half a minute" |
 | Straight from above, the letters on the Tab key sank into the key | letters are drawn a tenth of a millimetre higher |
 
 ## Not checked
@@ -137,7 +145,7 @@ What this round changed, among other things:
 
 - AUREL H1 has photographs only. In the showreel the camera moves over them. There is no film of it and no version for the browser.
 - The colours in "Make your own" beyond the three finishes were chosen by eye for this site. They are not part of the approved product.
-- All three projects are the studio's own concepts, and the site says so. There is no work for clients to show yet.
+- All three projects are my own concepts, and the site says so. There is no work for clients to show yet.
 - `/api/inquiry` has no rate limit of its own. Add one at the host before switching to server delivery.
 - There is no legal notice and no privacy page. See [Privacy and legal](privacy-and-legal.md).
 - MARGIN's demonstration is a separate finished site of about 15 MB in this repository. Visitors load only what they open.

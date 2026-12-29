@@ -36,14 +36,14 @@ const figure = (n) => `[class*="_figure"] >> nth=${n}`;
 /** [name, what it shows, where, preparation]. Something lower than the window is put in its middle, otherwise its top at the top. */
 const HOME = [
   ['1-first-screen', 'The first screen', 'main header'],
-  ['2-work', 'Our work', '#work'],
+  ['2-work', 'My work', '#work'],
   ['3-vanta', 'VANTA K75 HE comes apart when it is seen', figure(0)],
   ['4-aurel', 'AUREL H1', '#work article >> nth=1'],
   ['5-margin', 'MARGIN, the application in use', '#work article >> nth=2'],
   ['6-showreel', 'Showreel', '#reel'],
   ['7-services', 'Services', '#services'],
-  ['8-how-we-work', 'How we work', '#process'],
-  ['9-studio', 'Studio', '#studio'],
+  ['8-how-i-work', 'How I work', '#process'],
+  ['9-about-me', 'About me', '#about'],
   ['10-good-to-know', 'Good to know', '#questions'],
   ['11-end', 'The end of every page', 'footer'],
 ];

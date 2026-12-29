@@ -12,7 +12,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <h1 className="wide">This page did not load.</h1>
         <div>
           <p>
-            Something went wrong on our side. Try again, or write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+            Something went wrong on my side. Try again, or write to <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
           <Button main onClick={reset}>
             Try again

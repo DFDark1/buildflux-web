@@ -1,0 +1,102 @@
+.offers {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 20px var(--gutter);
+  align-items: end;
+  padding: 0 var(--pad) var(--section);
+}
+.offers h2 {
+  max-width: 11em;
+  font-size: clamp(1.9rem, 3.5vw, 2.875rem);
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.offers > p {
+  max-width: 31em;
+  font-size: var(--t-body);
+  line-height: 1.44;
+}
+.offers ul {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 26px);
+  margin-top: 12px;
+}
+.offers a {
+  display: block;
+}
+.offers img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  object-position: var(--focus-at);
+  border-radius: var(--round-picture);
+}
+.offers strong {
+  display: block;
+  /* room for the arrow, so that it never stands on a line of its own */
+  padding-right: 1.3em;
+  margin-top: 0.7em;
+  font-size: clamp(1.1875rem, 1.65vw, 1.5rem);
+  font-weight: 620;
+  font-stretch: 110%;
+  letter-spacing: -0.034em;
+  line-height: 1.1;
+}
+.offers strong svg {
+  display: inline-block;
+  margin: 0 -1.3em 0 0.25em;
+}
+.offers span {
+  display: block;
+  margin-top: 0.35em;
+  font-size: var(--t-small);
+  line-height: 1.36;
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  .offers a:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .offers ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* on a phone: a small picture, and the words beside it */
+@media (max-width: 699px) {
+  .offers {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .offers ul {
+    grid-template-columns: 1fr;
+  }
+  .offers a {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 16px;
+  }
+  .offers picture {
+    grid-row: 1 / -1;
+  }
+  .offers img {
+    display: block;
+    aspect-ratio: 4 / 3;
+  }
+  .offers strong {
+    grid-row: 2;
+    margin: 0;
+  }
+  .offers span {
+    grid-row: 3;
+  }
+}
