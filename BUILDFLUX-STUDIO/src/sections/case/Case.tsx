@@ -10,6 +10,9 @@ import { First, Story } from './Blocks';
 import { Offers } from './Offers';
 import styles from './Case.module.css';
 
+/** The ground of the link beside a picture: every colour as high as the row of the picture that has it. */
+const edgeOf = (colours: string[]) => `linear-gradient(${colours.map((c, i) => `${c} calc(var(--space) + ${i / (colours.length - 1)} * (100% - 2 * var(--space)))`).join(', ')})`;
+
 /** Every project page begins the same way: where you are, the name, what it is and what was done. Then the thing itself. */
 export function Case({ project, next, place = WEBSITE }: { project: Project; next?: Project; place?: Place }) {
   const { name, kind, summary, origin, year, scope, live, also, first, hero, shows } = project;
@@ -59,7 +62,7 @@ export function Case({ project, next, place = WEBSITE }: { project: Project; nex
       <Story blocks={project.story!} place={place} />
       {place.contact && <Offers title={servicesIntro.alike} text={servicesIntro.order} services={servicesFor(shows)} />}
       {next && (
-        <Go className={styles.next} href={place.project(next.slug)} style={{ '--ground': next.world.ground, '--on': next.world.text } as CSSProperties} data-scheme={next.world.scheme}>
+        <Go className={styles.next} href={place.project(next.slug)} style={{ '--ground': next.world.ground, '--on': next.world.text, '--edge': next.card.edge && edgeOf(next.card.edge) } as CSSProperties} data-scheme={next.world.scheme}>
           <div>
             <span>Next project</span>
             <strong className="wide">{next.name}</strong>

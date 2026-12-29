@@ -14,7 +14,7 @@ export const aurel: Project = {
   scope: ['Product design', '3D model', 'Materials and light', 'Product renders', 'Moving joints'],
   shows: ['visualization'],
   world: { ground: '#e8e0d5', text: '#1b1713', scheme: 'light' },
-  card: { src: 'aurel/whole', focus: '50% 30%', fades: true },
+  card: { src: 'aurel/whole', focus: '50% 30%', fades: true, edge: ['#e6ded4', '#e6dfd4', '#e6dfd4', '#e7e0d4', '#e7e0d4', '#e8e0d4', '#e4ded2', '#e4dccf', '#e8e1d4'] },
   hero: {
     wide: { src: 'aurel/hero', alt: 'Over-ear headphones in champagne metal with ivory leather cushions, floating above a light ground.' },
     tall: { src: 'aurel/hero-tall', alt: '' },

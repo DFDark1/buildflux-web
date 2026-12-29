@@ -161,9 +161,15 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 24px var(--gutter);
   align-items: center;
+  --space: clamp(32px, 3.4vw, 52px);
   background: var(--ground);
   color: var(--on);
-  padding: clamp(32px, 3.4vw, 52px) var(--pad);
+  padding: var(--space) var(--pad);
+}
+@media (min-width: 700px) {
+  .next {
+    background: var(--edge, var(--ground));
+  }
 }
 .next img {
   width: 100%;

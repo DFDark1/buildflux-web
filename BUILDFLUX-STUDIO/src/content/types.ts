@@ -49,8 +49,8 @@ export interface Project {
   /** the project's colours, for its place on the home page and the link to it */
   /** `accent`: what the product is stands out in this colour, for products that a picture alone does not explain */
   world: { ground: string; text: string; scheme: 'light' | 'dark'; accent?: string };
-  /** a picture for the link to it at the end of the project before. `fades`: its ground has the project's colour, so its edges go over into it */
-  card: { src: string; focus?: string; fades?: boolean };
+  /** a picture for the link to it at the end of the project before. `fades`: its ground has the project's colour, so its edges go over into it. `edge`: the colours of that edge from top to bottom, where one colour for all of it would leave faint lines */
+  card: { src: string; focus?: string; fades?: boolean; edge?: string[] };
   /** a picture for landscape and one for portrait screens */
   hero?: { wide: Art; tall: Art };
   /** what the project page shows first, right below the facts */
