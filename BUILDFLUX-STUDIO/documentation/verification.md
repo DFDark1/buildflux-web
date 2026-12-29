@@ -7,12 +7,12 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 137 of 137 pass |
-| Browser checks (`npm run test:e2e`) | 450 of 450 pass |
+| Unit tests (`npm test`) | 139 of 139 pass |
+| Browser checks (`npm run test:e2e`) | 454 of 454 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (seven positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 29 December 2026 all 450 browser checks were repeated against www.buildflux.dev and pass there too. Vercel reports no errors |
+| The published site | on 29 December 2026 all 450 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -22,8 +22,8 @@ What the browser checks cover:
 | links | 2 | every link on every page leads somewhere |
 | clear | 12 | the first screen says who, names all four services and shows the way to an order, at eight window sizes. Plain section names in order, nothing pinned, how far down the services are |
 | hero | 2 | nothing on the first screen moves while the page wakes up |
-| home | 14 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and its player, services with what one gets, what we did for each project, the questions, steps, the marked section in the bar |
-| services | 11 | the page of each service, its first picture, the way to a brief with the right box ticked, and back from the projects |
+| home | 14 | VANTA apart and together, also after scrolling away and back, one live keyboard, MARGIN's film, the reel and that it really runs when it is made large, services with what one gets, what we did for each project, the questions, steps, the marked section in the bar |
+| services | 13 | the page of each service, its first picture, the way to a brief with the right box ticked, and back from the projects. The showreel, the comparison and the demo work there as they do elsewhere |
 | portfolio | 7 | every link from `/portfolio` stays inside, and no page there names an address, has a form or offers one, on the page or in its source. It stays out of search engines |
 | configurator | 10 | "Make your own": links that open the right version, drag and click, views, taking it apart, the saved picture, only with the keyboard, nonsense in the address, on a phone |
 | history | 7 | into a project, Back and Forward with scroll position, reload, the way back to the work, a service link into the form |
@@ -31,7 +31,7 @@ What the browser checks cover:
 | vanta | 14 | the animations and their buttons, typing, mouse, touch, pictures without motion, graphics card or JavaScript |
 | inquiry | 14 | see below |
 | keyboard | 2 | skip link, reading order, visible focus that is never under the bar |
-| phone | 6 | menu, films cut for the phone, touch targets of 44 px, turning the phone |
+| phone | 7 | menu, films cut for the phone, also when the showreel is made large, touch targets of 44 px, turning the phone |
 | again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
 | whole | 64 | every part of the home page and of all projects fits the window, at eight computer sizes |
 | sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
@@ -39,7 +39,7 @@ What the browser checks cover:
 | reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
 | sizes | 91 | nine screen sizes on ten pages: no sideways overflow, nothing cut off |
 | collisions | 19 | nothing on the first screen lies on anything else or is cut off, at nineteen window sizes |
-| calm | 3 | less motion: nothing live, nothing moving, everything readable |
+| calm | 4 | less motion: nothing live, nothing moving, everything readable. The showreel still runs for those who ask for it |
 | plain | 4 | no JavaScript, no WebGL, no graphics card |
 | loading | 21 | nothing jumps when the pictures arrive, slow scripts, scripts that never arrive |
 | axe | 21 | accessibility rules |
@@ -122,6 +122,7 @@ What this round changed, among other things:
 | Project pages ended without a way on for somebody who wants the same | they name the services they are an example of |
 | From an address with a query, links to a place on the same page changed the address and stayed where they were | `Go.tsx` goes there itself |
 | If the window changed at the moment MARGIN's model left the screen, its pin stayed behind | the pin is moved along once more |
+| "Watch it large" showed a still picture. The film was asked to play before it had its file, and on a service page the player hung below the window, with its buttons out of reach. The checks had only asked whether a player opens | the film goes on where the small one was and fills the window. On phones it is the upright cut. The checks ask whether it runs |
 | Straight from above, the letters on the Tab key sank into the key | letters are drawn a tenth of a millimetre higher |
 
 ## Not checked

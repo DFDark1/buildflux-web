@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/Button';
 import { Picture, wholeSizes } from '@/components/Picture';
 import type { Art } from '@/content/types';
@@ -21,15 +21,19 @@ interface Props {
   bare?: boolean;
   /** something else is on top: rest */
   rest?: boolean;
+  /** the film itself, for a player that goes on where it is */
+  handle?: RefObject<HTMLVideoElement | null>;
   className?: string;
 }
 
-const TALL = '(max-width: 699px)';
+/** windows that get the cut for phones */
+export const TALL = '(max-width: 699px)';
 
 /** A silent film that plays while it is on screen. It can be paused, and rests for people who prefer less motion. */
-export function Film({ src, poster, ratio, tall, children, bare = false, rest = false, className = '' }: Props) {
+export function Film({ src, poster, ratio, tall, children, bare = false, rest = false, handle, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const own = useRef<HTMLVideoElement>(null);
+  const video = handle ?? own;
   const motion = useMotion();
   const phone = useMedia(TALL) && tall;
   const [near, setNear] = useState(false);
@@ -54,7 +58,7 @@ export function Film({ src, poster, ratio, tall, children, bare = false, rest = 
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [near, paused, rest, phone, bare]);
+  }, [video, near, paused, rest, phone, bare]);
 
   return (
     <div className={className} style={{ '--ratio': ratio, '--tall-ratio': tall?.ratio ?? ratio } as React.CSSProperties}>

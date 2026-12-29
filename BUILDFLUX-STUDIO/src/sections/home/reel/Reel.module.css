@@ -43,7 +43,10 @@
     padding: 0;
   }
 }
-.player {
+/* `dialog`, so that no page gives it the space that its own sections have */
+dialog.player {
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100dvh;
   max-width: none;
@@ -55,7 +58,7 @@
   color: #fff;
   --focus: #fff;
 }
-.player[open] {
+dialog.player[open] {
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;

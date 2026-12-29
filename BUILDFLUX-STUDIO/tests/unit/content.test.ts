@@ -101,6 +101,18 @@ describe('pictures', () => {
   });
 });
 
+describe('the showreel', () => {
+  it.each([
+    ['for computers', reel.film, reel.description],
+    ['for phones', reel.filmTall, reel.descriptionTall],
+  ])('%s: the films and their descriptions exist, and AUREL is where the page begins', (_, film, description) => {
+    for (const file of [film, description, reel.loop, reel.loopTall]) expect(existsSync(path.join('public', file.split('?')[0]!))).toBe(true);
+    const cues = readFileSync(path.join('public', description.split('?')[0]!), 'utf8').split('\n\n').slice(1);
+    const aurel = cues.find((c) => c.includes('AUREL'))!.match(/00:(\d+\.\d+) -->/)![1]!;
+    expect(Math.abs(+aurel - reel.begins)).toBeLessThan(0.002);
+  });
+});
+
 describe('nothing moves by itself for more than five seconds', () => {
   it.each(Object.entries(moments))('%s', (_, m) => {
     expect(m.seconds).toBeLessThanOrEqual(5);

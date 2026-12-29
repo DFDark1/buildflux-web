@@ -64,6 +64,8 @@ A line opens until the picture is black, and in the black VANTA's bars light up.
 
 The silent film on the page is the same, from AUREL on and around. Its real beginning is black, and a black box looks like something that has not loaded.
 
+"Watch it large" makes exactly this film large: it goes on in full quality where it was, and round and round until somebody closes it. On phones it is the upright cut.
+
 ## Copy
 
 Plain sentences, written for the person who is thinking about sending a brief. A sentence that needs to be read twice is rewritten.

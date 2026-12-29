@@ -172,17 +172,18 @@ if (args.includes('--cut')) {
     run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', input, '-vf', colour(size), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', '-an', out], { maxBuffer: 1 << 24 });
   // the page shows the same film from another beginning on, so that its first picture is not black
   const from = (edit, shot) => [...edit.slice(edit.findIndex((e) => e.from === shot)), ...edit.slice(0, edit.findIndex((e) => e.from === shot))];
-  const wide = await join(WIDE, 'cut-wide');
+  const [wide, tall] = [await join(WIDE, 'cut-wide'), await join(TALL, 'cut-tall')];
   const loops = [await join(from(WIDE, 'aurel-wheel'), 'loop-wide'), await join(from(TALL, 'tall-aurel-wheel'), 'loop-tall')];
   await Promise.all([
     encode(wide, '1600:900', 21, 'public/video/reel.mp4'),
+    encode(tall, '900:1600', 22, 'public/video/reel-tall.mp4'),
     encode(loops[0], '1280:720', 27, 'public/video/reel-loop.mp4'),
     encode(loops[1], '720:1280', 27, 'public/video/reel-loop-tall.mp4'),
     // the services section shows one shot of it, once
     run('ffmpeg', ['-v', 'error', '-y', '-framerate', '24', '-i', path.join(work, 'k75-open', '%03d.png'), '-vf', colour('960:540'), ...labels, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', 'public/video/service-animation.mp4']),
   ]);
   // what can be seen, for people who cannot see it. Each text lasts for a number of shots
-  const told = [
+  const told = (margin) => [
     [2, 'A black line opens until everything is black. Three orange bars light up in it, then the letters of a keyboard, key after key, and then the whole keyboard: VANTA K75 HE.'],
     [1, 'One key, cut open. It goes down, and a sensor below its magnet lights up.'],
     [1, 'The keyboard comes apart into its layers.'],
@@ -191,16 +192,25 @@ if (args.includes('--cut')) {
     [2, 'Concentric rings become the lid of a jar in a white packaging range.'],
     [4, 'AUREL H1, headphones in champagne metal and ivory leather: the volume wheel, a cushion with its seam, an ear cup taken apart, and the whole pair.'],
     [1, 'Magazines with red and blue shapes.'],
-    [4, 'The MARGIN interface: a headline, a comment being pinned, the sculpture turned in 3D, two versions compared.'],
+    margin,
     [1, 'The dividing line becomes the first letter of the name BUILDFLUX. It closes again into one line.'],
   ];
   const clock = (f) => `00:${(f / FPS).toFixed(3).padStart(6, '0')}`;
   const length = (e) => (e.use ? e.use[1] - e.use[0] + 1 : e.frames);
-  let [shot, at, vtt] = [0, 0, 'WEBVTT\n'];
-  for (const [shots, text] of told) {
-    const end = at + WIDE.slice(shot, shot + shots).reduce((n, e) => n + length(e), 0);
-    vtt += `\n${clock(at)} --> ${clock(end)}\n${text}\n`;
-    [shot, at] = [shot + shots, end];
+  const tell = (edit, texts, file) => {
+    let [shot, at, vtt] = [0, 0, 'WEBVTT\n'];
+    for (const [shots, text] of texts) {
+      const end = at + edit.slice(shot, shot + shots).reduce((n, e) => n + length(e), 0);
+      vtt += `\n${clock(at)} --> ${clock(end)}\n${text}\n`;
+      [shot, at] = [shot + shots, end];
+    }
+    return writeFile(file, vtt);
+  };
+  await tell(WIDE, told([4, 'The MARGIN interface: a headline, a comment being pinned, the sculpture turned in 3D, two versions compared.']), 'public/video/reel.vtt');
+  await tell(TALL, told([1, 'MARGIN compares two versions of a poster. The line between them moves across the steel sculpture.']), 'public/video/reel-tall.vtt');
+  // where the films on the page begin, for `begins` in src/content/reel.ts
+  for (const edit of [WIDE, TALL]) {
+    const before = edit.slice(0, edit.findIndex((e) => e.from.endsWith('aurel-wheel')));
+    console.log(`AUREL after ${before.reduce((n, e) => n + length(e), 0)} frames`);
   }
-  await writeFile('public/video/reel.vtt', vtt);
 }

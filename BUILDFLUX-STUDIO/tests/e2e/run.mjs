@@ -75,6 +75,32 @@ const figure = (page, button) => page.getByRole('button', { name: button, exact:
 const to = (page, y) => page.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), y);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/** Opens the showreel large: it has to run from where the small one is, fill the window, and have its buttons inside it. */
+const watchLarge = async (page, file) => {
+  const button = page.getByRole('button', { name: 'Watch it large' });
+  await bring(page, button);
+  const small = page.locator('main video[loop]').filter({ visible: true }).last();
+  await until(() => small.evaluate((v) => !v.paused && v.currentTime > 0.5), 'the film on the page does not run');
+  const at = await small.evaluate((v) => v.currentTime);
+  await button.click();
+  const film = page.locator('dialog[open] video');
+  await until(() => film.evaluate((v) => !v.paused && v.readyState > 2), 'the large film does not start');
+  const a = await film.evaluate((v) => v.currentTime);
+  await until(async () => (await film.evaluate((v) => v.currentTime)) > a + 0.3, 'the large film stands still');
+  const { src, on, of } = await film.evaluate((v) => ({ src: v.currentSrc.split('?')[0], on: v.currentTime, of: v.duration }));
+  is(src.endsWith(file), `it shows ${src}`);
+  // the film on the page begins with AUREL, which comes after 13.17 seconds in the large one
+  const ahead = (on - 13.17 - at + 2 * of) % of;
+  is(ahead < 6, `it does not go on where the small one was: ${at.toFixed(1)} there, ${on.toFixed(1)} here`);
+  const box = await page.evaluate(() => ['', ' video', ' button'].map((q) => { const r = document.querySelector(`dialog[open]${q}`).getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); }));
+  same(box[0].join(), '0,0,0,0', 'distance of the player from the edges of the window');
+  is(box.flat().every((d) => d >= 0), `film or button outside the window: ${JSON.stringify(box)}`);
+  is(await film.evaluate((v) => v.controls && v.querySelector('track') !== null), 'no controls or no text description');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await until(async () => (await page.locator('dialog[open], dialog video').count()) === 0, 'the player stays open, or its film goes on loading');
+  await until(() => small.evaluate((v) => !v.paused), 'the film on the page does not go on');
+};
+
 function suite(group) {
   return async (name, fn) => {
     try {
@@ -285,12 +311,11 @@ const groups = {
       await until(() => page.locator('#reel video').first().evaluate((v) => !v.paused), 'it does not play');
       await page.locator('#reel').getByRole('button', { name: 'Pause' }).click();
       await until(() => page.locator('#reel video').first().evaluate((v) => v.paused), 'still playing');
+      await page.locator('#reel').getByRole('button', { name: 'Play' }).click();
+      await watchLarge(page, '/video/reel.mp4');
       await page.getByRole('button', { name: 'Watch it large' }).click();
-      const d = page.locator('dialog[open]');
-      is(await d.locator('video[controls]').isVisible(), 'no player');
-      is(await d.locator('track').count(), 'no text description');
       await page.keyboard.press('Escape');
-      await until(async () => (await page.locator('dialog[open]').count()) === 0, 'the dialog stays open');
+      await until(async () => (await page.locator('dialog[open], dialog video').count()) === 0, 'Escape does not close it');
     });
     await check('no film runs on without a way to stop it', async () => {
       const bad = await page.$$eval('main video[loop]', (all) => all.filter((v) => !v.closest('dialog') && ![...v.closest('section, article').querySelectorAll('button')].some((b) => /^(Pause|Play)$/.test(b.textContent))).map((v) => v.src));
@@ -416,6 +441,23 @@ const groups = {
       await until(async () => (await keys(page)).worn === 'graphite-cobalt-orange', 'the colour does not change');
       await page.goto(`${BASE}/services/product-animation`, { waitUntil: 'load' });
       await until(async () => (await keys(page))?.t === 21, 'it does not come apart');
+    });
+    await check('the showreel can be watched large from there as well', async () => {
+      await page.goto(`${BASE}/services/product-animation`, { waitUntil: 'load' });
+      await watchLarge(page, '/video/reel.mp4');
+    });
+    await check('the comparison and the demo work there as they do on the project pages', async () => {
+      await page.goto(`${BASE}/services/interactive-websites`, { waitUntil: 'load' });
+      const line = page.getByRole('slider');
+      await line.focus();
+      await page.waitForTimeout(300);
+      const a = +(await line.inputValue());
+      for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+      same(+(await line.inputValue()), a + 5, 'value');
+      await page.goto(`${BASE}/services/digital-experiences`, { waitUntil: 'load' });
+      await bring(page, '[aria-labelledby="live-title"]');
+      await page.getByRole('button', { name: 'Start the demo' }).click();
+      await page.frameLocator('iframe').getByRole('button', { name: /Approve/ }).first().waitFor({ timeout: 12_000 });
     });
     await check('every project leads back to what can be ordered', async () => {
       for (const [, p] of PROJECTS) {
@@ -940,6 +982,7 @@ const groups = {
         await until(() => page.evaluate(([q, f]) => document.querySelector(`${q} video`)?.src.split('?')[0].endsWith(f), [where, file]), `${file} is not used`);
       }
     });
+    await check('the showreel fills a phone with the film that is cut for it', () => watchLarge(page, '/video/reel-tall.mp4'));
     await check('targets are large enough for fingers', async () => {
       const small = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea')]
         .filter((e) => e.checkVisibility() && !e.closest('dialog') && !e.closest('[aria-hidden="true"]') && !e.closest('[inert]') && !e.matches('[class*="skip"]'))
@@ -1204,6 +1247,13 @@ const groups = {
       for (const id of ['work', 'reel', 'services', 'process', 'studio', 'questions']) await bring(page, `#${id}`, 250);
       const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length + [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
       same(n, 0, 'running animations');
+    });
+    await check('the showreel still runs when somebody asks for it', async () => {
+      await bring(page, '#reel');
+      await page.getByRole('button', { name: 'Watch it large' }).click();
+      await until(() => page.locator('dialog[open] video').evaluate((v) => !v.paused && v.currentTime > 13.4), 'it does not run');
+      await page.keyboard.press('Escape');
+      await until(async () => (await page.locator('dialog[open]').count()) === 0, 'it stays open');
     });
     await check('the keyboard can still be taken apart', async () => {
       await page.getByRole('button', { name: 'Take it apart' }).click();
