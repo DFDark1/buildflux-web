@@ -20,6 +20,29 @@ const SHAPES = {
 const SIZES = '(max-width: 699px) 66vw, (max-aspect-ratio: 86/100) 52vw, (min-height: 1160px) 820px, (min-width: 1650px) 700px, (min-aspect-ratio: 19/10) 30vw, 38vw';
 
 /**
+ * Windows in which the places of the pictures are at least 1.36 times as wide as high. Measured in 1900
+ * window sizes, because their height is what the name and the words leave over, and these change at
+ * certain sizes too: see Hero.module.css. After a change there, measure again; the group `products`
+ * of the browser checks notices when a product is cut off.
+ */
+const LOW = [
+  // computers
+  '(min-width: 1650px) and (max-height: 879px)',
+  '(min-width: 1560px) and (max-width: 1649px) and (min-height: 800px) and (max-height: 859px)',
+  '(min-width: 1280px) and (max-width: 1559px) and (min-height: 800px) and (min-aspect-ratio: 185/100)',
+  '(min-width: 1280px) and (max-width: 1649px) and (max-height: 799px) and (min-aspect-ratio: 201/100)',
+  '(min-width: 1000px) and (max-width: 1279px) and (min-aspect-ratio: 182/100)',
+  '(min-width: 1000px) and (max-width: 1279px) and (min-aspect-ratio: 160/100) and (max-aspect-ratio: 165/100)',
+  // phones held sideways, and tablets held upright
+  '(min-width: 600px) and (max-width: 999px) and (max-height: 555px)',
+  '(min-width: 600px) and (max-width: 699px)',
+  '(min-width: 700px) and (min-aspect-ratio: 66/100) and (max-aspect-ratio: 86/100)',
+  // phones
+  '(max-width: 599px) and (max-height: 759px) and (min-aspect-ratio: 548/1000)',
+  '(max-width: 599px) and (min-height: 760px) and (min-aspect-ratio: 492/1000)',
+].join(', ');
+
+/**
  * Who this is, what they do, and all four things that can be ordered, at once. The pictures lead to
  * the services further down.
  */
@@ -45,7 +68,7 @@ export function Hero({ place = WEBSITE }: { place?: Place }) {
         {services.map(({ card, ...s }) => (
           <li key={s.id} style={{ '--focus-at': (card ?? s.picture).focus ?? '50% 50%' } as React.CSSProperties}>
             <Go href={`${place.home}#${s.id}`}>
-              <Picture src={(card ?? s.picture).src} alt="" sizes={SIZES} first className={styles.picture} />
+              <Picture src={(card ?? s.picture).src} tall={card?.wide} tallQuery={LOW} alt="" sizes={SIZES} first className={styles.picture} />
               <strong>{s.title}</strong>
               <span>{s.short}</span>
             </Go>

@@ -36,7 +36,6 @@ const captures = {
   '01-desktop-hero': 'ui-hero',
   '02-annotation': 'ui-annotation',
   '08-application': 'ui-app',
-  '09-application-3d': 'ui-app-3d',
   '10-application-board': 'ui-board',
   '13-mobile-hero': 'ui-mobile-hero',
   '15-mobile-comparison': 'ui-mobile-compare',

@@ -59,7 +59,7 @@ Around them:
 
 ## The first screen
 
-`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in five proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, until they are higher than wide, so no window has an empty band in the middle. Their texts and files come from `content/services.ts`, so a service has the same name in both places. Where its picture does not work in an almost square place, `card` names another one.
+`sections/home/hero` is plain HTML and CSS, without a script of its own. The name is drawn in five proportions, and the stylesheet shows the one that fits the window. The header is as high as the window. The pictures get the height that is left, until they are higher than wide, so no window has an empty band in the middle. Their texts and files come from `content/services.ts`, so a service has the same name in both places. Where its picture does not work in an almost square place, `card` names another one, and `card.wide` one for the low windows in which these places are wide. Which windows these are was measured and stands in `LOW` in `Hero.tsx`: measure again when heights change here.
 
 ## Motion
 
@@ -83,7 +83,7 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | `vanta-steps.mjs` | the line drawing and the formats for "How it works" |
 | `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
-| `margin-scenes.mjs` | MARGIN's website and its program with black and white work in them, for the pictures of the services |
+| `margin-scenes.mjs` | MARGIN's website and its program for the pictures of the services, and the picture of its board |
 | `model.mjs` | the still of MARGIN's 3D model |
 | `share.mjs` | the pictures shown when a page is shared |
 | `creative/showreel/compose.mjs` | the showreel, and the two silent films of it on the page |

@@ -29,6 +29,8 @@ async function firstScreen() {
   first.style.cssText = 'height:630px;min-height:0;padding:40px 44px 40px;gap:26px';
   first.querySelector('svg').style.height = '150px';
   for (const e of first.querySelectorAll('p, li strong, li span')) e.remove();
+  // this window is low, but the places of the pictures are square: not the pictures for low windows
+  for (const e of first.querySelectorAll('source[media]')) e.remove();
   const words = first.querySelector('h1');
   words.style.cssText = 'font-size:92px;white-space:nowrap;grid-column:1/-1';
   for (const s of words.querySelectorAll('span')) s.style.display = 'inline';

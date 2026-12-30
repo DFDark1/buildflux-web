@@ -51,6 +51,8 @@ const live = {
   'switch-tall': [figureView('switch', true, 12.6), 1120, 1400],
   // with so much ground around it that no frame of the first screen, from upright to very wide, cuts it off
   open: [{ ...figureView('inside', false, moments.inside.to), dist: 0.885 }, 2400, 2000],
+  // the same for low windows, where the places are wide
+  'open-wide': [{ ...figureView('inside', false, moments.inside.to), dist: 1.02 }, 1920, 1200],
 };
 const drawn = Object.entries(live).filter(([name]) => wanted(name));
 if (drawn.length) {
@@ -67,6 +69,7 @@ const pictures = {
   ...Object.fromEntries(['from-light', 'from-switch', 'from-inside', 'from-colours', 'obsidian', 'chalk', 'cobalt'].map((n) => [n, fromLive(n, [640, 1200, 1920])])),
   ...Object.fromEntries(['from-light-tall', 'from-switch-tall', 'from-inside-tall', 'from-colours-tall', 'inside-tall', 'switch-tall', 'obsidian-tall', 'chalk-tall', 'cobalt-tall'].map((n) => [n, fromLive(n, [480, 1120])])),
   open: fromLive('open', [480, 800, 1200, 1800, 2400]),
+  'open-wide': fromLive('open-wide', [480, 800, 1200, 1920]),
   hero: [`${stills}/hero.png`, [640, 960, 1440, 1920, 2880]],
   switch: [`${stills}/switch.png`, [640, 1200, 1800, 2560]],
   inside: [`${stills}/inside.png`, [640, 1200, 1800, 2880]],

@@ -1149,11 +1149,11 @@ const groups = {
       'vanta/inside': [0.361, 0.061, 0.882, 0.901], 'vanta/obsidian': [0.098, 0.098, 0.867, 0.905], 'vanta/chalk': [0.096, 0.096, 0.875, 0.919], 'vanta/cobalt': [0.098, 0.098, 0.873, 0.889],
       'vanta/overhead': [0.061, 0.163, 0.932, 0.825], 'vanta/underside': [0.088, 0.096, 0.894, 0.901], 'vanta/blender': [0.107, 0.203, 0.906, 0.759], 'vanta/browser': [0.107, 0.203, 0.906, 0.759],
     };
-    // and in the two pictures of a program: its headline, and the work that is open in it
-    Object.assign(STANDS, { 'margin/ui-use': [0.084, 0.1, 0.54, 0.28], 'margin/ui-app-08': [0.17, 0.115, 0.656, 0.89] });
+    // the headline of the website and, where it stands in the middle, the sculpture below it; the sculpture in the program
+    Object.assign(STANDS, { 'margin/ui-hero-centre': [0.102, 0.045, 0.968, 0.608], 'margin/ui-hero-wide': [0.0985, 0.115, 0.971, 0.49], 'margin/ui-model': [0.225, 0.086, 0.736, 0.925], 'margin/ui-model-wide': [0.31, 0.163, 0.67, 0.93], 'margin/ui-model-low': [0.322, 0.169, 0.653, 0.836], 'vanta/open-wide': [0.238, 0.117, 0.748, 0.854] });
     const { page, context } = await open('/', { motion: 'reduce' });
     const seen = new Set();
-    for (const [w, h] of [[2560, 1300], [1905, 918], [1623, 800], [1440, 900], [1366, 650], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 568]])
+    for (const [w, h] of [[2560, 1300], [1920, 1080], [1905, 918], [1623, 800], [1536, 730], [1440, 1000], [1440, 900], [1440, 789], [1366, 650], [1280, 900], [1280, 720], [1180, 745], [1024, 768], [820, 1180], [768, 1024], [390, 844], [390, 664], [360, 640]])
       await check(`no product is cut off at ${w} × ${h}`, async () => {
         await page.setViewportSize({ width: w, height: h });
         for (const p of [...PAGES.filter((x) => x !== '/contact'), '/portfolio']) {

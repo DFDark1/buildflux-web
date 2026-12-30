@@ -116,7 +116,7 @@ describe('pictures', () => {
   const used = [
     'margin/app-board',
     ...published.flatMap((p) => [p.hero!.wide.src, p.hero!.tall.src, ...(p.first ? art(p.first) : []), ...p.story!.flatMap(art)]),
-    ...services.flatMap((s) => [s.picture.src, ...(s.card ? [s.card.src] : []), ...art(s.page.first), ...s.page.story.flatMap(art)]),
+    ...services.flatMap((s) => [s.picture.src, ...(s.card ? [s.card.src, ...(s.card.wide ? [s.card.wide] : [])] : []), ...art(s.page.first), ...s.page.story.flatMap(art)]),
     ...steps.steps.map((s) => s.picture.src),
     ...editions.flatMap((e) => [e.picture, `${e.picture}-tall`]),
     about.set.src,

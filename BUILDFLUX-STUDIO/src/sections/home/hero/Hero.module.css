@@ -37,7 +37,7 @@
     display: none;
   }
 }
-@media (min-aspect-ratio: 165/100) and (max-height: 760px) {
+@media (min-aspect-ratio: 165/100) and (max-height: 799px) {
   .name svg[data-shape='low'] {
     display: block;
   }

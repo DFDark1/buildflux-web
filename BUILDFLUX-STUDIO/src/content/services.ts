@@ -18,8 +18,11 @@ export interface Service {
   get: string;
   need: string;
   picture: { src: string; alt: string; focus?: string };
-  /** for the first screen, where the place is almost square, if the picture above does not work there */
-  card?: { src: string; focus?: string };
+  /**
+   * For the first screen, where the place is almost square, if the picture above does not work there.
+   * `wide`: another one for windows in which that place is much wider than high, see LOW in Hero.tsx.
+   */
+  card?: { src: string; focus?: string; wide?: string };
   film?: string;
   /** its own page: what it is in one or two sentences, what is shown first, and what follows */
   page: { intro: string; first: Block; story: Block[] };
@@ -52,7 +55,8 @@ export const services: Service[] = [
     capabilities: ['Product landing pages', '3D product configurators', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
     get: 'A finished website that works on phones and computers, with its code.',
     need: 'Your texts, your logo, and your product as a CAD file, as photos or as an idea.',
-    picture: { src: 'margin/ui-use', alt: 'The MARGIN website: the headline “Go on, use it.” in large black letters, and below it the program itself, with a picture of white bottles and boxes in it.', focus: '10% 0%' },
+    picture: { src: 'margin/ui-hero', alt: 'The MARGIN website: a headline set across a cobalt picture of a steel sculpture.', focus: '50% 12%' },
+    card: { src: 'margin/ui-hero-centre', focus: '78% 0%', wide: 'margin/ui-hero-wide' },
     page: {
       intro: 'A website where people can turn your product, open it and put together their own version, instead of only looking at it.',
       first: { type: 'custom', id: 'vanta/configurator' },
@@ -147,7 +151,7 @@ export const services: Service[] = [
     get: 'A finished film, cut for your website and for social media, wide and upright.',
     need: 'A CAD file, or photos and measurements, and the one thing the film has to explain.',
     picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '78% 50%' },
-    card: { src: 'vanta/open', focus: '50% 45%' },
+    card: { src: 'vanta/open', focus: '50% 45%', wide: 'vanta/open-wide' },
     film: '/video/service-animation.mp4?v=2',
     page: {
       intro: 'Short films that show how your product looks, how it moves and what is inside it.',
@@ -190,7 +194,8 @@ export const services: Service[] = [
     capabilities: ['SaaS marketing websites', 'Interactive product demos', 'Motion graphics', 'Interface development', 'Creative coding'],
     get: 'A demo that runs in the browser, which you can put on your own website.',
     need: 'Access to your software or its designs, and the two or three things people should try.',
-    picture: { src: 'margin/ui-app-08', alt: 'The MARGIN application with a black and white sign in it: the number 08, drawn in rings. A comment is pinned to it.', focus: '32% 50%' },
+    picture: { src: 'margin/ui-model-wide', alt: 'The MARGIN application with a steel and brass sculpture in 3D, bent into the number 3. A comment is pinned to it.', focus: '50% 70%' },
+    card: { src: 'margin/ui-model', focus: '50% 55%', wide: 'margin/ui-model-low' },
     page: {
       intro: 'A version of your software that people can use in the browser before they buy it, without an account and without waiting for anybody.',
       first: { type: 'custom', id: 'margin/live' },

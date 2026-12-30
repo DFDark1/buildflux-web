@@ -54,7 +54,7 @@ interface Props {
   className?: string;
   imgClassName?: string;
   style?: CSSProperties;
-  /** another picture for portrait screens */
+  /** another picture for some windows: portrait screens, if `tallQuery` does not say otherwise */
   tall?: string;
   tallQuery?: string;
   /** how wide the tall picture is shown, if that is not the same as `sizes` */
