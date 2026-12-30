@@ -12,7 +12,7 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 30 December 2026 all 485 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
+| The published site | on 30 December 2026 all 493 browser checks were repeated against www.buildflux.dev and pass there too |
 
 What the browser checks cover:
 
