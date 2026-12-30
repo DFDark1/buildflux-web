@@ -274,7 +274,7 @@ export class Product {
     // draw only what can be seen
     this.sample.visible = shown > 0;
     this.field.visible = field > 0;
-    this.inside.visible = this.switch.visible = open > 0.01 || shown > 0;
+    this.inside.visible = this.switch.visible = open > 0.01 || shown > 0 || time.cap.some((mm) => mm > 0); // the keycaps leave before any layer does
     return cam;
   }
 

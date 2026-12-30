@@ -43,7 +43,7 @@ An inline script in the head sets `html[data-motion]` before the first paint. It
 
 ## The keyboard
 
-VANTA K75 HE was finished and approved before it came to this site. Its model, light and choreography are used unchanged: `product.js`, `timeline.js`, `shaders.js` and `scene.json` in `src/graphics/k75`, and the model in `public/projects/vanta/live`, are byte-for-byte copies from `VANTA-K75/web-test`. A unit test compares them. When the project changes, copy the files again.
+VANTA K75 HE was finished and approved before it came to this site. Its model, light and choreography are the project's own: `product.js`, `timeline.js`, `shaders.js` and `scene.json` in `src/graphics/k75`, and the model in `public/projects/vanta/live`, are copies from `VANTA-K75/web-test`. They are the same byte for byte, except for one line of `product.js`. It decides when the inside is drawn, and in the original it waits for the first layer to move. The keycaps leave 0.45 s earlier, so there were empty places below them, and then all switches appeared at once. A unit test compares the files and knows about this line. When the project changes, copy the files again and correct it there too.
 
 Around them:
 

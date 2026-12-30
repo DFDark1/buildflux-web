@@ -152,7 +152,7 @@ export const services: Service[] = [
     need: 'A CAD file, or photos and measurements, and the one thing the film has to explain.',
     picture: { src: 'vanta/inside', alt: 'A frame from a product film: a keyboard taken apart into its layers, which float above each other.', focus: '78% 50%' },
     card: { src: 'vanta/open', focus: '50% 45%', wide: 'vanta/open-wide' },
-    film: '/video/service-animation.mp4?v=2',
+    film: '/video/service-animation.mp4?v=3',
     page: {
       intro: 'Short films that show how your product looks, how it moves and what is inside it.',
       first: { type: 'moment', show: 'inside', title: '', body: [] },

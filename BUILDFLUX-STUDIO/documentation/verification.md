@@ -7,12 +7,12 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 153 of 153 pass |
+| Unit tests (`npm test`) | 155 of 155 pass |
 | Browser checks (`npm run test:e2e`) | 496 of 496 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 30 December 2026 all 496 browser checks were repeated against www.buildflux.dev and pass there too |
+| The published site | on 30 December 2026 all 496 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -132,6 +132,7 @@ What this round changed, among other things:
 | The keyboard stood at the right edge of its picture in low windows | a picture of its own for these, with the keyboard in the middle |
 | On a MacBook's usual window (1440 × 789) the name left little height for the pictures | the flat drawing of the name now starts at 799 px instead of 760, which gives the pictures 50 px |
 | On the largest iPhones and on older iPads held upright, the sentences below the pictures squeezed these until the products touched the edge | there the sentences are left out, as on lower phones before |
+| When VANTA came apart, the places below the first keycaps were empty for 0.45 s, and then all switches appeared at once. On both pages, in the showreel and in the film of the services | they are drawn from the moment the first keycap moves, and the four wrong pictures in each film are new. A unit test moves the real model through its film and looks below every keycap |
 | The two circles of the 8 in MARGIN's STUDIO 08 crossed each other | they have the space between two rings between them, in the demo, both films and all pictures |
 | "Something like this for your product?" was half a sentence | "Want something like this for your product?" |
 | VANTA's page named the graphics card of a measurement, which no customer needs | "on the same computer" |

@@ -1,6 +1,6 @@
-import type { Group, Matrix4, PerspectiveCamera } from 'three';
+import type { Group, Matrix4, Object3D, PerspectiveCamera } from 'three';
 
-/** Types for the parts of product.js the site uses. The file itself is VANTA's and stays as it was approved. */
+/** Types for the parts of product.js the site uses. The file itself is VANTA's. One line of it differs, see documentation/architecture.md. */
 
 /** target x, y, z in mm, azimuth and elevation in degrees, distance in mm, sideways shift of the picture */
 export type Cam = [number, number, number, number, number, number, number];
@@ -14,7 +14,12 @@ export class Product {
     camera(t: number): Cam;
     /** how much of the board wears edition i */
     share(i: number): number;
+    /** how far each keycap is above its place, in mm */
+    readonly cap: Float32Array;
   };
+  /** the switches, and the plate, foam and circuit board: drawn only while they can be seen */
+  readonly switch: Object3D;
+  readonly inside: Object3D;
   readonly held: Uint8Array;
   readonly paint: { from: number; to: number; t: number; done: boolean } | null;
   lampLimit: number;

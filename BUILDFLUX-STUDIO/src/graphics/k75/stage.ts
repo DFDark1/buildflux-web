@@ -1,7 +1,8 @@
 /**
  * VANTA's keyboard on a page of this site.
  *
- * Model, light and choreography are the project's own files, copied unchanged from VANTA-K75/web-test:
+ * Model, light and choreography are the project's own files, copied from VANTA-K75/web-test. One line of
+ * product.js differs, see documentation/architecture.md:
  * product.js, timeline.js, shaders.js, scene.json, and k75.glb and ltc.bin in public/projects/vanta/live.
  * This file gives them a canvas, a camera for every shape of window, and hands. There is one keyboard
  * per visit. Its canvas moves to whichever place on the page is on screen.
