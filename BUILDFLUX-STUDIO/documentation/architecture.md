@@ -15,13 +15,15 @@ src/
   utilities/    checking a brief and turning it into an email
 creative/       scripts and Blender scenes that made the pictures, the logo files and the reel
 tests/          unit and browser tests
-public/live/margin/   the finished MARGIN website, with one correction (see below)
+public/live/margin/   the finished MARGIN website, with two corrections (see below)
 ```
 
-**The correction in the MARGIN copy.** In its closing scene the headline stayed visible when a visitor scrolled back up, and covered the
+**The corrections in the MARGIN copy.** In its closing scene the headline stayed visible when a visitor scrolled back up, and covered the
 pictures that return. It now fades out below 47 % of the scene and comes back on the way down. The change was made in the built files,
 because the source of MARGIN is not in this repository. Carry it over to the source before copying a new build with `margin-assets.mjs`,
 otherwise the overlap is back.
+
+The second one is in the STUDIO 08 ident: the two circles of the 8 crossed each other, because their centres were 0.368 apart and their radii 0.188 each. They now have a radius of 0.180125 and stand at 0.308125 and 0.691875, which leaves the space between two rings between them, and a ring that is almost closed is drawn closed. In the source this is `src/graphics/studio08.ts`. The two script files got new names, because browsers keep them for ever. The showreel draws the 08 itself (`creative/showreel/studio08.ts`), and the film of the program and the picture of its board were made again from the corrected copy.
 
 ## Pages
 
@@ -81,7 +83,7 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | `vanta-steps.mjs` | the line drawing and the formats for "How it works" |
 | `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
-| `margin-square.mjs` | MARGIN's website in an almost square window, for the first screen |
+| `margin-scenes.mjs` | MARGIN's website and its program with black and white work in them, for the pictures of the services |
 | `model.mjs` | the still of MARGIN's 3D model |
 | `share.mjs` | the pictures shown when a page is shared |
 | `creative/showreel/compose.mjs` | the showreel, and the two silent films of it on the page |

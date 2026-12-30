@@ -10,7 +10,7 @@ import { composeTitle, glyphs } from '../../src/graphics/letterforms';
 import { extentAt } from '../../src/graphics/ribbon/path';
 import { RibbonRenderer, type Pose } from '../../src/graphics/ribbon/renderer';
 import { PAPER } from '../../src/graphics/ribbon/rigs';
-import { drawStudio08 } from './studio08';
+import { CIRCLE, UPPER, drawStudio08 } from './studio08';
 
 /** the sculpture completes the B at the first angle, and is almost a line at the second */
 const LETTER = (14 * Math.PI) / 180;
@@ -103,9 +103,9 @@ const shots: Record<string, (f: number, n: number) => void> = {
     const out = outQuint(span(f, 0, 24));
     const into = inOut(span(f, 22, n - 1));
     const full = tall ? 960 : 1040;
-    const lid = (394 / 0.188) * zoom;
+    const lid = (394 / CIRCLE) * zoom;
     const S = into > 0 ? mix(full, lid, into) : Math.exp(mix(Math.log(5200), Math.log(full), out));
-    const at = into > 0 ? { x: mix(0.5, 0.712, into), y: mix(0.5, 0.316, into) } : { x: mix(0.2, 0.5, out), y: 0.5 };
+    const at = into > 0 ? { x: mix(0.5, UPPER.x, into), y: mix(0.5, UPPER.y, into) } : { x: mix(0.2, 0.5, out), y: 0.5 };
     flat.setTransform(1, 0, 0, 1, W / 2 - at.x * S, H / 2 - at.y * S);
     drawStudio08(flat, S, mix(0.2, 0.9, f / (n - 1)));
   },

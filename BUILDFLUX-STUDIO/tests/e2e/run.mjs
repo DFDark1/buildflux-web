@@ -1149,6 +1149,8 @@ const groups = {
       'vanta/inside': [0.361, 0.061, 0.882, 0.901], 'vanta/obsidian': [0.098, 0.098, 0.867, 0.905], 'vanta/chalk': [0.096, 0.096, 0.875, 0.919], 'vanta/cobalt': [0.098, 0.098, 0.873, 0.889],
       'vanta/overhead': [0.061, 0.163, 0.932, 0.825], 'vanta/underside': [0.088, 0.096, 0.894, 0.901], 'vanta/blender': [0.107, 0.203, 0.906, 0.759], 'vanta/browser': [0.107, 0.203, 0.906, 0.759],
     };
+    // and in the two pictures of a program: its headline, and the work that is open in it
+    Object.assign(STANDS, { 'margin/ui-use': [0.084, 0.1, 0.54, 0.28], 'margin/ui-app-08': [0.17, 0.115, 0.656, 0.89] });
     const { page, context } = await open('/', { motion: 'reduce' });
     const seen = new Set();
     for (const [w, h] of [[2560, 1300], [1905, 918], [1623, 800], [1440, 900], [1366, 650], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 568]])

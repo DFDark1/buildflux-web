@@ -7,12 +7,12 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | | |
 | --- | --- |
 | Type check, lint | clean |
-| Unit tests (`npm test`) | 148 of 148 pass |
+| Unit tests (`npm test`) | 149 of 149 pass |
 | Browser checks (`npm run test:e2e`) | 485 of 485 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 29 December 2026 all 485 browser checks were repeated against www.buildflux.dev and pass there too |
+| The published site | on 29 December 2026 all 485 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -128,6 +128,8 @@ What this round changed, among other things:
 | The site said "we", although BuildFlux is one person | it says who that is on the first screen and in a section of its own, "One person" |
 | Then it said "I" in almost every sentence, 57 times on the home page, which sounded forced | five times, where somebody would really say it. The other sentences are about the product or the reader |
 | The headphones were cut off at the headband and below in the link to their page, and the keyboard on very large screens and on phones without live 3D | pictures with more ground around the product, upright ones for phones, and a check that measures it |
+| Two of the four pictures on the first screen were bright blue between white, beige and black | the same website and program, with black and white work in them |
+| The two circles of the 8 in MARGIN's STUDIO 08 crossed each other | they have the space between two rings between them, in the demo, both films and all pictures |
 | "Something like this for your product?" was half a sentence | "Want something like this for your product?" |
 | VANTA's page named the graphics card of a measurement, which no customer needs | "on the same computer" |
 | In low windows, which most laptops have, the pictures of the project pages stopped at different places and left an empty strip on the right | they reach from side to side, or stand on a panel that does |

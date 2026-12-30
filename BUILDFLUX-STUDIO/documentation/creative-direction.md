@@ -37,6 +37,8 @@ The name across the window, "I make products move." with one sentence beside it 
 
 Until December 2026 the live keyboard stood in front of the name. That showed one product and the brand, and visitors had to scroll to learn what BuildFlux does. The keyboard they can type on is now in "Work" and on VANTA's own page.
 
+The four pictures are white, beige and black, like the page around them. MARGIN's blue was loud between them, so its website and its program are shown with the two pieces of work in it that are black and white.
+
 There are no buttons here. Each picture leads to its service, and "Start a project" is in the bar.
 
 ## Letters

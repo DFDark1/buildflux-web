@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { findProject } from '@/content/projects';
 import { findService, services, type ServiceId } from '@/content/services';
 import { site } from '@/content/site';
 import { Closing } from '@/sections/home/closing/Closing';
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }: PageProps<'/services/[slug]'>
   if (!service) return {};
   const { title, description } = service.meta;
   const url = `/services/${service.slug}`;
-  const images = [{ url: `/share/${SHARE[service.id]}.jpg`, width: 1200, height: 630, alt: service.picture.alt }];
+  const project = findProject(SHARE[service.id])!;
+  const images = [{ url: project.share!, width: 1200, height: 630, alt: `${project.name}. ${project.kind}` }];
   return {
     title,
     description,

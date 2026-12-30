@@ -52,8 +52,7 @@ export const services: Service[] = [
     capabilities: ['Product landing pages', '3D product configurators', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
     get: 'A finished website that works on phones and computers, with its code.',
     need: 'Your texts, your logo, and your product as a CAD file, as photos or as an idea.',
-    picture: { src: 'margin/ui-hero', alt: 'The MARGIN website: a headline set across a cobalt picture of a steel sculpture.', focus: '50% 12%' },
-    card: { src: 'margin/ui-hero-square', focus: '0% 0%' },
+    picture: { src: 'margin/ui-use', alt: 'The MARGIN website: the headline “Go on, use it.” in large black letters, and below it the program itself, with a picture of white bottles and boxes in it.', focus: '10% 0%' },
     page: {
       intro: 'A website where people can turn your product, open it and put together their own version, instead of only looking at it.',
       first: { type: 'custom', id: 'vanta/configurator' },
@@ -191,7 +190,7 @@ export const services: Service[] = [
     capabilities: ['SaaS marketing websites', 'Interactive product demos', 'Motion graphics', 'Interface development', 'Creative coding'],
     get: 'A demo that runs in the browser, which you can put on your own website.',
     need: 'Access to your software or its designs, and the two or three things people should try.',
-    picture: { src: 'margin/ui-app-3d', alt: 'The MARGIN application showing a sculpture in 3D with comments pinned to it.', focus: '40% 40%' },
+    picture: { src: 'margin/ui-app-08', alt: 'The MARGIN application with a black and white sign in it: the number 08, drawn in rings. A comment is pinned to it.', focus: '32% 50%' },
     page: {
       intro: 'A version of your software that people can use in the browser before they buy it, without an account and without waiting for anybody.',
       first: { type: 'custom', id: 'margin/live' },

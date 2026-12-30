@@ -20,6 +20,9 @@
   object-fit: cover;
   object-position: var(--focus-at);
   border-radius: var(--round-picture);
+  /* white pictures would have no edge on paper */
+  outline: 1px solid rgb(12 12 13 / 0.1);
+  outline-offset: -1px;
 }
 .list h3 {
   margin-top: 0.62em;

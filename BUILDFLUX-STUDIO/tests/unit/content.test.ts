@@ -14,6 +14,7 @@ import { findService, services, servicesFor } from '@/content/services';
 import { site } from '@/content/site';
 import type { Block } from '@/content/types';
 import { editions, moments } from '@/content/vanta';
+import { CIRCLE, UPPER } from '../../creative/showreel/studio08';
 
 const art = (b: Block): string[] => {
   if (b.type === 'full') return [b.art.src, ...(b.tall ? [b.tall] : [])];
@@ -145,6 +146,18 @@ describe('the showreel', () => {
   });
   it('one can jump to every project, by the name and the words it has everywhere', () => {
     expect(reel.parts.map(({ slug, name, kind }) => ({ slug, name, kind }))).toEqual(published.map(({ slug, name, kind }) => ({ slug, name, kind })));
+  });
+});
+
+describe('the two circles of the 08', () => {
+  it('do not touch, in the showreel and in the copy of the demo', () => {
+    const [between, line] = [0.0235, 0.0235 * 0.62];
+    expect(1 - 2 * UPPER.y - 2 * CIRCLE).toBeCloseTo(between, 6);
+    expect(between).toBeGreaterThan(line);
+    const demo = readdirSync('public/live/margin/assets').filter((f) => /^index-.*\.js$/.test(f));
+    expect(demo).toHaveLength(1);
+    const [, y, a] = readFileSync(path.join('public/live/margin/assets', demo[0]!), 'utf8').match(/\{x:\.712,y:(\.\d+),a:(\.\d+),/)!.map(Number);
+    expect([y, a]).toEqual([UPPER.y, CIRCLE].map((v) => +v.toFixed(6)));
   });
 });
 

@@ -3,7 +3,11 @@
  * cut to the program's window, and its first picture. On phones only the part with the work in it is
  * shown, because the whole window would be too small to read.
  *
- *   node creative/scripts/margin-app.mjs <MARGIN project>
+ *   node creative/scripts/margin-app.mjs <frames of the walkthrough, part 5> [first frame]
+ *
+ * MARGIN's own film shows the 08 as it was before its correction (see documentation/architecture.md).
+ * So part 5 is recorded again on the corrected demo, with the project's own recorder:
+ *   BASE=http://localhost:3000/live/margin/index.html node <MARGIN>/tools/walkthrough.cjs 5 <folder>
  */
 import { execFile } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -12,8 +16,12 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 
 const run = promisify(execFile);
-const film = path.join(process.argv[2] ?? '', 'release/margin-walkthrough.mp4');
-const [FROM, LENGTH] = [65.9, 15.2];
+const [frames, first = '88'] = process.argv.slice(2);
+if (!frames) throw new Error('Pass the folder with the recorded frames.');
+const LENGTH = 15.2;
+/** full-range JPEG pictures, sixty a second */
+const film = ['-framerate', '60', '-start_number', first, '-t', String(LENGTH), '-i', path.join(frames, '%05d.jpg')];
+const hd = 'in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv';
 const colour = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
 //      name             width height left top  film    pictures
 const cuts = [
@@ -25,8 +33,8 @@ const manifest = JSON.parse(await readFile(file, 'utf8'));
 await Promise.all(
   cuts.map(async ([name, end, w, h, x, y, size, widths]) => {
     const crop = `crop=${w}:${h}:${x}:${y}`;
-    await run('ffmpeg', ['-v', 'error', '-y', '-ss', String(FROM), '-t', String(LENGTH), '-i', film, '-vf', `${crop},setpts=PTS/1.15,fps=30,scale=${size}:-2:flags=lanczos,format=yuv420p`, ...colour, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', `public/video/margin-app${end}.mp4`]);
-    const { stdout } = await run('ffmpeg', ['-v', 'error', '-ss', String(FROM), '-i', film, '-vf', crop, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { encoding: 'buffer', maxBuffer: 1 << 26 });
+    await run('ffmpeg', ['-v', 'error', '-y', ...film, '-vf', `${crop},setpts=PTS/1.15,fps=30,scale=${size}:-2:flags=lanczos:${hd},format=yuv420p`, ...colour, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-movflags', '+faststart', '-an', `public/video/margin-app${end}.mp4`]);
+    const { stdout } = await run('ffmpeg', ['-v', 'error', ...film, '-vf', crop, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { encoding: 'buffer', maxBuffer: 1 << 26 });
     for (const width of widths) {
       const img = sharp(stdout).removeAlpha().resize({ width });
       await img.clone().avif({ quality: 60, effort: 4 }).toFile(`public/projects/margin/${name}-${width}.avif`);

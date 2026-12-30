@@ -18,9 +18,9 @@ const SHOWN: Record<string, ComponentType> = {
   margin: () => (
     <Film
       className={styles.window}
-      src="/video/margin-app.mp4"
+      src="/video/margin-app.mp4?v=2"
       ratio={1712 / 944}
-      tall={{ src: '/video/margin-app-tall.mp4', poster: 'margin/app-board-tall', ratio: 1 }}
+      tall={{ src: '/video/margin-app-tall.mp4?v=2', poster: 'margin/app-board-tall', ratio: 1 }}
       poster={{ src: 'margin/app-board', alt: 'The MARGIN application: a cobalt picture with two numbered pins on it, the comments that belong to them on the right and a list of projects on the left.' }}
     />
   ),

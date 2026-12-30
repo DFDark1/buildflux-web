@@ -1,8 +1,14 @@
 /**
- * The STUDIO 08 ident from MARGIN, drawn by the project's own routine (src/graphics/studio08.ts there).
+ * The STUDIO 08 ident from MARGIN, drawn by the project's own routine (src/graphics/studio08.ts there),
+ * with one correction: there the two circles of the 8 cross each other.
  * The numerals are concentric lanes; each lane has a gap that travels once around and closes again.
  */
 const RINGS = 7;
+const STEP = 0.0235;
+/** the circles of the 8: as high together as the 0, with the space between two rings between them */
+const HIGH = 0.372;
+export const CIRCLE = (4 * HIGH - 2 * STEP) / 8;
+export const UPPER = { x: 0.712, y: 0.5 - HIGH + CIRCLE };
 const ease = (x: number) => {
   const t = Math.min(1, Math.max(0, x));
   return t * t * t * (t * (t * 6 - 15) + 10);
@@ -10,13 +16,13 @@ const ease = (x: number) => {
 
 /** `time` counts loops. Draws into a square of side S at the current origin. */
 export function drawStudio08(ctx: CanvasRenderingContext2D, S: number, time: number, light = '#f6f6f3') {
-  const step = S * 0.0235;
+  const step = S * STEP;
   ctx.lineWidth = step * 0.62;
   ctx.lineCap = 'butt';
   const shapes = [
-    { x: 0.282, y: 0.5, a: 0.188, b: 0.372, dir: 1, lag: 0 },
-    { x: 0.712, y: 0.316, a: 0.188, b: 0.188, dir: -1, lag: 0.05 },
-    { x: 0.712, y: 0.684, a: 0.188, b: 0.188, dir: 1, lag: 0.1 },
+    { x: 0.282, y: 0.5, a: 0.188, b: HIGH, dir: 1, lag: 0 },
+    { ...UPPER, a: CIRCLE, b: CIRCLE, dir: -1, lag: 0.05 },
+    { x: UPPER.x, y: 1 - UPPER.y, a: CIRCLE, b: CIRCLE, dir: 1, lag: 0.1 },
   ];
   shapes.forEach((s, n) => {
     for (let i = 0; i < RINGS; i++) {
@@ -27,7 +33,7 @@ export function drawStudio08(ctx: CanvasRenderingContext2D, S: number, time: num
       const local = (((time - i * 0.036 - s.lag) % 1) + 1) % 1;
       const p = ease(local / 0.6);
       const gap = Math.sin(Math.PI * p) * (0.2 + i * 0.035) * len;
-      ctx.setLineDash(gap > 0.5 ? [len - gap, gap] : []);
+      ctx.setLineDash(gap > step * 0.28 ? [len - gap, gap] : []);
       ctx.lineDashOffset = -s.dir * p * len;
       ctx.strokeStyle = n === 1 && i === 2 ? '#caff49' : light;
       const cx = s.x * S;
