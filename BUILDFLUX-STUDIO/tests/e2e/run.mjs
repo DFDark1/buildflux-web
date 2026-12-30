@@ -1241,6 +1241,25 @@ const groups = {
           });
           is(!bad.length, `${bad.length} places, first ${bad[0]}`);
         });
+      await check(`the logo stands in the top left corner of every page at ${w} × ${h}`, async () => {
+        const logo = (link) => link.evaluate((a) => {
+          const [mark, name] = a.querySelectorAll('svg');
+          if (!mark || !name) return 'there is no logo beside the name';
+          const [m, n, all] = [mark, name, a.parentElement].map((e) => e.getBoundingClientRect());
+          const [line, curve] = [...mark.querySelectorAll('path')].map((e) => getComputedStyle(e).fill);
+          if (Math.abs(m.left - all.left - parseFloat(getComputedStyle(a.parentElement).paddingLeft)) > 1) return `it begins at ${m.left}`;
+          if (Math.abs((m.top + m.bottom) / 2 - (all.top + all.bottom) / 2) > 1.5 || m.height < 32) return `it is ${m.height} high and its middle at ${(m.top + m.bottom) / 2}`;
+          if (n.left - m.right < 8 || n.left - m.right > 20) return `the name is ${n.left - m.right} beside it`;
+          return line === getComputedStyle(a).color && curve === 'rgb(255, 77, 36)' ? '' : `${line} and ${curve}`;
+        });
+        for (const p of [...PAGES, '/portfolio', '/nowhere']) {
+          await page.goto(BASE + p, { waitUntil: 'load' });
+          same(await logo(page.locator('nav[aria-label="Main"] a').first()), '', p);
+        }
+        if (w >= 860) return;
+        await page.getByRole('button', { name: 'Menu' }).click();
+        same(await logo(page.locator('dialog[open] a').first()), '', 'in the open menu');
+      });
       await check(`on the home page the bar goes with the section behind it at ${w} × ${h}`, async () => {
         await page.goto(`${BASE}/`, { waitUntil: 'load' });
         for (const [id, ground] of [['work', 'dark'], ['project-aurel', 'light'], ['project-margin', 'dark'], ['services', 'light']]) {

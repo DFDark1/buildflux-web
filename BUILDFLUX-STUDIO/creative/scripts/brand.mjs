@@ -1,7 +1,7 @@
 /**
  * Logo masters, favicon and app icons, all drawn from src/graphics/letterforms.ts.
  *
- *   node creative/scripts/brand.mjs
+ *   node creative/scripts/brand.mjs [folder for the same logo as PNG files]
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import esbuild from 'esbuild';
@@ -30,6 +30,16 @@ function mark(stem, curve, { pad = 0, ground, style = '', cls = false, options }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="BuildFlux">${style}${ground ? `<rect x="${-pad}" y="${-pad}" width="${side}" height="${side}" fill="${ground}"/>` : ''}<path ${cls ? 'class="s" ' : ''}fill="${stem}" transform="translate(${r(at)} 0)" d="${m.stem}"/><path fill="${curve}" transform="translate(${r(at + m.at)} 0)" d="${m.curve}"/></svg>\n`;
 }
 
+/** The logo and the name beside it, as they stand in the bar of the site: 36 and 21 high, 12 apart. */
+function lockup(ink) {
+  const m = symbol();
+  const l = logo({ s: 19, width: 72, gap: 9.5, slit: 6.5 });
+  const k = 21 / 36;
+  const at = m.w + (12 / 36) * 100;
+  const name = l.letters.map((a) => `<path transform="translate(${r(a.x)} 0)" d="${a.d}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r(at + l.w * k)} 100" role="img" aria-label="BuildFlux"><path fill="${ink}" d="${m.stem}"/><path fill="${VERMILION}" transform="translate(${m.at} 0)" d="${m.curve}"/><g fill="${ink}" transform="translate(${r(at)} ${r((100 * (1 - k)) / 2)}) scale(${k.toFixed(4)})">${name}</g></svg>\n`;
+}
+
 await mkdir('creative/logo', { recursive: true });
 await mkdir('public/branding', { recursive: true });
 const small = { s: 19, width: 72, gap: 9.5, slit: 6.5 };
@@ -43,6 +53,8 @@ const files = {
   'symbol-white.svg': mark('#ffffff', '#ffffff'),
   'symbol-accent.svg': mark(INK, VERMILION),
   'symbol-accent-on-dark.svg': mark(BONE, VERMILION),
+  'lockup-accent.svg': lockup(INK),
+  'lockup-accent-on-dark.svg': lockup(BONE),
 };
 for (const [name, svg] of Object.entries(files)) await writeFile(`creative/logo/${name}`, svg);
 await writeFile('public/branding/wordmark.svg', files['wordmark-ink.svg']);
@@ -72,4 +84,16 @@ head.writeUInt16LE(32, 12);
 head.writeUInt32LE(png.length, 14);
 head.writeUInt32LE(22, 18);
 await writeFile('src/app/favicon.ico', Buffer.concat([head, png]));
+// for other places than this site: transparent, and square ones for profile pictures
+const folder = process.argv[2];
+if (folder) {
+  await mkdir(folder, { recursive: true });
+  const save = (svg, name, size) => sharp(Buffer.from(svg), { density: 1200 }).resize(size).png().toFile(`${folder}/${name}.png`);
+  await save(files['symbol-accent.svg'], 'logo-for-light-backgrounds', { height: 2000 });
+  await save(files['symbol-accent-on-dark.svg'], 'logo-for-dark-backgrounds', { height: 2000 });
+  await save(files['lockup-accent.svg'], 'logo-with-name-for-light-backgrounds', { width: 3000 });
+  await save(files['lockup-accent-on-dark.svg'], 'logo-with-name-for-dark-backgrounds', { width: 3000 });
+  await save(mark(INK, VERMILION, { pad: 45, ground: '#efeee8' }), 'profile-picture-light', { width: 1080 });
+  await save(mark(BONE, VERMILION, { pad: 45, ground: INK }), 'profile-picture-dark', { width: 1080 });
+}
 console.log('logo masters:', Object.keys(files).length, '· icons: icon.svg, apple-icon.png, favicon.ico');

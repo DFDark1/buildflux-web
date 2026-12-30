@@ -8,11 +8,11 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | --- | --- |
 | Type check, lint | clean |
 | Unit tests (`npm test`) | 155 of 155 pass |
-| Browser checks (`npm run test:e2e`) | 496 of 496 pass |
+| Browser checks (`npm run test:e2e`) | 498 of 498 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 30 December 2026 all 496 browser checks were repeated against www.buildflux.dev and pass there too |
+| The published site | on 30 December 2026 all 496 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -37,7 +37,7 @@ What the browser checks cover:
 | whole | 64 | every part of the home page and of all projects fits the window, and every picture reaches from side to side, at eight computer sizes |
 | products | 22 | no product is cut off in any picture, on every page and at twenty-one window sizes. It knows where in each picture the product stands |
 | sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
-| bar | 24 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
+| bar | 26 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page. The logo stands in its left corner on every page, and in the open menu |
 | reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
 | sizes | 91 | nine screen sizes on ten pages: no sideways overflow, nothing cut off |
 | collisions | 19 | nothing on the first screen lies on anything else or is cut off, at nineteen window sizes |

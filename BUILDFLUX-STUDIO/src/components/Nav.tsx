@@ -6,6 +6,7 @@ import { placeOf, portfolio } from '@/content/place';
 import { cta, navigation, site } from '@/content/site';
 import { ButtonLink } from './Button';
 import { Go } from './Go';
+import { Mark } from './Mark';
 import { Wordmark } from './Wordmark';
 import styles from './Nav.module.css';
 
@@ -75,6 +76,7 @@ export function Nav() {
       </a>
       <nav ref={bar} className={styles.bar} aria-label="Main">
         <Go href={place.home} className={styles.brand} aria-label={`${site.name}, home`}>
+          <Mark />
           <Wordmark height={21} />
         </Go>
         <div className={styles.links}>
@@ -96,7 +98,8 @@ export function Nav() {
 
       <dialog ref={dialog} className={styles.sheet} aria-label="Menu" onClose={() => setOpen(false)}>
         <div className={styles.sheetTop}>
-          <Go href={place.home} aria-label={`${site.name}, home`} onClick={hide}>
+          <Go href={place.home} className={styles.brand} aria-label={`${site.name}, home`} onClick={hide}>
+            <Mark />
             <Wordmark height={21} />
           </Go>
           <button type="button" onClick={hide}>

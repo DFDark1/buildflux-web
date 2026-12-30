@@ -44,6 +44,10 @@
   align-items: center;
   min-height: 44px;
 }
+/* the logo and the name */
+.brand {
+  gap: 12px;
+}
 .links {
   display: flex;
   align-items: center;

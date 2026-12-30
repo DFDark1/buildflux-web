@@ -47,6 +47,8 @@ There are no buttons here. Each picture leads to its service, and "Start a proje
 
 The wordmark is drawn in code (`src/graphics/letterforms.ts`), not set in a font: one stroke weight, any width. The curve of the B is a separate piece in every size, down to the 16 px favicon. At the end of every page it is vermilion.
 
+That B on its own is the logo: a line, and the same line set in motion. The line is ink on light ground and bone on dark ground, the curve is always vermilion. It stands in the top left corner of every page, beside the name, and in the browser tab. `node creative/scripts/brand.mjs <folder>` writes it as PNG files for other places, with and without the name, and as profile pictures.
+
 Text is set in Mona Sans under the name "BF Sans", using its width axis: wide for headings, normal for reading. MARGIN keeps its own typeface, Special Gothic, where parts of its interface are shown. VANTA is set in BuildFlux's type. The font and the buttons of its demonstration page are not used. Both families are under the SIL Open Font License, and the licence texts are next to the files.
 
 ## Colour
