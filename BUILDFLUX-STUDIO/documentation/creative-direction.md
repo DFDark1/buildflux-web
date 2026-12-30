@@ -37,7 +37,9 @@ The name across the window, "I make products move." with one sentence beside it 
 
 Until December 2026 the live keyboard stood in front of the name. That showed one product and the brand, and visitors had to scroll to learn what BuildFlux does. The keyboard they can type on is now in "Work" and on VANTA's own page.
 
-MARGIN's blue is the one strong colour among the four pictures. Black and white pictures of it were tried for a day in December 2026, and without the blue the screen looked empty. In both of them the sculpture stands in the middle. The places are almost square in most windows and wide in low ones, so three of the four have a second picture for low windows. Nothing of a product may be cut off in either.
+MARGIN's blue is the one strong colour among the four pictures. Black and white pictures of it were tried for a day in December 2026, and without the blue the screen looked empty. In the program the sculpture stands in the middle. In the website it stands in the middle below the headline, or beside it where the place is wide, and never behind the letters: at this size the thin tubes would make both hard to read. The page itself shows it larger. For these pictures it is seen from further away, rendered from MARGIN's own scene.
+
+The places are almost square in most windows and wide in low ones, so three of the four have a second picture for low windows. Nothing of a product may be cut off in either.
 
 There are no buttons here. Each picture leads to its service, and "Start a project" is in the bar.
 

@@ -168,7 +168,8 @@
     font-size: min(9.4vw, 7svh);
   }
 }
-@media (max-width: 699px) and (max-height: 759px) {
+/* where the height is short for the width, the pictures need it more than the sentences do */
+@media (max-width: 699px) and (max-height: 759px), (max-width: 699px) and (min-aspect-ratio: 54/100), (min-width: 700px) and (min-aspect-ratio: 77/100) and (max-aspect-ratio: 86/100) {
   .shown span {
     display: none;
   }

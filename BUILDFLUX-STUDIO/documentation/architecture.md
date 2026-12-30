@@ -83,7 +83,7 @@ Sections say with `data-scheme="light"` or `"dark"` what they stand on. Buttons 
 | `vanta-steps.mjs` | the line drawing and the formats for "How it works" |
 | `aurel-assets.mjs` | all pictures of AUREL, from its photographs in `aurel/renders` |
 | `margin-assets.mjs`, `margin-app.mjs` | MARGIN's captures, and the clip of its application |
-| `margin-scenes.mjs` | MARGIN's website and its program for the pictures of the services, and the picture of its board |
+| `margin-scenes.mjs` | MARGIN's website and its program for the pictures of the services, and the picture of its board. It needs two renders of MARGIN's own Blender scene, described at its top, and refuses a picture in which the sculpture touches the headline |
 | `model.mjs` | the still of MARGIN's 3D model |
 | `share.mjs` | the pictures shown when a page is shared |
 | `creative/showreel/compose.mjs` | the showreel, and the two silent films of it on the page |

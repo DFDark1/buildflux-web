@@ -50,7 +50,7 @@ npm run typecheck
 npm run lint
 npm test                  # unit tests
 npm run build && npm start
-npm run test:e2e          # in a second terminal: 493 checks in a real browser
+npm run test:e2e          # in a second terminal: 496 checks in a real browser
 ```
 
 The browser checks need [Playwright](https://playwright.dev) with Chromium (`npm i -g playwright && npx playwright install chromium`).

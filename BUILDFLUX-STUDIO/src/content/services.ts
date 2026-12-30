@@ -55,8 +55,8 @@ export const services: Service[] = [
     capabilities: ['Product landing pages', '3D product configurators', 'Interactive marketing websites', 'WebGL development', 'Scroll-driven experiences', 'Responsive frontend development'],
     get: 'A finished website that works on phones and computers, with its code.',
     need: 'Your texts, your logo, and your product as a CAD file, as photos or as an idea.',
-    picture: { src: 'margin/ui-hero', alt: 'The MARGIN website: a headline set across a cobalt picture of a steel sculpture.', focus: '50% 12%' },
-    card: { src: 'margin/ui-hero-centre', focus: '78% 0%', wide: 'margin/ui-hero-wide' },
+    picture: { src: 'margin/ui-hero-beside', alt: 'The MARGIN website: a large headline, and beside it a steel sculpture bent into the number 3, on cobalt blue.', focus: '50% 0%' },
+    card: { src: 'margin/ui-hero-below', focus: '78% 0%', wide: 'margin/ui-hero-beside' },
     page: {
       intro: 'A website where people can turn your product, open it and put together their own version, instead of only looking at it.',
       first: { type: 'custom', id: 'vanta/configurator' },

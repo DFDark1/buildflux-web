@@ -38,8 +38,8 @@ const LOW = [
   '(min-width: 600px) and (max-width: 699px)',
   '(min-width: 700px) and (min-aspect-ratio: 66/100) and (max-aspect-ratio: 86/100)',
   // phones
-  '(max-width: 599px) and (max-height: 759px) and (min-aspect-ratio: 548/1000)',
-  '(max-width: 599px) and (min-height: 760px) and (min-aspect-ratio: 492/1000)',
+  '(max-width: 599px) and (min-aspect-ratio: 55/100)',
+  '(max-width: 599px) and (min-height: 760px) and (min-aspect-ratio: 492/1000) and (max-aspect-ratio: 54/100)',
 ].join(', ');
 
 /**

@@ -164,7 +164,7 @@
   ],
   "color": "#fdfefb"
  },
- "ui-hero-centre": {
+ "ui-hero-below": {
   "w": 1800,
   "h": 2340,
   "widths": [
@@ -198,7 +198,7 @@
   ],
   "color": "#1a2df0"
  },
- "ui-hero-wide": {
+ "ui-hero-beside": {
   "w": 1800,
   "h": 1200,
   "widths": [

@@ -8,11 +8,11 @@ What was tested, what was measured, and what nobody has checked yet. Everything 
 | --- | --- |
 | Type check, lint | clean |
 | Unit tests (`npm test`) | 153 of 153 pass |
-| Browser checks (`npm run test:e2e`) | 493 of 493 pass |
+| Browser checks (`npm run test:e2e`) | 496 of 496 pass |
 | axe-core, WCAG 2.2 A and AA plus best practices | no violations on the home page (eight positions, and without motion), all project and service pages, the configurator, the portfolio, the contact page and the 404 page |
 | Console errors, failed requests | none |
 | Requests to other hosts | none |
-| The published site | on 30 December 2026 all 493 browser checks were repeated against www.buildflux.dev and pass there too |
+| The published site | on 30 December 2026 all 493 browser checks of the version before this one were repeated against www.buildflux.dev and passed there too. Repeat them after publishing |
 
 What the browser checks cover:
 
@@ -35,7 +35,7 @@ What the browser checks cover:
 | phone | 7 | menu, films cut for the phone, also when the showreel is made large, touch targets of 44 px, turning the phone |
 | again | 10 | every link to a place on the page works the second and third time too: the pictures of the first screen, the bar |
 | whole | 64 | every part of the home page and of all projects fits the window, and every picture reaches from side to side, at eight computer sizes |
-| products | 19 | no product is cut off in any picture, on every page and at eighteen window sizes. It knows where in each picture the product stands |
+| products | 22 | no product is cut off in any picture, on every page and at twenty-one window sizes. It knows where in each picture the product stands |
 | sharp | 40 | every picture on every page is loaded large enough for its place, on ordinary and on fine screens |
 | bar | 24 | the bar has a ground and can be read at every scroll position of every page, and goes with the section behind it on the home page |
 | reach | 22 | every link and button can be hit in its middle and near its edges, on every page |
@@ -128,9 +128,10 @@ What this round changed, among other things:
 | The site said "we", although BuildFlux is one person | it says who that is on the first screen and in a section of its own, "One person" |
 | Then it said "I" in almost every sentence, 57 times on the home page, which sounded forced | five times, where somebody would really say it. The other sentences are about the product or the reader |
 | The headphones were cut off at the headband and below in the link to their page, and the keyboard on very large screens and on phones without live 3D | pictures with more ground around the product, upright ones for phones, and a check that measures it |
-| On the first screen the headline of MARGIN's website was cut off in many windows, and its sculpture stood half outside the picture | the headline is whole and the sculpture stands in the middle, in both pictures of MARGIN. In low windows the website itself puts it beside the headline. Measured in 1971 window sizes: in 117 of them, between the two shapes, the lowest arc of the website's sculpture is still outside, mostly by less than a tenth of the picture |
+| On the first screen the headline of MARGIN's website was cut off in many windows, and its sculpture stood half outside the picture, later behind the letters | both are whole and nothing touches: the sculpture stands in the middle below the headline, or beside it where the place is wide. Scanned in 1794 window sizes: in those of a usual shape, a small part of the sculpture is still outside in 24 |
 | The keyboard stood at the right edge of its picture in low windows | a picture of its own for these, with the keyboard in the middle |
 | On a MacBook's usual window (1440 × 789) the name left little height for the pictures | the flat drawing of the name now starts at 799 px instead of 760, which gives the pictures 50 px |
+| On the largest iPhones and on older iPads held upright, the sentences below the pictures squeezed these until the products touched the edge | there the sentences are left out, as on lower phones before |
 | The two circles of the 8 in MARGIN's STUDIO 08 crossed each other | they have the space between two rings between them, in the demo, both films and all pictures |
 | "Something like this for your product?" was half a sentence | "Want something like this for your product?" |
 | VANTA's page named the graphics card of a measurement, which no customer needs | "on the same computer" |
